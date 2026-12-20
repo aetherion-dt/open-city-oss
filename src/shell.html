@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><meta name="description" content="두바이 창밖 사진에서 시작해 서울, 뉴욕, 도쿄, 싱가포르의 3D 도시를 탐색하고 건물별 조망과 일조를 비교해 보세요."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect fill='%23091522' width='42' height='42' rx='9'/%3E%3Cpath d='M4 33 20 6l16 27H20l-4-7h12M11 33l9-15 2 3' fill='none' stroke='%2370e5ce' stroke-width='3'/%3E%3C/svg%3E"><title>Open City · Aetherion</title><!--css--></head><body>
+<canvas id="view"></canvas>
+<div id="shade"></div>
+<div id="ui">
+<header><a href="#" class="brand" aria-label="Open City home"><svg viewBox="0 0 38 34" width="35" height="32" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 30 18 3l16 27H18l-4-7h12M9 30l9-15 2 3"/></svg>AETHERION</a>
+<div class="sep"></div><span class="series">URBAN ATLAS &nbsp; / &nbsp; 01</span>
+<div class="right"><button class="language" type="button">EN</button><button type="button" class="themeSwitch"></button><a href="#lab" class="labLink">도시 분석</a><a class="labLink atlasLink" href="#atlas">도시 선택</a><button id="window">실사 → 3D</button><button class="outline" id="info">ⓘ &nbsp;지도 정보</button><button id="hide" title="화면만 보기 (H)" aria-label="화면만 보기">⛶</button></div></header>
+<section id="headline"><div class="tag"><i></i> UNITED ARAB EMIRATES</div><h1>Downtown<br><em>Dubai</em></h1><div id="coords">25°11′50″ N &nbsp; 55°16′28″ E</div></section>
+<div id="pins"></div>
+<div id="switch"><div class="btns"><button data-light="1">낮</button><button class="on" data-light="0.10">노을</button><button data-light="-1">야경</button></div>
+<button id="evidence">◇ &nbsp;높이 출처</button></div>
+<div id="key" hidden><b>높이 출처</b><div><i></i>지도 높이</div><div><i></i>층수 환산</div><div><i></i>추정 높이</div></div>
+<div class="zoom"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button><button id="home" title="처음 시점">⌂</button></div>
+<aside hidden id="card"></aside>
+<footer>
+<div id="hint">드래그로 회전 &nbsp; · &nbsp; 스크롤로 확대 &nbsp; · &nbsp; 건물 선택</div>
+<nav><button id="play"><span>▶</span> &nbsp;시네마 투어</button><div id="places"></div></nav>
+<div class="meta"><span>DXB &nbsp; / &nbsp; 3D 도시 연구 &nbsp; · &nbsp; 가상 연출 포함</span><span id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> &nbsp; · &nbsp; ODbL</span></div>
+</footer></div>
+<button id="restore" hidden>메뉴 보기</button>
+<dialog><button id="close">✕</button><small>AETHERION &nbsp; / &nbsp; DATA NOTES</small><h2>두바이 다운타운</h2>
+<p>부르즈 할리파 주변 약 2.62 × 2.66km를 대상으로 한 지도 기반 3D 모델입니다. 실시간 센서 데이터는 사용하지 않았습니다.</p>
+<h3>실사에서 3D로</h3><p>2010년 더 어드레스에서 촬영한 사진을 자르고, 두바이 분수의 원형 다섯 곳을 기반으로 추정한 시점에서 모델 위에 투영했습니다. 촬영 시기와 지도 제작 시기가 달라 일부 건물과 수변 형태가 다릅니다.<br><a href="https://commons.wikimedia.org/wiki/File:Dubai,_view_from_The_Hotel_Address_-_panoramio_-_7777777kz.jpg" rel="noopener" target="_blank">Photo © 7777777kz</a> · <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a></p><h3>건물과 세부 구조 2,000개</h3>
+<p>지도 높이 624개 · 층수 환산 116개 · 추정 높이 1,260개. 같은 건물의 여러 부분이 포함된 집계입니다. 층수는 층당 3.4m를 적용하고, 정보가 없으면 용도와 면적에 따라 가정했습니다. 부르즈 할리파는 부분별 높이와 가상의 저층 기단을 조합했습니다.</p>
+<h3>시각적 연출</h3>
+<p>원경의 건물, 외벽과 창문, 인공 조명, 차량과 보행자, 분수의 움직임, 태양과 시간대는 연출입니다. ‘높이 출처’에서 원경을 숨기고 색상으로 확인할 수 있습니다. 헤리티지 호텔 장면은 옥상 부근의 가상 시점입니다.</p>
+<p>드래그로 회전, 우클릭 드래그로 이동, 두 손가락으로 확대·축소합니다. H로 화면을 정리하고 Esc로 복귀합니다.</p>
+<small>© OPENSTREETMAP CONTRIBUTORS · ODbL<br>THREE.JS · MIT &nbsp; / &nbsp; OPEN CITY</small>
+</dialog>
+<section id="journey" hidden>
+<header><a href="#" class="brand" aria-label="Open City home"><svg viewBox="0 0 38 34" width="35" height="32" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 30 18 3l16 27H18l-4-7h12M9 30l9-15 2 3"/></svg>AETHERION</a>
+<div class="sep"></div><span class="series">OPEN CITY</span>
+<div class="right"><button class="language" type="button">EN</button><button type="button" class="themeSwitch"></button><a href="#lab" class="labLink">도시 분석</a><a class="labLink atlasLink" href="#atlas">도시 선택</a><button id="photo">＋ 사진 열기</button><button id="compare">실사 비교</button><button id="explore">자유 탐색 ↗</button></div></header>
+<main id="welcome" hidden>
+<div class="intro">
+<div class="kicker"><i></i> CIVIC DIGITAL TWIN</div>
+<h1>Open <em>City</em></h1>
+<div class="brStart"><select id="homeDistrict" aria-label="시범 지역"><option value="sel">서울 · 잠실</option><option value="tyo">도쿄 · 신주쿠</option><option value="nyc">뉴욕 · 미드타운</option><option value="sin">싱가포르 · 마리나 베이</option></select><a id="nearby" href="#lab/7/12/sel/local">동네 발견 · 노선 · 행사 ↗</a></div>
+<div id="tourStart"><h2>어떤 문제를 해결해 볼까요?</h2><div id="tourModes"><button aria-pressed="true">가이드 체험</button><button aria-pressed="false">▶ 자동 시연</button><a id="expertMode" href="#lab/7/12/sel/cinema/studio">전문가 모드 ↗</a></div><p id="tourPrompt">카드를 고르고 강조된 버튼을 따라가세요.</p><nav id="fieldLinks" aria-label="City guides"><a href="#lab/7/12/sel/cinema/studio/guide/heat/guided"><img alt=""><b>폭염 속 그늘길 만들기</b><span>그늘막 설치 →</span></a><a href="#lab/7/12/sel/cinema/studio/guide/flood/guided"><img alt=""><b>침수되는 길 찾기</b><span>배수 전후 비교 →</span></a><a href="#lab/7/12/sel/cinema/studio/guide/bus/guided"><img alt=""><b>버스 노선 바꾸기</b><span>접근성 비교 →</span></a><a href="#lab/7/12/sel/cinema/studio/guide/crowd/guided"><img alt=""><b>행사 인파 나누기</b><span>도착 시간 조정 →</span></a></nav><h3>자유 탐색과 설계</h3></div>
+<a id="lifeEntry" href="#lab/7/12/sel/cinema/studio/guide/day"><strong>▶ 시민의 하루 따라가기</strong><span>아침부터 밤까지 · 전후 비교</span></a>
+<a id="areaEntry" href="#lab/7/12/sel/cinema/studio/guide/district"><strong>지도에서 동네 설계</strong><span>거리 선택 · 시설 배치 · 의견 모으기 →</span></a>
+<a id="designEntry" href="#lab/7/12/sel/cinema/studio/guide/build"><strong>＋ 우리 거리 바꾸기</strong><span>직접 배치 · 하루 체험 →</span></a>
+<a id="guideEntry" href="#lab/7/12/sel/cinema/studio/guide"><strong>그늘길 탐색</strong><span>보행자 시점 · 5단계</span></a>
+<a id="missionEntry" href="#lab/7/12/sel/cinema/studio/guide/mission"><strong>시민 미션 · 축제 가는 길</strong><span>두 정책 직접 적용 →</span></a>
+
+<a id="policyEntry" href="#lab/7/12/sel/cinema/studio"><strong>정책 실험실 ↗</strong><span>생활권 분석 → 시설 배치 → 변화 재생</span><span class="stopShare">상점·공공시설 모두 150m 이내인 정류장 <b id="stopCount"></b></span></a>
+<div class="civicLinks"><a href="#lab/7/12/sel/citizen"><strong>시민 ↗</strong><span>교통과 그늘길</span></a><a href="#lab/7/12/sel/planner"><strong>도시계획 ↗</strong><span>쉼터와 그늘막</span></a><a href="#lab/7/12/sel/response"><strong>재난관리 ↗</strong><span>침수와 우회로</span></a></div>
+<div class="launch"><a id="cityFilm" href="#lab/7/12/sel/cinema/sky">3D 시뮬레이션 ▶</a><button id="startTour"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5 3 17 10 5 17Z" fill="currentColor"/></svg>두바이 비행 <small>20 s</small></button><button id="buildArea"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15"/></svg>지도에서 도시 만들기</button></div>
+<div id="photoLinks"><button id="showCheck">◎ &nbsp;사진과 지도 맞춰보기 ↗</button><button id="openViews">◇ &nbsp;사진에서 외벽 추출 ↗</button></div>
+</div>
+<div id="destinations">
+<div class="routesLabel"><span>예제로 시작</span><button type="button" id="openPlaces">⌕ &nbsp;건물 검색 · 관심 시점</button><a href="#atlas">모든 도시 ↗</a></div>
+<div id="previews">
+<a href="#lab/18/12/sel"><img id="selCover" alt=""><span><small>서울 · PDF</small>신축 전후 비교</span><b>↗</b></a>
+<a href="#lab/7/12/sin/photo"><img id="sinCover" alt=""><span><small>싱가포르</small>사진에서 비행</span><b>↗</b></a>
+<a href="#lab/7/22/sf/relief"><img id="sfCover" alt=""><span><small>샌프란시스코</small>비행 영상 저장</span><b>↗</b></a>
+</div>
+</div>
+<div class="location"><span>01 &nbsp; / &nbsp; DOWNTOWN DUBAI</span><small>25°11′50″ N &nbsp; 55°16′28″ E</small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></div>
+</main>
+<div id="estimate" hidden><canvas id="finder" width="176" height="176" aria-label="두바이 시점과 시야각"></canvas><strong id="place"></strong><span id="details"></span><button id="resetShot">원래 장면 ↺</button></div>
+<div id="pane" hidden><b>실사 · 2010</b><b>3D · OSM</b></div>
+<div id="handle" hidden>‹ &nbsp; ›</div>
+<nav id="nextSteps" hidden aria-label="비행 후 할 일"><strong>직접 해보세요</strong><a href="#lab/7/12/sel/policy">그늘막 배치 ↗</a><a href="#lab/18/12/sel">신축 전후 비교 ↗</a><button id="anotherArea">내 동네 만들기 ↗</button><a href="#lab/7/0/sel/flight">서울 비행 저장 ↗</a></nav>
+<div id="transport">
+<button id="verifyDubai">◎ &nbsp;정합 검증</button><div id="sceneLabel">더 어드레스에서 본 두바이</div>
+<div class="rail"><button id="toggle">Ⅱ</button><input aria-label="영상 재생 위치" type="range" id="scrub" min="0" max="20" step="0.01" value="0"><output id="seconds"></output></div>
+<div class="attribution"><span id="original"><a href="https://commons.wikimedia.org/wiki/File:Dubai,_view_from_The_Hotel_Address_-_panoramio_-_7777777kz.jpg" rel="noopener" target="_blank">Photo © 7777777kz</a> · <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a> (cropped &amp; projected)</span> &nbsp; · &nbsp; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
+</section>
+<dialog id="upload">
+<button id="cancelUpload" aria-label="창 닫기">✕</button>
+<small>AETHERION &nbsp; / &nbsp; DUBAI</small>
+<h2>창밖 사진으로 시작하기</h2>
+<p>더 어드레스 호텔이나 부르즈 할리파 전망대에서 두바이 분수와 주변 건물이 넓게 보이는 사진을 골라 주세요.</p>
+<label id="drop" tabindex="0" role="button"><input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" hidden><b>사진을 놓거나 클릭해서 선택</b><span>JPG · HEIC · PNG · WebP · AVIF &nbsp; / &nbsp; 24 MB</span></label>
+<p id="notice" role="status"></p>
+<button id="trial">호텔 사진으로 테스트 ↗</button><button id="sample">전망대 기준 사진 ↗</button>
+<p class="small">시각적 일치가 부족하면 사진에 기록된 GPS와 촬영 방향으로 근사합니다. 위치와 높이에 오차가 있을 수 있습니다. 사진은 이 Mac 메모리에서만 처리합니다.</p>
+</dialog>
+<div id="boot">AETHERION &nbsp; / &nbsp; OPEN CITY <br><small>도시를 구성하는 중…</small></div>
+<section id="lab" hidden></section><!--js--></body></html>

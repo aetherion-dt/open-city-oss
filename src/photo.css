@@ -1,0 +1,545 @@
+#lab #photoFlight,
+#cities #marinaTour {
+  background: linear-gradient(115deg, #12495a, #166d69);
+  color: #e2fffa;
+  border-color: #56c7bb88;
+}
+#lab #photoFlight {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-radius: 11px;
+}
+#photoSetup {
+  width: min(520px, 94vw);
+  max-height: 92dvh;
+  padding: 24px;
+  border: 1px solid #83bebf57;
+  border-radius: 20px;
+  background: #0e2132;
+  color: #edf8ff;
+  line-height: 1.5;
+  font: 14px/1.55 system-ui;
+  overscroll-behavior: contain;
+}
+#photoSetup::backdrop {
+  background: #020d1bd9;
+  backdrop-filter: blur(8px);
+}
+#photoSetup small,
+#takeTitle strong {
+  font:
+    600 11px/1.5 ui-monospace,
+    monospace;
+  color: #85edd7;
+  letter-spacing: 1px;
+}
+#photoSetup h2 {
+  margin: 6px 0 14px;
+  font-size: 22px;
+}
+#photoSetup p {
+  margin: 10px 0;
+}
+#photoSetup #closePhoto {
+  float: right;
+  font-size: 26px;
+}
+#samplePhoto,
+#roofImage {
+  width: 100%;
+  display: block;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0;
+}
+#samplePhoto img {
+  width: 100%;
+  display: block;
+  max-height: 23vh;
+  object-fit: cover;
+}
+#samplePhoto b {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 34px 12px 12px;
+  color: white;
+  text-align: left;
+  background: linear-gradient(transparent, #05152cee);
+}
+#photoSetup .choosePhoto,
+#photoSetup #roofSolve {
+  border-radius: 9px;
+  background: #86f0d8;
+  color: #05202e;
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  position: relative;
+}
+#photoSetup .choosePhoto:focus-within {
+  outline: 2px solid white;
+}
+#photoSetup input[type='file'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#poseMessage {
+  color: #ffc57c;
+}
+#roofImage {
+  cursor: crosshair;
+  margin: 8px 0;
+}
+#anchorBox label {
+  display: inline-block;
+  width: 49%;
+  font-size: 12px;
+}
+#anchorBox input {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid #8fa9b8;
+  padding: 7px;
+  color: #11202f;
+  background: white;
+  margin: 4px 0 12px;
+}
+#roofSolve:disabled {
+  opacity: 0.45;
+}
+.labMode.take #view {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+}
+body.take #lab > :not(#photoDesk) {
+  display: none;
+}
+#photoDesk {
+  position: fixed;
+  inset: 0;
+  color: #f3faff;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#takeTitle,
+#lab #takeExit,
+#takeBar {
+  position: absolute;
+  background: #051827cc;
+  border: 1px solid #b9f7ed38;
+  backdrop-filter: blur(17px);
+  border-radius: 16px;
+  pointer-events: auto;
+  color: #f3faff;
+}
+#takeTitle {
+  top: 20px;
+  left: 20px;
+  padding: 12px 18px;
+  display: grid;
+  gap: 3px;
+}
+#takeTitle span {
+  font-size: 19px;
+  font-weight: 600;
+}
+#takeTitle small {
+  opacity: 0.83;
+  font-size: 11px;
+}
+#lab #takeExit {
+  top: 20px;
+  right: 20px;
+  height: 40px;
+}
+#takeBar {
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(630px, 94vw);
+  padding: 10px 13px 7px;
+}
+.takeLine,
+#takeSplit label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+#takeBar input {
+  flex: 1;
+  min-width: 30px;
+  width: 0;
+  accent-color: #81edda;
+  cursor: pointer;
+}
+#takeBar button {
+  height: 34px;
+  color: #ecffff;
+  background: #15415a;
+  border: 0;
+}
+#takeBar #takePlay {
+  min-width: 94px;
+  color: #092536;
+  background: #85e9d3;
+}
+#takeSplit {
+  margin-bottom: 9px;
+}
+.takeCredit {
+  font-size: 10px;
+  text-align: center;
+  opacity: 0.84;
+  margin-top: 6px;
+}
+@media (max-width: 620px) {
+  #takeTitle {
+    left: 9px;
+    top: 9px;
+    padding: 8px 11px;
+    max-width: 71vw;
+  }
+  #takeTitle span {
+    font-size: 14px;
+  }
+  #takeTitle small {
+    font-size: 10px;
+  }
+  #lab #takeExit {
+    top: 9px;
+    right: 9px;
+    font-size: 12px;
+  }
+  #takeBar {
+    padding: 8px;
+  }
+  .takeLine {
+    font-size: 11px;
+    gap: 5px;
+  }
+  #takeBar button {
+    padding: 0 7px;
+  }
+  #takeBar #takePlay {
+    min-width: 68px;
+  }
+  .takeCredit {
+    font-size: 8px;
+  }
+}
+#samplePhoto {
+  height: auto;
+}
+#samplePhoto img {
+  object-position: 50% 42%;
+}
+#lab #takeBar button,
+#lab #takeExit {
+  white-space: nowrap;
+}
+#lab #takeBar input {
+  padding: 0;
+  min-height: 24px;
+}
+
+#lab .takeActions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#lab .takeActions button {
+  margin: 0;
+  padding: 10px 6px;
+  font-size: 13px;
+  flex: 1;
+}
+#lab .takeActions #photoFlight {
+  margin: 0;
+  padding: 10px 6px;
+}
+#lab #takeExport {
+  color: #8bf7d9;
+  border: 1px solid #73e3c264;
+  background: #113f43;
+}
+#lab #takeBar button[hidden],
+#movie [hidden],
+#skyResults[hidden] {
+  display: none;
+}
+#skySearch,
+#skyResults button {
+  width: 100%;
+  height: auto;
+  text-align: center;
+  color: #d2f1fb;
+  background: #1b3949;
+  border: 1px solid #3b596c;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+#skyResults {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+#skyResults strong {
+  color: #85edd7;
+}
+#skyResults button {
+  display: grid;
+  height: auto;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 10px;
+  text-align: left;
+  align-items: center;
+  font-size: 12px;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+#skyResults button:hover {
+  border-color: #85edd7;
+}
+#skyResults canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+#movie {
+  border: 1px solid #66869d55;
+  width: min(435px, 94vw);
+  border-radius: 22px;
+  background: #0d2130;
+  color: #eefaff;
+  padding: 24px;
+  box-shadow: 0 24px 96px #0008;
+  font: 14px/1.55 system-ui;
+}
+#movie::backdrop {
+  background: #061622b8;
+  backdrop-filter: blur(15px);
+}
+#movie small {
+  font-weight: 650;
+  color: #88eace;
+  letter-spacing: 2px;
+}
+#movie h2 {
+  margin: 6px 0 20px;
+  font-size: 24px;
+}
+#movie button,
+#movie a,
+#movie select {
+  display: block;
+  height: auto;
+  border: 0;
+  border-radius: 10px;
+  width: 100%;
+  background: #203c4f;
+  color: #f2faff;
+  cursor: pointer;
+  font: inherit;
+  padding: 10px 12px;
+  text-align: center;
+  text-decoration: none;
+}
+#movie select {
+  margin-top: 5px;
+  text-align: left;
+}
+#movie #closeMovie {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  border-radius: 100%;
+  font-size: 21px;
+  width: 34px;
+  line-height: 34px;
+  padding: 0;
+}
+#movie fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  color: #c6deed;
+}
+#movie .music {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  grid-column: span 2;
+}
+#movie input,
+#movie progress {
+  accent-color: #78e6c5;
+}
+#movie progress {
+  display: block;
+  margin: 8px 0 14px;
+  width: 100%;
+}
+#movie canvas {
+  display: block;
+  border-radius: 12px;
+  max-width: 100%;
+  max-height: 32dvh;
+  margin: 14px auto;
+}
+#movie #movieStatus {
+  color: #c6deed;
+  margin: 13px 0;
+}
+#movie .movieNote {
+  color: #aac3d5;
+  font-size: 11px;
+  margin-top: 13px;
+}
+#movie #makeMovie,
+#movie #saveMovie {
+  background: #80e6cb;
+  color: #052331;
+  font-weight: 670;
+}
+#movie #makeMovie:disabled {
+  opacity: 0.54;
+}
+#movie:has(#saveMovie:not([hidden])) #makeMovie {
+  margin-bottom: 8px;
+  background: #203c4f;
+  color: #d9e7ef;
+}
+@media (max-width: 620px) {
+  #lab .takeLine {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 6px;
+  }
+  #lab #takeTime {
+    grid-row: 1;
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  #lab #takeBar button {
+    font-size: 11px;
+    height: 32px;
+    min-width: 0;
+    padding: 0 7px;
+  }
+  #lab #timeText {
+    text-align: center;
+    font-size: 10px;
+  }
+  #lab #takeTitle {
+    max-width: calc(100vw - 104px);
+  }
+  #lab #takeTitle small {
+    font-size: 9px;
+  }
+  #movie {
+    padding: 18px;
+  }
+}
+
+#skyResults small {
+  font: 11px/1.5 system-ui;
+  letter-spacing: 0;
+  color: #adbfcb;
+}
+#skySample {
+  display: block;
+  height: auto;
+  width: 100%;
+  color: #90f4d8;
+  border: 1px solid #31625f;
+  background: #143438;
+  padding: 10px 8px;
+  margin: 12px 0;
+  cursor: pointer;
+  border-radius: 10px;
+}
+#photoSetup.examining {
+  width: min(640px, 94vw);
+}
+#photoSetup.examining #samplePhoto,
+#photoSetup.examining #skySample,
+#photoSetup.examining h2 + p,
+#photoSetup.examining .choosePhoto,
+#photoSetup.examining #samplePhoto + small + p,
+#photoSetup.examining #skySample + p {
+  display: none;
+}
+.skyKey {
+  display: flex;
+  font-size: 12px;
+  align-items: center;
+  color: #c4d7e5;
+  gap: 6px;
+}
+.skyKey i {
+  background: #ffbc65;
+  width: 20px;
+  height: 3px;
+}
+.skyKey i + i {
+  background: #4affd6;
+  margin-left: 8px;
+}
+#skyResults button span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+#skyResults button span {
+  color: #b7cdda;
+}
+#skyResults button b {
+  display: block;
+  color: #f1fcff;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+#skyResults button em {
+  display: block;
+  color: #79efd5;
+  font-style: normal;
+  font-weight: 600;
+  margin-top: 5px;
+}
+#skyResults button:first-of-type {
+  border-color: #64d6bc;
+}
+@media (max-width: 500px) {
+  #photoSetup {
+    padding: 16px;
+  }
+  #skyResults button {
+    font-size: 10px;
+    padding: 7px;
+  }
+  #skyResults button b {
+    font-size: 12px;
+  }
+  #skyResults {
+    gap: 7px;
+  }
+}

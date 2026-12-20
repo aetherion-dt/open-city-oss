@@ -1,0 +1,215 @@
+#openPlaces {
+  font: inherit;
+  color: inherit;
+  margin: 0 12px 0 auto;
+  background: #0519288a;
+  border: 1px solid #bedad54d;
+  border-radius: 20px;
+  padding: 7px 14px;
+}
+#openPlaces:hover {
+  background: #095956;
+  color: white;
+}
+[data-theme='light'] #openPlaces {
+  color: white;
+}
+#cities #atlasPlaces {
+  font-size: 14px;
+  border-radius: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  background: #4db9b315;
+  border: 1px solid #90b8bf77;
+  margin: 0 0 10px;
+}
+#cities.picking #atlasPlaces {
+  display: none;
+}
+.placeTools,
+.placeTabs,
+#savePlace,
+.placeLine {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#lab .placeTools {
+  margin: -9px 0 14px;
+}
+#lab .placeTools button {
+  font-size: 13px;
+  flex: 1;
+  min-height: 40px;
+  padding: 0 6px;
+}
+#lab .placeTools #pinPlace {
+  color: var(--mint);
+}
+#library {
+  --line: #89aeba50;
+  --focus: #87eed4;
+  width: min(570px, 94vw);
+  border-radius: 20px;
+  background: #102233;
+  color: #ecf4ff;
+  padding: clamp(16px, 4vw, 28px);
+  font: 14px/1.45 system-ui;
+  max-height: 92dvh;
+}
+#library::backdrop {
+  background: #04111cb8;
+  backdrop-filter: blur(9px);
+}
+[data-theme='light'] #library {
+  background: #f6fafc;
+  color: #132f40;
+  --focus: #006857;
+}
+#library h2 {
+  font: 650 26px system-ui;
+  margin: 7px 0 18px;
+  letter-spacing: -0.04em;
+}
+#library small {
+  font: 650 11px system-ui;
+  color: var(--focus);
+  letter-spacing: 0.15em;
+}
+#library button {
+  color: inherit;
+  font: inherit;
+}
+#library #closeLibrary {
+  font-size: 25px;
+  float: right;
+  padding: 0 6px;
+}
+.placeTabs {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.placeTabs button {
+  padding: 10px 6px;
+}
+#library .placeTabs [aria-pressed='true'] {
+  border-bottom: 2px solid var(--focus);
+  color: var(--focus);
+}
+#library input,
+#library select,
+#library #savePlace button {
+  background: #689dad12;
+  border: 1px solid var(--line);
+  color: inherit;
+  font: inherit;
+  padding: 0 12px;
+  border-radius: 9px;
+  height: 44px;
+  min-width: 0;
+}
+#library input {
+  width: 100%;
+}
+#library input::placeholder {
+  color: inherit;
+  opacity: 0.68;
+}
+#library select {
+  max-width: 68%;
+  height: 34px;
+}
+#library #savePlace button {
+  background: #82e3cd;
+  color: #0a2a35;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.placeLine {
+  justify-content: space-between;
+  margin: 12px 0;
+}
+#library p,
+#placeCount {
+  font-size: 12px;
+  opacity: 0.8;
+  margin: 12px 0 0;
+  line-height: 1.55;
+}
+#library .placeList {
+  max-height: 38dvh;
+  overflow: auto;
+  margin-top: 12px;
+  overscroll-behavior: contain;
+}
+#library .placeList > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#library .placeList button {
+  position: relative;
+  padding: 13px 6px;
+  border-bottom: 1px solid var(--line);
+}
+#library .placeList button:first-child,
+#library #placeResults button {
+  width: 100%;
+  text-align: left;
+  padding-right: 32px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#library .placeList > div button:last-child {
+  font-size: 12px;
+  color: #ed835f;
+  white-space: nowrap;
+}
+#library .placeList button:hover {
+  background: #53bdac1a;
+}
+.placeList span {
+  display: block;
+  font: 12px/1.5 system-ui;
+  opacity: 0.75;
+  margin-top: 4px;
+}
+.placeList i {
+  position: absolute;
+  right: 8px;
+  top: 20px;
+  color: var(--focus);
+  font-style: normal;
+}
+#placeMessage {
+  color: var(--focus);
+  margin-top: 12px;
+}
+@media (max-width: 630px) {
+  #openPlaces {
+    font-size: 11px;
+    margin: 0 3px;
+    padding: 6px 8px;
+  }
+  .routesLabel,
+  .routesLabel a {
+    font-size: 11px;
+  }
+}
+#library button {
+  height: auto;
+}
+#library .placeList button:first-child,
+#library #placeResults button {
+  white-space: normal;
+}
+#library .placeList > div button:last-child {
+  color: #f29f81;
+}
+[data-theme='light'] #library .placeList > div button:last-child {
+  color: #a23420;
+}
+#openPlaces {
+  height: auto;
+}

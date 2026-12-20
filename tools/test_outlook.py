@@ -1,0 +1,101 @@
+"""Exercise the floor study in the published or local build."""
+
+from pathlib import Path
+import csv
+import json
+import os
+from playwright.sync_api import sync_playwright
+
+out = Path(".cache/outlook")
+out.mkdir(parents=True, exist_ok=True)
+base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/")
+with sync_playwright() as p:
+    exe = os.getenv("CHROMIUM_SHELL") or next(
+        (Path.home() / "Library/Caches/ms-playwright").glob(
+            "chromium_headless_shell-*/*/chrome-headless-shell"
+        ),
+        None,
+    )
+    b = p.chromium.launch(
+        executable_path=exe,
+        args=["--use-angle=metal"] if exe and os.uname().sysname == "Darwin" else [],
+    )
+    page = b.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    page.set_default_timeout(15000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)[:250]))
+    page.on(
+        "console", lambda m: errors.append(m.text[:250]) if m.type == "error" else None
+    )
+
+    def snap(k):
+        page.wait_for_timeout(550)
+        page.screenshot(path=out / (k + ".jpg"), quality=96)
+        assert not errors, errors
+
+    def change(selector, value):
+        page.locator(selector).evaluate(
+            '(e,v)=>{e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}))}',
+            value,
+        )
+
+    def download(selector, name):
+        with page.expect_download() as d:
+            page.click(selector)
+        d.value.save_as(out / name)
+
+    page.goto(base + "#lab/18/12/sel")
+    page.wait_for_selector("#floorChart .selected")
+    snap("jamsil")
+    assert page.locator("#floorChart button").count() == 37
+    download("#report", "study.json")
+    download("#floorCsv", "floors.csv")
+    study = json.loads((out / "study.json").read_text())
+    assert study["selectedFloor"] == 22 and study["matches"][0] == 26
+    assert study["overlappingShapes"] > 0
+    with (out / "floors.csv").open(encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    assert (
+        len(rows) == 37
+        and rows[21]["open_after_pct"] == "59"
+        and rows[21]["sun_after_min"] == "345"
+    )
+    page.locator("#wipe").fill("74")
+    assert (
+        page.locator("#comparison").evaluate("e=>e.style.getPropertyValue('--edge')")
+        == "74%"
+    )
+    for mode in ["before", "after", "wipe"]:
+        page.click('[data-exposure="' + mode + '"]')
+        assert page.locator("#comparison").is_visible() == (mode == "wipe")
+        if mode != "wipe":
+            snap(mode)
+    page.click("#firstFit")
+    assert page.input_value("#floor") == "26"
+    page.click('[data-floor-pick="22"]')
+    change("#date", "2026-06-21")
+    assert "420 → 420" in page.inner_text(".readings")
+    change("#minSun", 720)
+    assert not page.locator("#firstFit").count()
+    page.click("#editSite")
+    change("#h", 160)
+    page.click("#importSite")
+    assert page.input_value("#studyHeight") == "160"
+    page.click('[data-dir="4"]')
+    assert page.input_value("#studyHeight") == "160"
+    page.click("#ahead")
+    assert page.input_value("#studyHeight") == "160"
+    page.click("#labTools .themeSwitch")
+    page.locator("#work").evaluate("e=>e.scrollTop=0")
+    page.set_viewport_size({"width": 390, "height": 844})
+    snap("mobile")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.click('[data-page="7"]')
+    assert not page.locator("#comparison").is_visible()
+    page.click("#floorStudy")
+    page.wait_for_selector("#floorChart .selected")
+    assert not errors, errors
+    print(
+        "PASS 37-floor export, filters, before/after, site edits, theme and mobile layout"
+    )
+    b.close()

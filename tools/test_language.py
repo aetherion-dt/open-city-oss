@@ -1,0 +1,91 @@
+"""Exercise the bilingual home, deep links and in-place controls in Chromium."""
+
+import os
+import re
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/")
+out = Path(".cache/language")
+out.mkdir(parents=True, exist_ok=True)
+with sync_playwright() as driver:
+    exe = os.getenv("CHROMIUM_SHELL") or next(
+        (Path.home() / "Library/Caches/ms-playwright").glob(
+            "chromium_headless_shell-*/*/chrome-headless-shell"
+        ),
+        None,
+    )
+    browser = driver.chromium.launch(
+        executable_path=exe,
+        args=["--use-angle=metal"] if sys.platform == "darwin" else [],
+    )
+    for width, height in [(1440, 900), (390, 844)]:
+        page = browser.new_page(
+            viewport=dict(width=width, height=height),
+            is_mobile=width < 500,
+            has_touch=width < 500,
+            reduced_motion="reduce",
+        )
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.set_default_timeout(18000)
+
+        def check(name):
+            page.wait_for_timeout(420)
+            page.screenshot(path=out / f"{name}-{width}.jpg", quality=93)
+            assert not errors, errors
+            assert page.locator("html").get_attribute("lang") == "en"
+            leftovers = [
+                line
+                for line in page.inner_text("body").splitlines()
+                if re.search("[가-힣]", line)
+            ]
+            assert not leftovers, (name, leftovers[:4])
+            print(width, name, flush=True)
+
+        page.goto(base + "/?lang=en")
+        expect(page.locator("#startTour")).to_contain_text("Fly Dubai")
+        page.wait_for_function(
+            "Array.from(document.querySelectorAll('#previews img')).every(i=>i.naturalWidth>0)"
+        )
+        page.evaluate("document.fonts.ready")
+        check("home")
+        for selector in [
+            "#startTour",
+            "#buildArea",
+            "#previews a:last-child",
+            "#journey .language",
+        ]:
+            rect = page.locator(selector).bounding_box()
+            assert rect and rect["x"] >= 0 and rect["x"] + rect["width"] <= width, (
+                selector,
+                rect,
+            )
+        page.click("#journey .language")
+        expect(page.locator("#startTour")).to_contain_text("두바이 비행")
+        page.click("#journey .language")
+        page.click("#buildArea")
+        expect(page.locator("#generate")).to_be_visible()
+        check("map")
+        page.click("#dismiss")
+        page.click("#startTour")
+        expect(page.locator("#welcome")).to_be_hidden()
+        expect(page.locator("#transport")).to_be_visible()
+        page.goto(base + "/?lang=en#lab/7")
+        page.wait_for_selector("#floor")
+        for tab in [7, 8, 9, 10, 11, 12, 18]:
+            page.click(f'[data-page="{tab}"]')
+            check("lab" + str(tab))
+        page.goto(base + "/?lang=en#lab/7/12/sin/photo")
+        page.wait_for_selector("#takeTime")
+        page.locator("#takeTime").fill("8.72")
+        check("flight")
+        page.click("#photoDesk .language")
+        expect(page.locator("#takeTime")).to_have_value("8.72")
+        expect(page.locator("#takeExport")).to_contain_text("영상 저장")
+        page.click("#photoDesk .language")
+        page.click("#takeExport")
+        check("save")
+        page.close()
+    browser.close()

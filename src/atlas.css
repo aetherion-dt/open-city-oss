@@ -1,0 +1,190 @@
+#openAtlas {
+  color: var(--mint);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#cities {
+  width: min(740px, 94vw);
+  padding: 0;
+  border: 1px solid #83999950;
+  border-radius: 22px;
+  background: #102031;
+  color: #ecf3ff;
+  max-height: 92dvh;
+  box-shadow: 0 22px 90px #04142255;
+}
+#cities::backdrop {
+  background: #04111caa;
+  backdrop-filter: blur(9px);
+}
+[data-theme='light'] #cities {
+  background: #f7fafc;
+  color: #163448;
+}
+#cities section {
+  padding: clamp(16px, 3vw, 32px);
+}
+#cities small {
+  letter-spacing: 2px;
+  font-weight: 600;
+  font-size: 11px;
+}
+#cities h2 {
+  margin: 10px 0 20px;
+  font-size: 27px;
+}
+#dismiss {
+  float: right;
+  font-size: 26px;
+}
+#cities p,
+#areaStatus {
+  font-size: 13px;
+  line-height: 1.6;
+  opacity: 0.84;
+}
+.cityGrid,
+.coordinates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cityGrid a {
+  display: grid;
+  gap: 10px;
+  padding: 18px 12px;
+  border: 1px solid #83a8b960;
+  border-radius: 13px;
+}
+.cityGrid span {
+  opacity: 0.7;
+  font-size: 12px;
+}
+.cityGrid a:hover,
+.cityGrid a:focus {
+  background: #44aa951c;
+  border-color: #329d94;
+}
+#cities #generate,
+#cities #mapLoad {
+  width: 100%;
+  background: #69e0c7;
+  color: #0a302e;
+  border-radius: 11px;
+  height: 46px;
+  font-size: 14px;
+  font-weight: 700;
+}
+#cities #generate:disabled {
+  opacity: 0.6;
+}
+#world {
+  display: none;
+  margin: 16px 0;
+  height: clamp(200px, 34vh, 355px);
+  border-radius: 14px;
+}
+#world a {
+  color: #195368;
+}
+.coordinates {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 12px;
+}
+.coordinates input,
+.coordinates select {
+  display: block;
+  width: 100%;
+  background: #7195a51c;
+  color: inherit;
+  padding: 8px 4px;
+  border: 1px solid #83a8b960;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  margin-top: 4px;
+}
+@media (max-width: 640px) {
+  .cityGrid,
+  .coordinates {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cityGrid a {
+    font-size: 12px;
+    padding: 11px 8px;
+    gap: 5px;
+  }
+  #labTools {
+    gap: 9px;
+  }
+  #labHome {
+    font-size: 0;
+    gap: 0;
+  }
+  #cities small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 850px) {
+  header .atlasLink {
+    display: none;
+  }
+}
+#extract {
+  font-size: 13px;
+  margin-top: 16px;
+}
+#extract summary {
+  cursor: pointer;
+}
+#extract input {
+  max-width: 100%;
+  margin: 5px 0 0 6px;
+}
+#fileZone {
+  width: 65px;
+}
+#areaStatus:not(:empty) {
+  padding-top: 12px;
+}
+@media (min-width: 360px) and (max-width: 850px) {
+  #journey:not(.landing) .right:has(#photo[hidden]) .atlasLink {
+    display: inline-block;
+  }
+}
+#cities.picking .cityGrid {
+  display: none;
+}
+#cities.picking h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+#shortcuts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#shortcuts select,
+#returnCities {
+  color: inherit;
+  border-radius: 10px;
+  background: #7797b023;
+  padding: 9px;
+  border: 1px solid #829cb453;
+  font-size: 13px;
+}
+#cities.loading :is(#world, .coordinates, #jump, #extract) {
+  pointer-events: none;
+  opacity: 0.7;
+}
+#cities #areaStatus:not(:empty) {
+  text-align: center;
+  font-weight: 600;
+}
+#cities #world {
+  height: clamp(210px, 38vh, 415px);
+}
+#labCredit a:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,448 @@
+body.campus {
+  margin: 0;
+  overflow: auto;
+  background: #eff4f7;
+  color: #123044;
+  font:
+    15px/1.6 system-ui,
+    sans-serif;
+  word-break: keep-all;
+}
+.campus * {
+  box-sizing: border-box;
+}
+.cpRoot {
+  width: min(1080px, 100%);
+  padding: 32px;
+  margin: auto;
+  font-variant-numeric: tabular-nums;
+}
+.cpRoot header,
+.cpTask,
+.cpCompare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cpRoot header {
+  position: static;
+  height: auto;
+  border-bottom: 1px solid #d1dfe5;
+  padding-bottom: 15px;
+  font-weight: 650;
+}
+.cpEyebrow {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  font-weight: 750;
+  color: #006c64;
+}
+.cpRoot h1 {
+  font: 750 clamp(26px, 4vw, 42px) / 1.2 system-ui;
+  letter-spacing: -0.055em;
+  margin: 20px 0 8px;
+}
+.cpRoot h2 {
+  font: 700 21px/1.4 system-ui;
+  margin: 8px 0;
+  letter-spacing: -0.04em;
+}
+.cpRoot p,
+.cpRoot small,
+.cpMeta {
+  color: #4b6274;
+  margin: 8px 0 16px;
+}
+.cpRoot small,
+.cpMeta,
+.cpNote {
+  font-size: 13px;
+}
+.cpMeta {
+  margin-top: 12px;
+}
+.cpColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.cpCard {
+  background: white;
+  border: 1px solid #dbe4e9;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 5px 20px #1a415307;
+}
+.cpCount {
+  font-weight: 720;
+  font-size: 38px;
+  margin-top: 8px;
+  letter-spacing: -0.05em;
+}
+.cpCount span {
+  letter-spacing: 0;
+  font: 600 14px system-ui;
+  color: #006c64;
+}
+.cpRoot svg {
+  display: block;
+  width: 100%;
+  margin: 12px auto;
+}
+.cpRoot svg text {
+  font: 600 13px system-ui;
+  text-anchor: middle;
+  fill: #324b5f;
+}
+.cpRoot svg text[fill='white'] {
+  fill: white;
+}
+.cpTask {
+  padding: 13px 0;
+  border-top: 1px solid #dbe4e9;
+}
+.cpTask b {
+  display: block;
+}
+.cpRoot em {
+  font: 650 12px system-ui;
+  font-style: normal;
+  border-radius: 9px;
+  padding: 6px 10px;
+  margin-left: auto;
+  background: #e6f0ff;
+  color: #244e81;
+  white-space: nowrap;
+}
+.cpRoot em.review {
+  background: #fff0ca;
+  color: #78490b;
+}
+.cpRoot em.done {
+  background: #d3f7e5;
+  color: #04684b;
+}
+.cpCompare {
+  margin-top: 18px;
+}
+.cpCompare > div {
+  flex: 1;
+}
+.cpChoices,
+.cpDock {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cpDock {
+  grid-template-columns: 1fr 1.7fr;
+  background: inherit;
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+}
+.cpRoot :is(button, select, a:not(.cpTask)) {
+  min-height: 52px;
+  height: auto;
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid #b5cbd7;
+  border-radius: 12px;
+  font: 650 15px system-ui;
+  color: #123a50;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  display: block;
+  text-align: center;
+  width: 100%;
+}
+.cpRoot .cpTask {
+  color: inherit;
+  text-decoration: none;
+}
+.cpRoot a:hover,
+.cpRoot button:hover {
+  background: #eff9fc;
+}
+.cpRoot :is(button.primary, a.primary, button[aria-pressed='true']) {
+  background: #006960;
+  color: white;
+  border-color: #006960;
+}
+.cpRoot button:disabled {
+  background: #edf2f6;
+  color: #596d7a;
+  cursor: default;
+}
+.cpRoot :focus-visible {
+  outline: 3px solid #2567c9;
+  outline-offset: 2px;
+}
+.cpRoot select,
+.cpRoot a:not(.cpTask) {
+  margin-top: 6px;
+}
+.cpRoot #cpUndo {
+  margin: 6px 0;
+}
+.campus .cpRoot:has(#cpDrawing) {
+  max-width: 540px;
+  background: #eff4f7;
+}
+.cpPlan {
+  max-height: 390px;
+}
+@media (max-width: 720px) {
+  .cpRoot {
+    padding: 18px 16px;
+  }
+  .cpColumns {
+    display: block;
+  }
+  .cpCard {
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .cpCompare {
+    display: block;
+  }
+  .cpRoot header {
+    font-size: 13px;
+    padding-bottom: 9px;
+  }
+  .cpRoot .cpEyebrow {
+    font-size: 11px;
+  }
+  .cpRoot h1 {
+    margin-top: 14px;
+  }
+  .cpPlan {
+    max-height: 215px;
+  }
+  .cpRoot .cpDock {
+    background: #eff4f7;
+  }
+  .cpCard .cpDock {
+    background: white;
+  }
+  .cpMeta {
+    font-size: 12px;
+  }
+}
+.cpRoot .esRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.esRow > * {
+  flex: 1;
+  min-width: 0;
+}
+#esQuery {
+  flex: 3;
+  height: 52px;
+  background: white;
+  color: #123044;
+  border: 1px solid #88a4b6;
+  border-radius: 12px;
+  padding: 12px;
+  font: 16px system-ui;
+}
+#esTowers {
+  align-items: end;
+}
+#esTowers button {
+  font-size: 13px;
+  padding: 10px 2px;
+}
+#esTowers span {
+  display: block;
+  width: 32px;
+  margin: 0 auto 8px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #8ed3ce 0 3px,
+    #407c90 3px 5px
+  );
+}
+#esPlan,
+.esAssets {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  margin: 16px 0;
+}
+#esPlan button,
+.esAssets button {
+  padding: 0;
+  font-size: 14px;
+}
+#esPlan button:nth-child(-n + 6):not([aria-pressed='true']) {
+  background: #e4f0ff;
+}
+.esAssets {
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+}
+#esError {
+  color: #96320b;
+}
+@media (max-width: 600px) {
+  .cpRoot:has(#esPlan) header b {
+    display: none;
+  }
+  .cpRoot:has(#esPlan) h1 {
+    font-size: 24px;
+  }
+  #esPlan {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+#esDetail summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 650;
+  color: #006960;
+}
+.esWorkspace .cpColumns {
+  align-items: start;
+}
+.esWorkspace #esDetail .esRow button {
+  padding: 8px 3px;
+}
+.esWorkspace #esCancel {
+  flex: 0.6;
+}
+.esWorkspace #esDetail [role='status'] {
+  background: #e4f6ef;
+  color: #035d50;
+  border-radius: 8px;
+  padding: 8px;
+  font-weight: 700;
+}
+.esWorkspace #esDetail h2 {
+  margin: 6px 0;
+}
+.esWorkspace #esForm {
+  margin: 6px 0;
+}
+.esWorkspace h1 {
+  margin: 8px 0;
+}
+.esWorkspace .esLocation label {
+  white-space: nowrap;
+}
+.esWorkspace .esLocation select {
+  flex: 2;
+}
+@media (max-width: 760px), (max-height: 800px) {
+  .esWorkspace {
+    padding: 10px 12px;
+  }
+  .esWorkspace header {
+    padding-bottom: 4px;
+  }
+  .esWorkspace header a:not(.cpTask) {
+    min-height: 44px;
+    padding: 10px;
+    background: transparent;
+    border: none;
+  }
+  .esWorkspace .cpMeta,
+  .esWorkspace p,
+  .esWorkspace .esRow {
+    margin: 4px 0;
+  }
+  .esWorkspace .cpCard {
+    margin-top: 6px;
+    padding: 10px;
+  }
+  .esWorkspace h1 {
+    font-size: 20px;
+    margin: 2px 0;
+  }
+  .esWorkspace #esTowers span {
+    display: none;
+  }
+  .esWorkspace .esLocation {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 6px;
+  }
+  .esWorkspace .esLocation label {
+    font-size: 0;
+    gap: 0;
+  }
+  .esWorkspace .esLocation select {
+    padding: 4px;
+    font-size: 14px;
+  }
+  .esWorkspace #esTowers {
+    gap: 4px;
+  }
+  .esWorkspace #esPlan {
+    grid-template-columns: repeat(6, 1fr);
+    margin: 6px 0;
+  }
+  .esWorkspace #esPlan button {
+    min-height: 44px;
+  }
+  .esWorkspace #esDetail summary {
+    padding: 10px 0;
+  }
+  .esWorkspace #esDetail h2 {
+    font-size: 19px;
+    margin: 2px 0;
+  }
+}
+@media (max-width: 760px) {
+  .esWorkspace .cpColumns {
+    display: block;
+  }
+}
+@media (max-height: 700px) and (max-width: 760px) {
+  .esWorkspace header,
+  .esWorkspace h1,
+  .esWorkspace form + small,
+  .esWorkspace #esPlan + small {
+    display: none;
+  }
+  .esWorkspace #esDetail .cpEyebrow {
+    font-size: 11px;
+  }
+  .esWorkspace .cpCard {
+    padding: 6px;
+  }
+}
+@media (max-height: 700px) and (max-width: 760px) {
+  .esWorkspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .esWorkspace header {
+    display: flex;
+    order: 2;
+  }
+  .esWorkspace h1 {
+    display: block;
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .esWorkspace #esForm button {
+    min-width: 68px;
+  }
+}
+@media (min-width: 761px) {
+  .esWorkspace header a:not(.cpTask) {
+    width: auto;
+    min-width: 132px;
+  }
+  .esWorkspace header b {
+    white-space: nowrap;
+  }
+}

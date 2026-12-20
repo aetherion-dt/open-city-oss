@@ -1,8 +1,12 @@
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
 import { build } from 'esbuild'
+const compact = process.argv.includes('--compact-ground')
 const web = process.argv.includes('--web-hq')
+if (web && compact)
+  throw Error('The high-quality build requires original textures.')
 const webDir = 'output/V161-HQ/web'
 if (web) fs.mkdirSync(webDir + '/assets', { recursive: true })
 const read = (p) => fs.readFileSync(p, 'utf8')
@@ -24,6 +28,27 @@ const notices = [
       .at(-1),
   )
   .join('\n')
+async function interfaceScript(entry, globalName) {
+  const result = await build({
+    entryPoints: [entry],
+    bundle: true,
+    globalName,
+    write: false,
+    minify: true,
+    format: 'iife',
+  })
+  return result.outputFiles[0].text.replaceAll('</script', '<\/script')
+}
+const campusScript = await interfaceScript('src/campus.js', 'Campus')
+const guestScript = await interfaceScript('src/visit.js', 'Visit')
+const guestPage =
+  '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>방문 안내</title><style>' +
+  read('src/campus.css') +
+  '</style></head><body class="campus"><main class="cpRoot"></main><script>' +
+  guestScript +
+  ';Visit.startGuest(document.querySelector("main"))</script></body></html>'
+if (!compact)
+  fs.writeFileSync(web ? webDir + '/visit.html' : 'visit.html', guestPage)
 const { outputFiles } = await build({
   entryPoints: ['src/main.js'],
   bundle: true,
@@ -36,6 +61,29 @@ const { outputFiles } = await build({
       name: 'strip-jpeg-metadata',
       setup(build) {
         build.onLoad({ filter: /\.jpg$/ }, ({ path }) => {
+          if (compact && path.endsWith('/data/ground.jpg')) {
+            const webp = execFileSync(
+              'cwebp',
+              [
+                '-quiet',
+                '-metadata',
+                'none',
+                '-resize',
+                '2048',
+                '2048',
+                '-q',
+                '86',
+                path,
+                '-o',
+                '-',
+              ],
+              { maxBuffer: 8 * 1024 * 1024 },
+            )
+            return {
+              contents: 'data:image/webp;base64,' + webp.toString('base64'),
+              loader: 'text',
+            }
+          }
           const jpeg = fs.readFileSync(path)
           const chunks = [jpeg.subarray(0, 2)]
           let offset = 2
@@ -66,8 +114,13 @@ const { outputFiles } = await build({
     },
   ],
 })
+if (compact) fs.mkdirSync('output', { recursive: true })
 fs.writeFileSync(
-  web ? webDir + '/index.html' : 'index.html',
+  web
+    ? webDir + '/index.html'
+    : compact
+      ? 'output/Open-City-compact.html'
+      : 'index.html',
   read('src/shell.html')
     .replace(
       '<head>',
@@ -105,6 +158,7 @@ fs.writeFileSync(
         read('src/alignment.css') +
         read('src/multiview.css') +
         read('src/civic.css') +
+        read('src/campus.css') +
         '</style>',
     )
     .replace(
@@ -116,7 +170,9 @@ fs.writeFileSync(
         'Mediabunny 1.66.8 · MPL-2.0 · Source https://www.npmjs.com/package/mediabunny/v/1.66.8\n' +
         notices.replaceAll('*/', '* /') +
         ' */\n' +
+        campusScript +
+        ';if(!Campus.start()){' +
         outputFiles[0].text.replaceAll('</script', '<\\/script') +
-        '</script>',
+        '}</script>',
     ),
 )

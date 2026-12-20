@@ -9,12 +9,23 @@ export const plate = { value: null },
   crop = { value: new T.Vector4(1, 1, 0.5, 0.5) },
   reveal = { value: 1 },
   split = { value: -1 }
-let original
-export function loadPlate() {
-  return (original ??= new T.TextureLoader().loadAsync(url).catch((error) => {
-    original = null
-    throw error
-  }))
+export async function loadPlate(signal) {
+  const loader = new T.TextureLoader()
+  if (!signal) return loader.loadAsync(url)
+  // The deferred web request must be cancellable even before response headers.
+  const response = await fetch(url, { signal })
+  if (!response.ok) throw Error('Photo request failed')
+  const source = URL.createObjectURL(await response.blob())
+  try {
+    const texture = await loader.loadAsync(source)
+    if (signal.aborted) {
+      texture.dispose()
+      signal.throwIfAborted()
+    }
+    return texture
+  } finally {
+    URL.revokeObjectURL(source)
+  }
 }
 // A regional view never samples the Dubai source. Keep the offline and
 // direct flight paths eager, including the frame export entry point.

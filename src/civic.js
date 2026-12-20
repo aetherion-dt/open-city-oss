@@ -1,3 +1,4 @@
+import { roleReview } from './roleReview.js'
 import { cellTrial } from './cellTrial.js'
 import { screeningTour } from './screeningTour.js'
 import { diagnose, explain } from './diagnosis.js'
@@ -44,6 +45,12 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     return
   }
   let diagnosis, highlight
+  const targetMode = location.hash.split('/')[5]
+  let workspace =
+    mode === 'citizen' && ['manage', 'field'].includes(targetMode)
+      ? targetMode
+      : null
+  let review
   let local = false
   let role = roles.includes(mode) ? mode : null
   let lastRole =
@@ -133,14 +140,16 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
   $('City').onchange = (e) =>
     (location.hash = link(
       e.target.value,
-      role ||
-        (local
-          ? district.path
-          : heat.flood
-            ? 'flood'
-            : heat.active
-              ? 'heat'
-              : undefined),
+      workspace
+        ? 'citizen/' + workspace
+        : role ||
+            (local
+              ? district.path
+              : heat.flood
+                ? 'flood'
+                : heat.active
+                  ? 'heat'
+                  : undefined),
     ))
   const time = () => Number($('Hour').value)
   const date = () => $('Date').value
@@ -301,7 +310,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     canvas.width = w * dpr
     canvas.height = h * dpr
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const light = isLight(),
+    const light = !!workspace || isLight(),
       mint = light ? '#007e70' : '#58f6cf',
       hot = weather() === 'heat' ? '#ff6454' : light ? '#c45a17' : '#ffad67'
     const c = coord(-width / 2, -width / 2),
@@ -362,7 +371,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     }
     g.save()
     g.beginPath()
-    g.rect(8, 55, w - 16, h - 110)
+    g.rect(8, workspace ? 8 : 55, w - 16, h - (workspace ? 62 : 110))
     g.clip()
     g.beginPath()
     g.rect(...c, size, size)
@@ -406,7 +415,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       const x = c[0] + (cell.id % n) * 50 * scale,
         y = c[1] + Math.floor(cell.id / n) * 50 * scale,
         l = 50 * scale
-      if (grid && !local && !heat.active && !empty()) {
+      if (grid && !workspace && !local && !heat.active && !empty()) {
         const val = reach(cell) / cell.m
         g.fillStyle =
           val < 0.4 ? hot + '42' : val > 0.7 ? mint + '38' : '#bccada18'
@@ -427,14 +436,16 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       line(
         [p.x - p.dx / 2, p.z - p.dz / 2, p.x + p.dx / 2, p.z + p.dz / 2],
         null,
-        local
-          ? '#8297ae66'
-          : heat.active || empty()
-            ? '#8698ab'
-            : good(p)
-              ? mint
-              : hot,
-        Math.max(1.5, scale * 2.45),
+        workspace
+          ? '#839aaa'
+          : local
+            ? '#8297ae66'
+            : heat.active || empty()
+              ? '#8698ab'
+              : good(p)
+                ? mint
+                : hot,
+        workspace ? 2 : Math.max(1.5, scale * 2.45),
       )
     if (heat.active) heat.draw({ g, coord, scale, line, circle, label })
     const labelsUsed = []
@@ -562,6 +573,12 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       if (after)
         circle(...coord(preview.site.x, preview.site.z), 6, '#fff', '#14334f')
     }
+    if (role && preview?.marker) {
+      const pos = coord(preview.marker.x, preview.marker.z)
+      circle(...pos, 14, '#1b69fd40')
+      circle(...pos, 8, '#134dcc', '#fff')
+      circle(...pos, 3, '#fff')
+    }
     if (local) district.draw({ g, coord, line, circle, label, scale })
     g.restore()
     const ink = light ? '#213c53' : '#d1e3ef',
@@ -574,6 +591,23 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     label('↑ N', Math.min(w - 18, c[0] + size - 13), bottom + 9, ink)
     if (local) {
       $('Key').textContent = district.legend()
+      return
+    }
+    if (workspace) {
+      $('Scenario').textContent = preview
+        ? (preview.phase === 'after'
+            ? t('변경 후', 'After')
+            : t('변경 전', 'Before')) +
+          '   ·   #' +
+          highlight +
+          (preview.marker
+            ? t('   ·   파란 점은 선택 지점', '   ·   Blue point selected')
+            : '')
+        : t('모의 분석', 'Simulation')
+      $('Key').textContent = t(
+        '굵은 선 · 주황 유지 · 민트 개선 · 흰 점 시설',
+        'Bold paths · orange remains · mint improved · white site',
+      )
       return
     }
     const shade = metric() === 'shade'
@@ -813,22 +847,24 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     $('Sun').setAttribute('aria-pressed', heat.active && !heat.flood)
     heat.update({ date: date(), hour: time(), daylight, sites })
     if (role) {
-      renderBrief({
-        points,
-        wet: heat.isWet,
-        sites,
-        box: $('Brief'),
-        role,
-        t,
-        name: names[id],
-        totals,
-        daylight,
-        places,
-        clock: date() + ' ' + $('Clock').textContent,
-        flood: heat.rainSnapshot,
-        choose: showBrief,
-        go: runTask,
-      })
+      if (workspace) $('Brief').replaceChildren()
+      else
+        renderBrief({
+          points,
+          wet: heat.isWet,
+          sites,
+          box: $('Brief'),
+          role,
+          t,
+          name: names[id],
+          totals,
+          daylight,
+          places,
+          clock: date() + ' ' + $('Clock').textContent,
+          flood: heat.rainSnapshot,
+          choose: showBrief,
+          go: runTask,
+        })
       const flood = heat.rainSnapshot
       const settings = {
         transit: places.some((p) => p.kind === 'transit'),
@@ -836,85 +872,123 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
         wet: flood.afterM == null ? null : heat.isWet,
       }
       diagnosis = diagnose(points, settings)
-      let resetTrial, priorView
-      function selectTrial(key) {
-        preview = null
-        priorView = null
-        resetTrial?.(diagnosis.top.find((r) => r.id === key))
-      }
-      highlight = diagnosis.top[0]?.id
-      const reveal = explain(
-        $('Brief'),
-        diagnosis,
-        t,
-        (key) => {
-          screening?.stop()
-          highlight = key
-          selectTrial(key)
-          focus = cells.get(key)
-          zoom = 4
-          draw()
-        },
-        [
-          id,
-          date(),
-          $('Clock').textContent,
-          flood.rateMMh + ' mm/h × ' + flood.hours + ' h',
-          Math.round(flood.thresholdM * 100) + ' cm',
-          t('그늘막 ', 'Canopies ') +
-            sites.filter((s) => s.type === 'shade').length,
-          t('배수 대책 ', 'Drainage ') + flood.sites.length,
-        ].join(' · '),
-      )
-      if (diagnosis.top.length) {
-        const cols = Math.ceil(width / 50)
-        const rows = diagnosis.top.map(({ id }) => ({
-          id,
-          center: {
-            x: ((id % cols) + 0.5) * 50 - width / 2,
-            z: (Math.floor(id / cols) + 0.5) * 50 - width / 2,
-          },
-        }))
-        resetTrial = cellTrial(
+      if (!workspace) {
+        let resetTrial, priorView
+        function selectTrial(key) {
+          preview = null
+          priorView = null
+          resetTrial?.(diagnosis.top.find((r) => r.id === key))
+        }
+        highlight = diagnosis.top[0]?.id
+        const reveal = explain(
           $('Brief'),
-          points,
-          settings,
+          diagnosis,
           t,
-          heat.trialTank,
-          (test, phase) => {
-            screening?.stop()
-            if (test) {
-              priorView ??= { zoom, focus }
-              focus = rows.find((r) => r.id === highlight).center
-              zoom = 4
-              preview = { ...test, phase }
-            } else {
-              if (priorView) {
-                zoom = priorView.zoom
-                focus = priorView.focus
-              }
-              priorView = preview = null
-            }
-            draw()
-          },
-        )
-        selectTrial(highlight)
-        screening = screeningTour(
-          $('Brief'),
-          rows,
-          t,
-          () => ({ x: focus.x, z: focus.z, zoom, id: highlight }),
-          (view) => {
-            focus = { x: view.x, z: view.z }
-            zoom = view.zoom
-            draw()
-          },
           (key) => {
+            screening?.stop()
             highlight = key
             selectTrial(key)
-            reveal(key)
+            focus = cells.get(key)
+            zoom = 4
+            draw()
           },
+          [
+            id,
+            date(),
+            $('Clock').textContent,
+            flood.rateMMh + ' mm/h × ' + flood.hours + ' h',
+            Math.round(flood.thresholdM * 100) + ' cm',
+            t('그늘막 ', 'Canopies ') +
+              sites.filter((s) => s.type === 'shade').length,
+            t('배수 대책 ', 'Drainage ') + flood.sites.length,
+          ].join(' · '),
         )
+        if (diagnosis.top.length) {
+          const cols = Math.ceil(width / 50)
+          const rows = diagnosis.top.map(({ id }) => ({
+            id,
+            center: {
+              x: ((id % cols) + 0.5) * 50 - width / 2,
+              z: (Math.floor(id / cols) + 0.5) * 50 - width / 2,
+            },
+          }))
+          resetTrial = cellTrial(
+            $('Brief'),
+            points,
+            settings,
+            t,
+            heat.trialTank,
+            (test, phase) => {
+              screening?.stop()
+              if (test) {
+                priorView ??= { zoom, focus }
+                focus = rows.find((r) => r.id === highlight).center
+                zoom = 4
+                preview = { ...test, phase }
+              } else {
+                if (priorView) {
+                  zoom = priorView.zoom
+                  focus = priorView.focus
+                }
+                priorView = preview = null
+              }
+              draw()
+            },
+          )
+          selectTrial(highlight)
+          screening = screeningTour(
+            $('Brief'),
+            rows,
+            t,
+            () => ({ x: focus.x, z: focus.z, zoom, id: highlight }),
+            (view) => {
+              focus = { x: view.x, z: view.z }
+              zoom = view.zoom
+              draw()
+            },
+            (key) => {
+              highlight = key
+              selectTrial(key)
+              reveal(key)
+            },
+          )
+        }
+      } else {
+        root.classList.add('roleMode')
+        review = roleReview({
+          box: $('Brief'),
+          points,
+          settings,
+          trialTank: heat.trialTank,
+          diagnosis,
+          places,
+          t,
+          initial: workspace,
+          when:
+            date() +
+            ' · ' +
+            $('Clock').textContent +
+            ' · ' +
+            flood.rateMMh +
+            ' mm/h × ' +
+            flood.hours +
+            ' h · ' +
+            Math.round(flood.thresholdM * 100) +
+            ' cm',
+          route: (mode) => {
+            workspace = mode
+            const path = link(id, 'citizen/' + mode)
+            history.replaceState(null, '', path)
+            root.querySelector('.cvLang').hash = path
+          },
+          paint: (row, result) => {
+            highlight = row.id
+            preview = result
+            focus = result?.marker || cells.get(row.id)
+            zoom = stage.clientWidth < 700 || stage.clientHeight < 480 ? 4 : 3
+            draw()
+          },
+        })
       }
     }
     const next = $('Next')
@@ -1124,6 +1198,11 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
   $('Weather').onchange = $('Start').onchange = $('Duration').onchange = refresh
   canvas.onclick = (e) => {
     if (volume || skip) return
+    if (workspace)
+      return review?.pick({
+        x: (e.offsetX - cx) / scale,
+        z: (e.offsetY - cy) / scale,
+      })
     if (role) {
       const current = role
       role = null
@@ -1355,7 +1434,11 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     role = key
     refresh()
     $('Panel').scrollTop = 0
-    history.replaceState(null, '', link(id, key))
+    history.replaceState(
+      null,
+      '',
+      link(id, workspace ? 'citizen/' + workspace : key),
+    )
   }
   function runTask(task) {
     role = null
@@ -1412,7 +1495,15 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       link(id, heat.flood ? 'flood' : heat.active ? 'heat' : undefined),
     )
   }
-  $('Overview').onclick = () => showBrief(lastRole)
+  $('Overview').onclick = () => {
+    if (workspace) {
+      workspace = null
+      review = null
+      root.classList.remove('roleMode')
+      root.querySelector('.cvLang').hash = link(id, lastRole)
+    }
+    showBrief(lastRole)
+  }
   window.addEventListener('themechange', draw)
   new ResizeObserver(draw).observe(stage)
   if (policy) tool = 'shade'

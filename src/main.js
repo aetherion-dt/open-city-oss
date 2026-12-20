@@ -505,7 +505,7 @@ function syncDistrict() {
   )
   $('stopCount').textContent = connected.length + ' / ' + buses.length
   for (const link of document.querySelectorAll(
-    '.civicLinks a,#expertMode,#nearby,#cityFilm,#policyEntry,#areaEntry,#designEntry,#guideEntry,#lifeEntry,#missionEntry,#fieldLinks a',
+    '.civicLinks a,#roleLinks a,#expertMode,#nearby,#cityFilm,#policyEntry,#areaEntry,#designEntry,#guideEntry,#lifeEntry,#missionEntry,#fieldLinks a',
   )) {
     const parts = link.hash.split('/')
     parts[3] = homeDistrict.value
@@ -636,7 +636,7 @@ function setupCompare(active) {
   }
 }
 // Pause the photo action until its full-resolution source is available.
-// Reuse the pending request and allow a failed transfer to be retried.
+// Keep only one active attempt, including when the dialog is reopened.
 function withPhoto(action) {
   if (originalPlate) return action()
   return photoRequest(loadPlate, (texture) => {
@@ -655,29 +655,52 @@ function photoRequest(load, done) {
   message.setAttribute('role', 'status')
   retry.textContent = en ? 'Retry' : '다시 시도'
   cancel.textContent = en ? 'Cancel' : '취소'
+  dialog.setAttribute('aria-label', en ? 'Original photo' : '원본 사진')
+  let attempt, timer
+  function stopRequest() {
+    clearTimeout(timer)
+    attempt?.abort()
+  }
   cancel.onclick = () => dialog.close()
   dialog.append(message, retry, cancel)
   document.body.append(dialog)
-  dialog.onclose = () => dialog.remove()
+  dialog.onclose = () => {
+    stopRequest()
+    dialog.remove()
+  }
+  retry.hidden = true
   dialog.showModal()
   async function fetchPhoto() {
+    stopRequest()
+    const job = (attempt = new AbortController())
     retry.hidden = true
+    cancel.focus()
     message.textContent = en
       ? 'Loading full-resolution photo…'
       : '원본 사진을 불러오고 있습니다…'
-    let texture
-    try {
-      texture = await load()
-    } catch {
-      if (dialog.open) {
+    timer = setTimeout(() => {
+      if (!job.signal.aborted && dialog.open) {
         message.textContent = en
-          ? 'Could not load photo.'
-          : '사진을 불러오지 못했습니다.'
+          ? 'The photo is taking longer than usual. Keep waiting or retry.'
+          : '사진을 불러오는 데 시간이 걸리고 있습니다. 기다리거나 다시 시도하세요.'
         retry.hidden = false
       }
+    }, 10000)
+    let texture
+    try {
+      texture = await load(job.signal)
+    } catch {
+      if (job.signal.aborted || !dialog.open) return
+      clearTimeout(timer)
+      message.textContent = en
+        ? 'Could not load the photo. Check your connection and retry.'
+        : '사진을 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 시도하세요.'
+      retry.hidden = false
+      retry.focus()
       return
     }
-    if (!dialog.open) return
+    if (job.signal.aborted || !dialog.open) return
+    clearTimeout(timer)
     dialog.close()
     return done(texture)
   }
@@ -699,10 +722,16 @@ $('startTour').onclick = () =>
 function verifyDubai(sample) {
   if (!sample) return inspectPhoto(false, plate.value.image)
   return photoRequest(
-    async () => {
+    async (signal) => {
       const image = new Image()
+      const abort = () => image.removeAttribute('src')
+      signal.addEventListener('abort', abort)
       image.src = demoPhoto
-      await image.decode()
+      try {
+        await image.decode()
+      } finally {
+        signal.removeEventListener('abort', abort)
+      }
       return image
     },
     (image) => inspectPhoto(true, image),

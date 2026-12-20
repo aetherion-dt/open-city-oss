@@ -518,5 +518,7 @@
   "버스 노선 바꾸기": "Change a bus route",
   "접근성 비교": "Compare access",
   "행사 인파 나누기": "Spread event arrivals",
-  "도착 시간 조정": "Stagger arrivals"
+  "도착 시간 조정": "Stagger arrivals",
+  "관리자 · 정책 비교": "Planner · Compare",
+  "보행자 · 현장 탐색": "Pedestrian · Explore"
 }

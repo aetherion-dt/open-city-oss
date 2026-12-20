@@ -73,6 +73,14 @@ Choose a district on the home screen to see bus stops near both shops and public
 
 [![Compare policy recommendations](docs/images/alternatives-ko.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix/compare)
 
+## [District operations and inspections](https://city.atrn.ai/?role=desk&scale=100)
+
+Search for `C-48-L200` to move from the district overview to an individual asset. The operating state is synthetic and independent of the city backdrop.
+
+This interactive example uses simulated operations. It sends no commands to building equipment. · 단지 운영과 현장 점검
+
+[![District operations and inspections](docs/campus.jpg)](https://city.atrn.ai/?role=desk&scale=100)
+
 ## Compare alternatives in a cell · V161
 
 Select a ranked cell under Overview and choose one facility. Switch between **Before** and **After** to inspect the bold path overlay. A white dot marks the proposed facility. **Reset** clears the preview and restores the map view. Changing cells clears the trial. Each alternative uses the original inputs and ranking independently.

@@ -3338,3 +3338,297 @@
 #cvBrief .cellTrial small {
   font-size: 11px;
 }
+
+#journey #roleLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 9px;
+}
+#journey #roleLinks a {
+  display: grid;
+  place-items: center;
+  font: 650 13px system-ui;
+  color: #12374c;
+  background: #f3fbff;
+  border-radius: 11px;
+  min-height: 44px;
+  text-decoration: none;
+  text-shadow: none;
+}
+#journey #roleLinks a:hover {
+  background: #abf5dc;
+}
+#civic.roleMode {
+  --bg: #eff5f7;
+  --text: #102c40;
+  --sub: #476173;
+  --panel: #fff;
+  --line: #d7e4e9;
+  --accent: #9cf0d3;
+  letter-spacing: 0;
+}
+#civic.roleMode #cvBrief > :not(#roleReview),
+#civic.roleMode .themeSwitch {
+  display: none;
+}
+#civic.roleMode #cvPanel {
+  padding: 0;
+  color: #102c40;
+}
+#civic.roleMode #cvStage {
+  background: #e9f0f4;
+}
+#civic.roleMode #cvScenario {
+  color: #274855;
+}
+#civic.roleMode .cvHead {
+  background: #fff;
+}
+#civic.roleMode .cvHead #cvOverview {
+  background: #fff;
+}
+@media (min-width: 901px) {
+  #civic.roleMode .cvLayout {
+    display: grid;
+    grid-template-columns: 1fr 440px;
+  }
+}
+#roleReview {
+  font: 14px/1.5 system-ui;
+  padding: 20px;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+#roleReview .rrSwitch,
+#roleReview .rrLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+#roleReview .rrSwitch {
+  background: #edf3f6;
+  padding: 4px;
+  border-radius: 15px;
+  margin-top: 0;
+}
+#civic #roleReview :is(button, select) {
+  height: auto;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 13px;
+  flex: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#civic #roleReview .rrSwitch button {
+  background: transparent;
+  border-color: transparent;
+  color: #476173;
+}
+#civic #roleReview .rrSwitch button[aria-pressed='true'],
+#civic #rrWalk,
+#civic #rrNext {
+  color: #fff;
+  background: #075f59;
+}
+#civic #roleReview button:disabled {
+  opacity: 1;
+  background: #f3f6f7;
+  color: #596972;
+  border: 1px dashed #adbec8;
+}
+#civic #roleReview :focus-visible {
+  outline: 3px solid #2560ca;
+  outline-offset: 2px;
+}
+#roleReview .rrMeta,
+#roleReview .rrSub,
+#roleReview .rrLegend,
+#roleReview label {
+  font: 500 12px/1.6 system-ui;
+  color: #445e70;
+}
+#roleReview .rrMeta b {
+  color: #79500d;
+  background: #fff1ca;
+  padding: 3px 7px;
+  border-radius: 5px;
+  margin-right: 5px;
+}
+#roleReview .rrMeta {
+  margin: 12px 0;
+}
+#roleReview #rrCell {
+  flex: 0 1 60%;
+  background: #f6f9fc;
+}
+#civic #roleReview h2 {
+  font: 750 22px/1.25 system-ui;
+  letter-spacing: -0.035em;
+  margin: 16px 0 5px;
+}
+#roleReview .rrLegend {
+  margin: 10px 0 5px;
+}
+.rrOptions {
+  display: grid;
+  gap: 6px;
+}
+#civic #roleReview .rrOptions button {
+  display: block;
+  text-align: left;
+  border-radius: 12px;
+  padding: 11px;
+}
+#civic #roleReview .rrOptions button[aria-pressed='true'] {
+  background: #f0fffa;
+  border-color: #068579;
+  box-shadow: inset 3px 0 #068579;
+}
+.rrOptions span {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.rrOptions .rrBars {
+  margin-top: 8px;
+  display: grid;
+  background: repeating-linear-gradient(
+    90deg,
+    #d9e6ec 0 1px,
+    transparent 1px 25%
+  );
+}
+.rrBars i {
+  height: 5px;
+  background: #90a7b9;
+  border-radius: 0 4px 4px 0;
+}
+.rrBars .new {
+  background: #008578;
+}
+.rrCard {
+  border-radius: 14px;
+  background: #e9f2ff;
+  padding: 14px;
+  margin: 12px 0;
+  color: #133c68;
+  line-height: 1.65;
+}
+.rrKicker {
+  color: #24598a;
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+#civic #roleReview .rrCard h2 {
+  margin: 4px 0;
+}
+#civic #rrSeek {
+  width: 100%;
+  height: 36px;
+  accent-color: #105ac1;
+  padding: 0;
+}
+.rrDock {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  border-top: 1px solid #deeaef;
+  margin-top: 14px;
+  padding: 4px 0 max(8px, env(safe-area-inset-bottom));
+}
+#civic #rrWalk {
+  width: 100%;
+}
+.rrSr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  #civic.roleMode .cvLayout {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 53px);
+  }
+  #civic.roleMode #cvStage {
+    flex: none;
+    height: 34dvh;
+    min-height: 220px;
+  }
+  #civic.roleMode #cvPanel {
+    flex: 1;
+  }
+  #roleReview {
+    padding: 10px 16px 0;
+  }
+  #roleReview .rrMeta {
+    margin: 6px 0;
+  }
+  #roleReview .rrCard {
+    padding: 10px 12px;
+    margin: 8px 0;
+  }
+  #civic #roleReview .rrCard h2 {
+    font-size: 20px;
+  }
+  #roleReview .rrDock {
+    margin-top: 6px;
+  }
+  #roleReview .rrLine {
+    margin: 4px 0;
+  }
+  #civic #roleReview :is(button, select) {
+    font-size: 12px;
+  }
+}
+#civic.roleMode #cvScenario {
+  display: block;
+  position: absolute;
+  top: 15px;
+  left: 16px;
+  border: 1px solid #d5e1e8;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: 650 13px system-ui;
+  box-shadow: 0 3px 14px #12345112;
+  pointer-events: none;
+}
+#roleReview .rrOptions .rrBars {
+  grid-template-columns: 100%;
+  justify-content: stretch;
+}
+#roleReview .rrBars i {
+  display: block;
+}
+#roleReview .rrBars .new {
+  background: #007c6c;
+}
+#roleReview .rrCard #rrNear {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  #civic.roleMode #cvStage {
+    height: 31dvh;
+  }
+  #civic #roleReview .rrSwitch {
+    margin-bottom: 4px;
+  }
+  #civic #roleReview .rrMeta {
+    margin: 5px 0;
+  }
+  #civic #roleReview #rrSeek {
+    height: 28px;
+  }
+  #civic.roleMode #cvScenario {
+    font-size: 11px;
+  }
+}

@@ -2,7 +2,7 @@
 
 [**데모 열기**](https://city.atrn.ai/?lang=ko) · [English](README.md) · [지도 데이터 구성](docs/regions.md) · [출처 및 이용 조건](docs/notices/README.md)
 
-웹 데모와 저장소의 버전은 다를 수 있습니다. V161 격자별 대안 비교를 재현하려면 아래 안내에 따라 로컬에서 빌드하세요. MIT 라이선스는 자체 코드에 적용됩니다. [데이터와 사진 이용 조건](docs/notices/README.md)도 확인하세요.
+[**V161 · 원본 화질 웹 빌드와 오프라인 빌드**](#web-hq)
 
 생활시설과 그늘이 부족한 길을 살펴보고, 그늘막이나 쉼터를 추가했을 때의 변화를 비교합니다. 사진 비행과 건물별 전망·일조 분석도 지원합니다. 건물 형상은 지도에서 가져오고 사진은 출발 시점을 추정하고 화면을 연결하는 데 씁니다.
 
@@ -267,6 +267,36 @@
 싱가포르 사진은 [ToNameOrNotToName](https://commons.wikimedia.org/wiki/File:Marina-bay-sands-wikipedia.jpg)의 CC0 자료를 잘라 합성했습니다. 지도 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · ODbL · OpenFreeMap · © OpenMapTiles · [지형 출처](docs/regions.md#terrain-flights)
 
 자체 소스 코드에는 [MIT 라이선스](LICENSE)를 적용합니다. 지도 데이터는 ODbL, 사진과 지형, 글꼴, 외부 라이브러리에는 [각각의 이용 조건](docs/notices/README.md)이 적용됩니다.
+
+<a id="web-hq"></a>
+
+## V161 원본 화질 로딩
+
+[서울로 바로 이동](https://city.atrn.ai/?lang=ko#lab/7/12/sel/citizen)하면 두바이 지면 이미지를 내려받지 않습니다. [두바이 사진 비행](https://city.atrn.ai/?lang=ko#dubai)으로 바로 들어가면 원본 사진을 즉시 불러옵니다. 첫 화면에서는 투어나 사진 비교를 시작할 때 사진을 받아 처음 한 번은 기다릴 수 있습니다. 전송에 실패하면 **다시 시도**를 선택하세요.
+
+웹 빌드는 용량이 큰 JPEG 5개를 내용 해시가 포함된 파일로 분리합니다. 이미지 크기나 압축률을 바꾸지 않아 JPEG 16개 모두 오프라인 빌드와 바이트 단위로 일치합니다.
+
+| 운영 사이트 첫 화면 | 개선 전 | V161 웹 빌드 |
+| --- | ---: | ---: |
+| 초기 전송량 | 9.83 MB | 6.12 MB |
+| PC 1440 × 900 | 1.08초 | 0.63초 |
+| 모바일 모사 390 × 844 | 1.08초 | 0.65초 |
+
+같은 Mac mini의 Chrome에서 캐시 없이 각 조건을 5회 측정한 중앙값입니다. 페이지 이동 시작부터 `city:ready` 이후 두 번째 애니메이션 프레임까지 측정했습니다. 모바일은 터치 환경을 모사했습니다. 기기와 네트워크에 따라 결과가 달라집니다.
+
+Node.js 22 이상과 Python 3을 설치하고 저장소 루트에서 두 버전을 빌드한 뒤 이미지가 같은지 검사합니다.
+
+```sh
+npm ci
+npm run build
+npm run build -- --web-hq
+node tools/check_web_hq.mjs
+python3 -m http.server 8347 --bind 127.0.0.1 --directory output/V161-HQ/web
+```
+
+[로컬 데모](http://127.0.0.1:8347/)를 엽니다. 웹 배포 시 `index.html`과 `assets/`가 나란히 있도록 웹 폴더 전체를 복사하세요. 오프라인에서는 저장소 루트에 생성된 단일 파일 `index.html`을 엽니다.
+
+MIT 라이선스는 자체 코드에 적용됩니다. [데이터와 사진 이용 조건](docs/notices/README.md)도 확인하세요.
 
 ## 로컬에서 실행하기
 

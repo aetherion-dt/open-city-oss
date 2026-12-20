@@ -279,12 +279,17 @@ void main(){
   )
   const basicV = `varying vec3 pt;
 void main(){pt=position;gl_Position=projectionMatrix*viewMatrix*vec4(pt,1.);}`
-  let ready = new Promise((resolve) =>
-    new T.TextureLoader().load(regional ? ground() : groundImg, (tex) => {
-      U.base.value = tex
-      tex.anisotropy = 4
-      resolve()
-    }),
+  let ready = new Promise((resolve, reject) =>
+    new T.TextureLoader().load(
+      regional ? ground() : groundImg,
+      (tex) => {
+        U.base.value = tex
+        tex.anisotropy = 4
+        resolve()
+      },
+      undefined,
+      reject,
+    ),
   )
   const floor = relief
     ? new T.PlaneGeometry(3072, 3072, 384, 384)

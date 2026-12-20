@@ -2,7 +2,7 @@
 
 [**Open the demo**](https://city.atrn.ai/?lang=en) · [한국어](README.ko.md) · [Visual guide](docs/gallery.md) · [Data sources](docs/notices/README.md) · [Contributing](CONTRIBUTING.md)
 
-The hosted demo and the source can differ. To reproduce the V161 cell comparison, build locally using the steps below. The MIT license covers original code. See the [data and image terms](docs/notices/README.md) for other materials.
+[**V161 · Full-resolution web and offline builds**](#web-hq)
 
 Explore public services, compare shade proposals and fly from a photograph into a 3D neighborhood. Open City runs in a WebGL 2 browser. Six districts work offline.
 
@@ -236,6 +236,36 @@ Select a point or switch to grid medians to see where a fit breaks down. **Manua
 | [![Search mapped addresses in New York](docs/images/find-nyc.jpg)](https://city.atrn.ai/?lang=en#places) | [![Jamsil view and sunlight analysis](docs/images/study-en.jpg)](https://city.atrn.ai/?lang=en#lab/18/12/sel) |
 
 On December 21, 2026 in the example model, the 22nd-floor southeast view loses 19 percentage points of horizontal openness and 30 minutes of direct sunlight. The 100 m proposal overlaps three existing shapes, all retained. These results describe the simulated scenario. [Methods and coverage](docs/regions.md#search-and-saved-areas)
+
+<a id="web-hq"></a>
+
+## Full-resolution loading in V161
+
+[Explore Seoul](https://city.atrn.ai/?lang=en#lab/7/12/sel/citizen) without downloading the Dubai ground texture. [Start the Dubai flight](https://city.atrn.ai/?lang=en#dubai) to load the source photograph immediately. On the home screen, the photo downloads when you start the tour or open a comparison. The first photo action can take a moment. If the transfer fails, select **Retry**.
+
+The web build moves five large JPEGs into content-hashed files. All 16 JPEGs match the offline build byte for byte. No resizing or recompression is involved.
+
+| Hosted home page | Before | V161 web build |
+| --- | ---: | ---: |
+| Initial transfer | 9.83 MB | 6.12 MB |
+| Desktop, 1440 × 900 | 1.08 s | 0.63 s |
+| Mobile emulation, 390 × 844 | 1.08 s | 0.65 s |
+
+Times are medians of five cold visits per configuration in Chrome on the same Mac mini, measured from navigation to the second animation frame after `city:ready`. Mobile used touch emulation. Network and device speed affect these results.
+
+From the repository root with Node.js 22+ and Python 3, build both versions, check the images and serve the web directory locally.
+
+```sh
+npm ci
+npm run build
+npm run build -- --web-hq
+node tools/check_web_hq.mjs
+python3 -m http.server 8347 --bind 127.0.0.1 --directory output/V161-HQ/web
+```
+
+Open [the local demo](http://127.0.0.1:8347/). Deploy the entire web directory, keeping `assets/` beside `index.html`. For offline use, open the self-contained `index.html` in the repository root.
+
+The MIT license covers original code. See the [data and image terms](docs/notices/README.md) for other materials.
 
 ## Run locally
 

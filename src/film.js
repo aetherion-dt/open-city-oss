@@ -9,17 +9,23 @@ export const plate = { value: null },
   crop = { value: new T.Vector4(1, 1, 0.5, 0.5) },
   reveal = { value: 1 },
   split = { value: -1 }
-export const plateReady = new Promise((ok, fail) =>
-  new T.TextureLoader().load(
-    url,
-    (m) => {
-      plate.value = m
-      ok()
-    },
-    undefined,
-    fail,
-  ),
-)
+let original
+export function loadPlate() {
+  return (original ??= new T.TextureLoader().loadAsync(url).catch((error) => {
+    original = null
+    throw error
+  }))
+}
+// A regional view never samples the Dubai source. Keep the offline and
+// direct flight paths eager, including the frame export entry point.
+export const plateReady =
+  url.startsWith('data:') ||
+  location.hash === '#dubai' ||
+  location.pathname === '/export.html'
+    ? loadPlate().then((texture) => {
+        plate.value = texture
+      })
+    : Promise.resolve()
 export function film(renderer, scene, cam, city) {
   const { terrain, lakeOb, U } = city
   city.heightTarget = heightField(renderer, city.city)

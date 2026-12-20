@@ -1,5 +1,10 @@
 import fs from 'node:fs'
+import { createHash } from 'node:crypto'
+import { basename } from 'node:path'
 import { build } from 'esbuild'
+const web = process.argv.includes('--web-hq')
+const webDir = 'output/V161-HQ/web'
+if (web) fs.mkdirSync(webDir + '/assets', { recursive: true })
 const read = (p) => fs.readFileSync(p, 'utf8')
 const notices = [
   '@mapbox/vector-tile/LICENSE.txt',
@@ -42,14 +47,27 @@ const { outputFiles } = await build({
             offset = end
           }
           chunks.push(jpeg.subarray(offset))
-          return { contents: Buffer.concat(chunks), loader: 'dataurl' }
+          const contents = Buffer.concat(chunks)
+          // Use the exact same JPEG stream as the offline build, including
+          // its metadata policy. Keep small navigation posters embedded.
+          if (web && contents.length > 256 * 1024) {
+            const digest = createHash('sha256')
+              .update(contents)
+              .digest('hex')
+              .slice(0, 16)
+            const file =
+              'assets/' + basename(path, '.jpg') + '-' + digest + '.jpg'
+            fs.writeFileSync(webDir + '/' + file, contents)
+            return { contents: './' + file, loader: 'text' }
+          }
+          return { contents, loader: 'dataurl' }
         })
       },
     },
   ],
 })
 fs.writeFileSync(
-  'index.html',
+  web ? webDir + '/index.html' : 'index.html',
   read('src/shell.html')
     .replace(
       '<head>',

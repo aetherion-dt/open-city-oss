@@ -811,3 +811,7 @@ aside {
     font-size: 10px;
   }
 }
+
+#photoWait {border:1px solid #7ee8ce;border-radius:18px;padding:22px;color:#fff;background:#102939;font:15px system-ui}
+#photoWait::backdrop {background:#03142199}
+#photoWait button {padding:10px 18px;color:#9cffe5;border:1px solid currentColor;border-radius:12px;margin:6px}

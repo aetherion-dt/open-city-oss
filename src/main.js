@@ -48,7 +48,16 @@ const renderer = new T.WebGLRenderer({
 })
 import { lens, projector } from './window'
 import { radialFactor } from './optics'
-import { film, radialUV, plate, plateReady, crop, split, reveal } from './film'
+import {
+  film,
+  radialUV,
+  plate,
+  plateReady,
+  loadPlate,
+  crop,
+  split,
+  reveal,
+} from './film'
 const civicRoute = [
   'civic',
   'heat',
@@ -626,23 +635,81 @@ function setupCompare(active) {
     position = 0.5
   }
 }
-$('window').onclick = enter
-$('explore').onclick = leave
-$('compare').onclick = () => {
-  landingMode(false)
-  setupCompare(!comparing)
+// Pause the photo action until its full-resolution source is available.
+// Reuse the pending request and allow a failed transfer to be retried.
+function withPhoto(action) {
+  if (originalPlate) return action()
+  return photoRequest(loadPlate, (texture) => {
+    originalPlate = plate.value = texture
+    return action()
+  })
 }
-$('startTour').onclick = () => {
-  enter()
-  running = true
-}
-async function verifyDubai(sample) {
-  const image = sample ? new Image() : plate.value.image
-  const atStart = running
-  if (sample) {
-    image.src = demoPhoto
-    await image.decode()
+function photoRequest(load, done) {
+  if ($('photoWait')?.open) return
+  const dialog = document.createElement('dialog')
+  dialog.id = 'photoWait'
+  const en = document.documentElement.lang === 'en'
+  const message = document.createElement('p'),
+    retry = document.createElement('button'),
+    cancel = document.createElement('button')
+  message.setAttribute('role', 'status')
+  retry.textContent = en ? 'Retry' : '다시 시도'
+  cancel.textContent = en ? 'Cancel' : '취소'
+  cancel.onclick = () => dialog.close()
+  dialog.append(message, retry, cancel)
+  document.body.append(dialog)
+  dialog.onclose = () => dialog.remove()
+  dialog.showModal()
+  async function fetchPhoto() {
+    retry.hidden = true
+    message.textContent = en
+      ? 'Loading full-resolution photo…'
+      : '원본 사진을 불러오고 있습니다…'
+    let texture
+    try {
+      texture = await load()
+    } catch {
+      if (dialog.open) {
+        message.textContent = en
+          ? 'Could not load photo.'
+          : '사진을 불러오지 못했습니다.'
+        retry.hidden = false
+      }
+      return
+    }
+    if (!dialog.open) return
+    dialog.close()
+    return done(texture)
   }
+  retry.onclick = fetchPhoto
+  return fetchPhoto()
+}
+$('window').onclick = () => withPhoto(enter)
+$('explore').onclick = leave
+$('compare').onclick = () =>
+  withPhoto(() => {
+    landingMode(false)
+    setupCompare(!comparing)
+  })
+$('startTour').onclick = () =>
+  withPhoto(() => {
+    enter()
+    running = true
+  })
+function verifyDubai(sample) {
+  if (!sample) return inspectPhoto(false, plate.value.image)
+  return photoRequest(
+    async () => {
+      const image = new Image()
+      image.src = demoPhoto
+      await image.decode()
+      return image
+    },
+    (image) => inspectPhoto(true, image),
+  )
+}
+function inspectPhoto(sample, image) {
+  const atStart = running
   const shot = sample
     ? demoPoints
     : current || { ...reference, width: 1200, height: 800 }
@@ -688,7 +755,7 @@ function multi() {
 }
 $('openViews').onclick = multi
 $('showCheck').onclick = () => verifyDubai(true)
-$('verifyDubai').onclick = () => verifyDubai(false)
+$('verifyDubai').onclick = () => withPhoto(() => verifyDubai(false))
 $('openPlaces').onclick = () => showLibrary()
 $('buildArea').onclick = () => {
   openAtlas()
@@ -917,6 +984,7 @@ const local = location.origin === 'http://127.0.0.1:8358'
 $('photo').hidden = !local
 const author = $('original').innerHTML
 async function apply(result, signal) {
+  if (!originalPlate) return withPhoto(() => apply(result, signal))
   const texture = result
     ? await new T.TextureLoader().loadAsync(result.image)
     : originalPlate

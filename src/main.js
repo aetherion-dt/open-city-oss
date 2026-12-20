@@ -27,6 +27,7 @@ import { createCity, map } from './city'
 const $ = (id) => document.getElementById(id),
   el = $('view'),
   V = T.Vector3
+document.dispatchEvent(new Event('city:building'))
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(47, 1, 0.8, 35000)
 if (
@@ -833,6 +834,7 @@ function expose(t, compare = -1) {
 }
 Promise.all([ready, plateReady]).then(async () => {
   originalPlate = plate.value
+  document.dispatchEvent(new Event('city:ready'))
   $('boot').hidden = true
   if (!record && location.hash.startsWith('#lab')) {
     window.removeEventListener('resize', size)

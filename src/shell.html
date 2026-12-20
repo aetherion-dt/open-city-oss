@@ -1,5 +1,62 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><meta name="description" content="두바이 창밖 사진에서 시작해 서울, 뉴욕, 도쿄, 싱가포르의 3D 도시를 탐색하고 건물별 조망과 일조를 비교해 보세요."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect fill='%23091522' width='42' height='42' rx='9'/%3E%3Cpath d='M4 33 20 6l16 27H20l-4-7h12M11 33l9-15 2 3' fill='none' stroke='%2370e5ce' stroke-width='3'/%3E%3C/svg%3E"><title>Open City · Aetherion</title><!--css--></head><body>
+<div id="boot" translate="no">
+  <div class="oc-load">
+    <div class="oc-orbit" aria-hidden="true">
+      <svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M5 47h50M10 47V23l12-6v30m0-22 14-15v37m0-21 14 7v14M15 28v4m0 4v4m14-15v15m14-5v5"/>
+      </svg>
+    </div>
+    <div class="oc-brand">AETHERION</div>
+    <div class="oc-title">Open <i>City</i></div>
+    <div role="status" aria-live="polite" id="oc-state">도시 데이터를 불러오고 있습니다…</div>
+    <div id="oc-slow" hidden><p></p><button type="button"></button></div>
+    <noscript>Open City requires JavaScript. 자바스크립트를 켜 주세요.</noscript>
+  </div>
+</div>
+<script>
+(() => {
+  const boot = document.getElementById('boot')
+  const status = document.getElementById('oc-state')
+  const slow = document.getElementById('oc-slow')
+  let lang = new URLSearchParams(location.search).get('lang')
+  try {
+    if (!['en', 'ko'].includes(lang)) lang = localStorage.getItem('open-city.language')
+    if (localStorage.getItem('aetherion.dubai.theme') === 'light')
+      document.documentElement.dataset.theme = 'light'
+  } catch {}
+  const en = lang === 'en'
+  boot.lang = en ? 'en' : 'ko'
+  if (en) status.textContent = 'Loading city data…'
+  slow.querySelector('p').textContent = en
+    ? 'Taking longer than usual. Check your connection or keep waiting.'
+    : '평소보다 오래 걸리고 있습니다. 연결을 확인하거나 조금 더 기다려 주세요.'
+  const button = slow.querySelector('button')
+  button.textContent = en ? 'Reload' : '새로고침'
+  button.onclick = () => location.reload()
+  const timer = setTimeout(() => { if (!boot.hidden) slow.hidden = false }, 15000)
+  document.addEventListener('city:building', () => {
+    status.textContent = en ? 'Preparing the 3D scene…' : '3D 도시를 구성하고 있습니다…'
+  }, {once:true})
+  const stop = () => {
+    clearTimeout(timer)
+    window.removeEventListener('error', failed)
+    window.removeEventListener('unhandledrejection', failed)
+  }
+  function failed() {
+    stop()
+    if (boot.hidden || !status.isConnected) return
+    boot.classList.add('oc-error')
+    status.textContent = en ? 'Could not start Open City.' : '도시를 불러오지 못했습니다.'
+    slow.querySelector('p').textContent = en ? 'Check your connection and WebGL 2 support.' : '네트워크 연결과 WebGL 2 지원 여부를 확인해 주세요.'
+    slow.hidden = false
+  }
+  window.addEventListener('error', failed)
+  window.addEventListener('unhandledrejection', failed)
+  document.addEventListener('city:ready', stop, {once:true})
+})()
+</script>
+
 <canvas id="view"></canvas>
 <div id="shade"></div>
 <div id="ui">
@@ -78,5 +135,4 @@
 <button id="trial">호텔 사진으로 테스트 ↗</button><button id="sample">전망대 기준 사진 ↗</button>
 <p class="small">시각적 일치가 부족하면 사진에 기록된 GPS와 촬영 방향으로 근사합니다. 위치와 높이에 오차가 있을 수 있습니다. 사진은 이 Mac 메모리에서만 처리합니다.</p>
 </dialog>
-<div id="boot">AETHERION &nbsp; / &nbsp; OPEN CITY <br><small>도시를 구성하는 중…</small></div>
 <section id="lab" hidden></section><!--js--></body></html>

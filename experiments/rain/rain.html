@@ -325,7 +325,11 @@
       </div>
       <details id="gapReview">
         <summary style="cursor:pointer;padding:12px 0;font-weight:650;color:#00665e"></summary>
-        <small>최근 6회 중 다른 지점에 유효값이 있는 시각만 비교합니다. 현재 연속 미확인 횟수, 전체 미확인 횟수 순입니다. 장비 장애 여부는 별도 확인이 필요합니다.</small>
+        <small>최근 6회 중 다른 지점에 유효값이 있는 시각만 비교합니다. 재누락은 미확인 이후 수신이 확인되고 다시 빠진 경우만 셉니다. 장비 장애 여부는 별도 확인이 필요합니다.</small>
+        <label>점검 순서 <select id="gapOrder">
+          <option value="current">현재 연속 누락 우선</option>
+          <option value="repeat">수신 후 재누락 우선</option>
+        </select></label>
         <div id="gapRows" style="max-height:210px;overflow:auto"></div>
       </details>
       <details id="gains">
@@ -390,22 +394,42 @@
     }
     $('gains').ontoggle = () => { if ($('gains').open) stop() }
     $('gapReview').ontoggle = () => { if ($('gapReview').open) stop() }
+    $('gapOrder').onchange = () => {
+      stop()
+      draw()
+      $('gapRows').scrollTop = 0
+    }
     function showGaps(records, selected) {
       const gaps = []
       for (const station of stations) {
         let current = 0, missed = 0, compared = 0
+        let repeats = 0, recovered = false
+        const intervals = []
         for (const row of records) {
           if (!row?.values.size || !row.ids.has(station.id)) {
             current = 0
+            recovered = false
             continue
           }
           compared++
-          if (row.values.has(station.id)) current = 0
-          else { current++; missed++ }
+          if (row.values.has(station.id)) {
+            if (current) recovered = true
+            current = 0
+          } else {
+            if (recovered) repeats++
+            recovered = false
+            const clock = fmt(row.time).slice(-5)
+            if (!current) intervals.push([clock])
+            else intervals.at(-1)[1] = clock
+            current++
+            missed++
+          }
         }
-        if (missed) gaps.push({station, current, missed, compared})
+        if (missed) gaps.push({station, current, missed, compared, repeats, intervals})
       }
-      gaps.sort((a,b) => b.current - a.current || b.missed - a.missed ||
+      const repeatFirst = $('gapOrder').value === 'repeat'
+      gaps.sort((a,b) => (repeatFirst ? b.repeats - a.repeats : 0) ||
+        b.current - a.current || b.missed - a.missed ||
         a.station.id.localeCompare(b.station.id))
       const absent = records.filter(row => !row?.values.size).length
       const message = records.at(-1)?.values.size
@@ -414,12 +438,17 @@
       $('gapReview').querySelector('summary').textContent =
         message + ' · 비교 제외 ' + absent + '/6시점'
       const list = $('gapRows')
-      list.replaceChildren(...gaps.map(({station,current,missed,compared}) => {
+      list.replaceChildren(...gaps.map(({station,current,missed,compared,repeats,intervals}) => {
         const button = document.createElement('button')
         button.style.cssText = 'width:100%;margin:3px 0;text-align:left;font-size:14px'
         const state = !records.at(-1)?.values.size ? '현재 미확인'
           : current ? '연속 미확인 ' + current + '회' : '현재 수신'
         button.textContent = station.id + ' · ' + state + ' · 누락 ' + missed + '/' + compared
+        const detail = document.createElement('small')
+        detail.style.display = 'block'
+        detail.textContent = '재누락 ' + repeats + '회 · ' +
+          intervals.map(pair => pair.join('–')).join(', ') + ' SGT'
+        button.append(detail)
         button.setAttribute('aria-pressed', String(station.id === selected))
         button.onclick = () => {
           stop()

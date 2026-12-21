@@ -54,7 +54,9 @@ Select S81 at 22:30 SGT to see a 0.2 mm increase. Advance three steps to 22:45 t
 
 ### Which station reports need attention?
 
-Expand **개별 미확인 이력** to compare missing reports across the last six time slots. Stations with the longest current gap appear first, followed by total missing reports and station ID. Select a row to inspect the station at the same time.
+Expand **개별 미확인 이력** to compare missing reports across the last six time slots. By default, stations with the longest current gap appear first, followed by total missing reports and station ID. Select a row to inspect the station at the same time.
+
+Choose **수신 후 재누락 우선** to prioritize repeated gaps after confirmed recovery. Rows show the first and last missing sample times for each run in Singapore time. Two consecutive missing samples count as one run. A missing sample followed by a valid report and another missing sample counts as one recurrence. A gap in network coverage or station membership breaks the evidence chain. Counts cover only the six displayed slots.
 
 The denominator counts slots where the station was listed and at least one station reported a valid value. Unavailable frames, network-wide gaps and absence from the roster break the streak. A missing latest frame suspends current comparison while retaining history. These counts cannot diagnose equipment failure.
 

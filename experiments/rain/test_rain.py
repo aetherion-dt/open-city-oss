@@ -252,9 +252,23 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.evaluate("fixture.stations=archive.data.stations;feed(0,{S108:3,S119:0,S214:2,S127:8})")
         expect(page.locator("#nearby summary")).to_contain_text("유효 2곳 중 강수 1곳")
+        pattern = page.locator("#pattern")
+        expect(pattern).to_contain_text("인근 1곳에 강수 기록 · 일부 자료 부족")
         expect(lines.last).to_contain_text("미수신")
         page.evaluate("feed(5,{S108:1})")
         expect(page.locator("#nearby summary")).to_contain_text("비교 보류")
-    print("Nearest station comparison passed")
+        expect(pattern).to_contain_text("비교 보류")
+        for values, label in [
+            ([2,0,0,0], "4곳 중 선택 지점만 강수 기록"),
+            ([2,0,0,None], "인근 자료 부족 · 비교 보류"),
+            ([0,0,0,0], "4곳 모두 0 mm"),
+            ([0,1,0,0], "선택 지점 0 mm · 인근 강수 기록"),
+            ([1,1,0,1], "선택 지점과 인근 2곳에 강수 기록"),
+            ([None,1,1,1], "선택 지점 미수신 · 비교 보류"),
+        ]:
+            page.evaluate("v=>feed(10,{S108:v[0],S119:v[1],S214:v[2],S234:v[3]})", values)
+            expect(pattern).to_have_text(label)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    print("Nearest station comparison and reporting patterns passed")
     assert not errors, errors
     browser.close()

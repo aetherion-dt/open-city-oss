@@ -44,6 +44,8 @@ The consecutive count starts at the selected timestamp and looks back through at
 
 Expand **인근** to compare the three closest other stations at the selected time. Distances approximate straight lines using station coordinates. The count includes only valid readings. Missing stations retain their place in the list instead of being replaced by a more distant station. The comparison describes individual gauges and does not estimate rain between them.
 
+The summary distinguishes rain at the selected station alone from rain also recorded nearby in the same five-minute interval. It reports a single wet station or four dry stations only when all four readings are valid. With partial coverage, positive nearby readings remain visible with a warning. Missing local data or incomplete evidence of dry surroundings pauses the comparison. These labels describe the four gauges, not the geographic extent of a storm.
+
 ## Reading the display
 
 - The coverage strip counts valid station readings divided by listed stations. Missing readings do not count as zero rainfall.

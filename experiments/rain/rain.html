@@ -319,6 +319,7 @@
         </nav>
       </div>
       <div id="notice"></div>
+      <b id="pattern" role="status"></b>
       <details id="nearby">
         <summary style="cursor:pointer;padding:12px 0;color:#00665e;font-weight:650"></summary>
         <small>선택 지점에서 가까운 순 · 직선거리 근사 · 같은 시각의 5분 강수량</small>
@@ -696,6 +697,20 @@
         .slice(0, 3)
       const valid = nearest.filter(({ p }) => values.has(p.id))
       const wet = valid.filter(({ p }) => values.get(p.id) > 0)
+      const local = values.get(selected.id)
+      const complete = valid.length === 3
+      let pattern
+      if (local === undefined) {
+        pattern = '선택 지점 미수신 · 비교 보류'
+      } else if (wet.length) {
+        pattern = local > 0 ? '선택 지점과 인근 ' + wet.length + '곳에 강수 기록' : '선택 지점 0 mm · 인근 강수 기록'
+        if (!complete) pattern += ' · 일부 자료 부족'
+      } else if (!complete) {
+        pattern = '인근 자료 부족 · 비교 보류'
+      } else {
+        pattern = local > 0 ? '4곳 중 선택 지점만 강수 기록' : '4곳 모두 0 mm'
+      }
+      $('pattern').textContent = pattern
       $('nearby').querySelector('summary').textContent = !nearest.length
         ? '비교할 다른 관측소 없음'
         : '인근 ' + nearest.length + '곳 · ' + (valid.length

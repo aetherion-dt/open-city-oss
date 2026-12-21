@@ -40,6 +40,10 @@ Select S81 at 22:30 SGT to see a 0.2 mm increase. Advance three steps to 22:45 t
 
 The consecutive count starts at the selected timestamp and looks back through at most six five-minute readings. A zero ends the run. If the previous reading is missing or the window runs out, **최소** marks a lower bound. If the latest reading is missing, the count is withheld. Consecutive positive totals do not establish continuous rainfall within those intervals.
 
+## Compare nearby readings
+
+Expand **인근** to compare the three closest other stations at the selected time. Distances approximate straight lines using station coordinates. The count includes only valid readings. Missing stations retain their place in the list instead of being replaced by a more distant station. The comparison describes individual gauges and does not estimate rain between them.
+
 ## Reading the display
 
 - The coverage strip counts valid station readings divided by listed stations. Missing readings do not count as zero rainfall.

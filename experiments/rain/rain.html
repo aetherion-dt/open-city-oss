@@ -319,6 +319,11 @@
         </nav>
       </div>
       <div id="notice"></div>
+      <details id="nearby">
+        <summary style="cursor:pointer;padding:12px 0;color:#00665e;font-weight:650"></summary>
+        <small>선택 지점에서 가까운 순 · 직선거리 근사 · 같은 시각의 5분 강수량</small>
+        <div id="neighbors"></div>
+      </details>
     </section>
   </main>
   <small
@@ -677,6 +682,33 @@
         if (button.disabled) $('slider').focus({ preventScroll: true })
       }
     }
+    function showNeighbors(selected, values) {
+      const nearest = stations
+        .filter((p) => p.id !== selected.id)
+        .map((p) => ({
+          p,
+          km: 111.2 * Math.hypot(
+            p.y - selected.y,
+            (p.x - selected.x) * Math.cos((p.y + selected.y) * Math.PI / 360),
+          ),
+        }))
+        .sort((a, b) => a.km - b.km || a.p.id.localeCompare(b.p.id))
+        .slice(0, 3)
+      const valid = nearest.filter(({ p }) => values.has(p.id))
+      const wet = valid.filter(({ p }) => values.get(p.id) > 0)
+      $('nearby').querySelector('summary').textContent = !nearest.length
+        ? '비교할 다른 관측소 없음'
+        : '인근 ' + nearest.length + '곳 · ' + (valid.length
+          ? '유효 ' + valid.length + '곳 중 강수 ' + wet.length + '곳'
+          : '전체 미수신 · 비교 보류')
+      $('neighbors').replaceChildren(...nearest.map(({ p, km }) => {
+        const line = document.createElement('div')
+        const amount = values.get(p.id)
+        line.textContent = p.id + ' · ' + p.name + ' · ' + km.toFixed(1) +
+          ' km · ' + (amount === undefined ? '미수신' : amount.toFixed(1) + ' mm')
+        return line
+      }))
+    }
     function draw() {
       const { time, values, wet } = rows[index],
         s = stations[$('station').selectedIndex]
@@ -727,6 +759,7 @@
         $('peakTime').textContent =
           '선택 ' + fmt(time).slice(-5) + ' SGT · 저장본 기준 · 동률은 순환'
       }
+      showNeighbors(s, values)
       updateWindow(s.id, time)
       compareRain(
         rows[index],

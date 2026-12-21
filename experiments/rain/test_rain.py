@@ -241,5 +241,20 @@ with sync_playwright() as p:
         page.evaluate("slider.value=0;slider.dispatchEvent(new Event('input'))")
         expect(page.locator("#sumRain")).to_contain_text("1/6")
     print("Rolling rainfall checks passed")
+    for width, height in [(390, 844), (1440, 900)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.click("#back")
+        page.select_option("#station", "S108")
+        page.locator("#nearby").evaluate("el => el.open = true")
+        lines = page.locator("#neighbors div")
+        assert [x.split()[0] for x in lines.all_text_contents()] == ["S119", "S214", "S234"]
+        expect(lines.first).to_contain_text("1.9 km")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.evaluate("fixture.stations=archive.data.stations;feed(0,{S108:3,S119:0,S214:2,S127:8})")
+        expect(page.locator("#nearby summary")).to_contain_text("유효 2곳 중 강수 1곳")
+        expect(lines.last).to_contain_text("미수신")
+        page.evaluate("feed(5,{S108:1})")
+        expect(page.locator("#nearby summary")).to_contain_text("비교 보류")
+    print("Nearest station comparison passed")
     assert not errors, errors
     browser.close()

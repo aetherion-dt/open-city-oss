@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta name="referrer" content="no-referrer" />
+  <title>Open City · 싱가포르 강수 관측</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 4vw;
+      max-width: 1170px;
+      font: 16px/1.55 system-ui;
+      color: #153744;
+      background: #edf4f4;
+      word-break: keep-all;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header,
+    .row {
+      justify-content: space-between;
+    }
+    b {
+      color: #00685d;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 36px);
+      margin: 6px 0;
+    }
+    button,
+    select {
+      border: 1px solid #aacacb;
+      background: white;
+      color: #123949;
+      border-radius: 12px;
+      min-height: 46px;
+      padding: 8px 12px;
+      font: inherit;
+      font-weight: 650;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    #live,
+    #play {
+      background: #00665e;
+      color: white;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    section {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      min-width: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+      background: #103449;
+      margin: 10px 0;
+    }
+    strong {
+      display: block;
+      font-size: 30px;
+    }
+    small,
+    footer {
+      font-size: 13px;
+      color: #436471;
+    }
+    input {
+      width: 100%;
+      height: 36px;
+      accent-color: #00776b;
+      margin: 0;
+    }
+    a {
+      color: #00665e;
+    }
+    #error {
+      color: #9b3508;
+    }
+    #status {
+      background: #d2ece5;
+      border-radius: 8px;
+      padding: 5px 9px;
+    }
+    #local {
+      width: 110px;
+      height: 110px;
+    }
+    #readout {
+      flex: 1;
+    }
+    footer {
+      margin-top: 16px;
+    }
+    #jumps {
+      display: flex;
+      gap: 6px;
+      margin: 5px 0;
+    }
+    #jumps:has(button:not([hidden])) {
+      flex-wrap: wrap;
+    }
+    #jumps button {
+      flex: 1;
+      min-height: 46px;
+      font-size: 14px;
+      padding: 7px;
+      background: white;
+    }
+    #jumps button[aria-pressed='true'] {
+      background: #00665e;
+      color: white;
+    }
+    #comparison {
+      margin-top: 8px;
+      padding: 9px 12px;
+      background: #eaf5f4;
+      border-left: 4px solid #08796d;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    #network {
+      display: block;
+      color: #70420a;
+    }
+    #notice {
+      margin: 6px 0;
+    }
+    #chart {
+      height: 54px;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #e89319;
+    }
+    @media (max-width: 760px) {
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      section {
+        padding: 12px;
+      }
+      body {
+        font-size: 14px;
+      }
+      #local {
+        width: 80px;
+        height: 80px;
+      }
+      strong {
+        font-size: 23px;
+      }
+      canvas {
+        margin: 5px 0;
+      }
+      #chart {
+        height: 34px;
+      }
+      #station {
+        min-height: 44px;
+      }
+      header b {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <b>AETHERION　 /　 OPEN CITY</b>
+      <h1>싱가포르 강수 관측</h1>
+    </div>
+    <nav>
+      <button id="live">최신 관측 조회</button><button id="back">저장본</button>
+    </nav>
+  </header>
+  <div class="row">
+    <b id="status" role="status"></b><time id="stamp"></time>
+  </div>
+  <div role="alert" id="error"></div>
+  <main>
+    <section>
+      <div class="row">
+        <b>관측소 위치도 · 북쪽 ↑</b><span id="count"></span>
+      </div>
+      <canvas
+        id="map"
+        width="960"
+        height="510"
+        aria-label="싱가포르 관측소 위경도 분포"
+      ></canvas>
+      <small
+        >민트색 원은 강수 · 회색은 0 mm · × 미수신 · 주황 테두리는 선택
+        지점</small
+      >
+      <div class="row">
+        <b id="quality" role="status"></b><small id="missing"></small>
+      </div>
+      <div
+        id="bars"
+        style="display: flex; gap: 2px; height: 32px; margin: 5px 0"
+        aria-hidden="true"
+      ></div>
+      <small class="row"
+        ><span id="startTime"></span><span>시각별 유효율 · 0–100%</span
+        ><span id="endTime"></span
+      ></small>
+      <small id="fresh"></small>
+      <div id="comparison" role="status">
+        <b id="common"></b>
+        <div id="peaks"></div>
+        <div id="jumps">
+          <button id="rise" hidden></button><button id="fall" hidden></button>
+        </div>
+        <div id="change"></div>
+        <small id="network"></small>
+      </div>
+    </section>
+    <section>
+      <select id="station" aria-label="관측소 선택"></select>
+      <div class="row">
+        <div id="readout">
+          <strong id="amount"></strong><span id="distance"></span>
+        </div>
+        <canvas
+          id="local"
+          width="220"
+          height="220"
+          aria-label="마리나베이 건물 배치 및 관측소 방향"
+        ></canvas>
+      </div>
+      <small>마리나베이 1.1 km 지도 · 주황 화살표는 관측소 방향</small>
+      <small id="caption">시간별 강수 관측소 수 · 주황색은 선택 시각</small
+      ><canvas
+        id="chart"
+        width="600"
+        height="90"
+        aria-label="시각별 강수 관측소 수"
+      ></canvas>
+      <div id="controls">
+        <input id="slider" type="range" min="0" aria-label="기록 시각" />
+        <nav>
+          <button id="prev">이전</button><button id="play">기록 재생</button
+          ><button id="next">다음</button>
+        </nav>
+      </div>
+      <div id="notice"></div>
+    </section>
+  </main>
+  <small
+    >관측소의 5분 누적 강수량입니다. 지도 중심의 강수량이나 침수 예측을 의미하지
+    않습니다. 최신 조회는 직접 누를 때만 실행합니다.</small
+  >
+  <footer>
+    NEA ·
+    <a
+      href="https://data.gov.sg/datasets/d_6580738cdd7db79374ed3152159fbd69/view"
+      >Rainfall across Singapore</a
+    >
+    · <span id="access"></span> ·
+    <a href="https://developers.data.gov.sg/open-data-licence"
+      >Singapore Open Data Licence 1.0</a
+    >
+    ·
+    <a href="https://www.openstreetmap.org/copyright"
+      >© OpenStreetMap contributors · ODbL</a
+    >
+  </footer>
+  <script>
+    /*DATA*/
+    const $ = (id) => document.getElementById(id)
+    const endpoint = 'https://api-open.data.gov.sg/v2/real-time/api/rainfall'
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const fmt = (d) =>
+      new Date(+new Date(d) + 28800000)
+        .toISOString()
+        .slice(0, 16)
+        .replace('T', ' ')
+    let failed = false,
+      rows,
+      stations,
+      index,
+      timer,
+      online = false,
+      received
+    let previousLive
+    function compareRain(current, previous) {
+      $('network').textContent = ''
+      $('peaks').textContent = ''
+      $('change').textContent = ''
+      const selected = $('station').value
+      function jump(key, id, label) {
+        const button = $(key)
+        button.hidden = !id
+        if (!id) {
+          button.onclick = null
+          return
+        }
+        button.textContent = label + ' · ' + id
+        button.setAttribute('aria-pressed', String(selected === id))
+        button.onclick = () => {
+          stop()
+          $('station').value = id
+          draw()
+        }
+      }
+      if (!previous || current.time - previous.time !== 300000) {
+        jump('rise')
+        jump('fall')
+        $('common').textContent = '5분 전 기록 없음 · 변화 비교 보류'
+        return
+      }
+      const a = previous.values,
+        b = current.values
+      let n = 0,
+        wetBefore = 0,
+        wetNow = 0,
+        rise = 0,
+        fall = 0,
+        high,
+        low
+      for (const [id, value] of b) {
+        if (!a.has(id)) continue
+        n++
+        wetBefore += Number(a.get(id) > 0)
+        wetNow += Number(value > 0)
+        const delta = value - a.get(id)
+        if (delta > rise) {
+          rise = delta
+          high = id
+        }
+        if (delta < fall) {
+          fall = delta
+          low = id
+        }
+      }
+      const sign = (x) => (x > 0 ? '+' + x : String(x))
+      const effect = current.wet - wetNow - (previous.wet - wetBefore)
+      $('network').textContent =
+        '유효 진입 ' +
+        (b.size - n) +
+        ' · 이탈 ' +
+        (a.size - n) +
+        ' · 구성 변화로 강수 지점 ' +
+        sign(effect) +
+        '곳'
+      $('common').textContent = n
+        ? '5분 전 대비 · 공통 ' +
+          n +
+          '곳 중 강수 ' +
+          wetBefore +
+          ' → ' +
+          wetNow +
+          '곳'
+        : '공통 관측소 없음 · 강수 변화 비교 보류'
+      jump('rise', high, '최대 증가')
+      jump('fall', low, '최대 감소')
+      if (high || low) {
+        $('change').textContent =
+          selected +
+          ' · ' +
+          (a.has(selected) && b.has(selected)
+            ? a.get(selected).toFixed(1) +
+              ' → ' +
+              b.get(selected).toFixed(1) +
+              ' mm / 5분'
+            : '두 시점 비교 불가')
+      }
+      const peaks = []
+      if (high) peaks.push(high + ' +' + rise.toFixed(1) + ' mm')
+      if (low) peaks.push(low + ' ' + fall.toFixed(1) + ' mm')
+      $('peaks').textContent = !n
+        ? ''
+        : peaks.length
+          ? '최대 증감 · ' + peaks.join(' / ')
+          : '공통 지점 강수량 변화 없음'
+    }
+    function load(data, live) {
+      if (
+        data?.readingUnit !== 'mm' ||
+        !data.stations?.length ||
+        !data.readings?.length
+      )
+        throw Error()
+      const ss = data.stations.map((s) => ({
+        id: s.id,
+        name: s.name,
+        x: s.location.longitude,
+        y: s.location.latitude,
+      }))
+      if (
+        ss.some((s) => !Number.isFinite(s.x) || !Number.isFinite(s.y) || !s.id)
+      )
+        throw Error()
+      const ids = new Set(ss.map((s) => s.id))
+      if (ids.size !== ss.length) throw Error()
+      const list = data.readings
+        .map((r) => {
+          const values = new Map(
+            r.data
+              .filter(
+                (p) =>
+                  ids.has(p.stationId) &&
+                  Number.isFinite(p.value) &&
+                  p.value >= 0,
+              )
+              .map((p) => [p.stationId, p.value]),
+          )
+          const time = Date.parse(r.timestamp)
+          if (!Number.isFinite(time)) throw Error()
+          return {
+            time,
+            values,
+            wet: ss.filter((s) => values.get(s.id) > 0).length,
+          }
+        })
+        .sort((a, b) => a.time - b.time)
+      const last = $('station').value || 'S108'
+      if (!live || !online) previousLive = undefined
+      else if (rows.at(-1).time !== list.at(-1).time) previousLive = rows.at(-1)
+      failed = false
+      stations = ss
+      rows = list
+      online = live
+      received = Date.now()
+      $('station').replaceChildren(
+        ...ss.map((s) => new Option(s.id + ' · ' + s.name, s.id)),
+      )
+      $('station').value = ss.some((s) => s.id === last) ? last : ss[0].id
+      $('slider').max = rows.length - 1
+      index = live
+        ? rows.length - 1
+        : Math.max(0, rows.findIndex((r) => r.wet) - 1)
+      $('controls').hidden = live
+      $('caption').hidden = $('chart').hidden = live
+      $('bars').replaceChildren(
+        ...rows.map((r) => {
+          const bar = document.createElement('span')
+          const pct = (100 * r.values.size) / stations.length
+          bar.style.cssText =
+            'flex:1;background:linear-gradient(to top,#08796d ' +
+            pct +
+            '%,#e1e9ed ' +
+            pct +
+            '%)'
+          bar.title = fmt(r.time) + ' · ' + pct.toFixed(1) + '%'
+          return bar
+        }),
+      )
+      $('startTime').textContent = fmt(rows[0].time).slice(-5)
+      $('endTime').textContent =
+        rows.length > 1 ? fmt(rows.at(-1).time).slice(-5) : '단일 시각'
+      draw()
+    }
+    function draw() {
+      const { time, values, wet } = rows[index],
+        s = stations[$('station').selectedIndex]
+      compareRain(
+        rows[index],
+        rows[index - 1] ?? (online ? previousLive : undefined),
+      )
+      const age = received - time
+      $('status').textContent = online
+        ? failed
+          ? '이전 API 응답'
+          : age < 0
+            ? 'API · 미래 시각 확인 필요'
+            : age > 900000
+              ? 'API · 지연'
+              : '실시간 API · 조회 시점'
+        : '저장된 실측 기록'
+      $('fresh').textContent = online
+        ? age < 0
+          ? '기기 시계와 관측 시각을 확인하세요'
+          : '조회 당시 ' +
+            Math.floor(age / 60000) +
+            '분 경과 · 15분 초과 시 지연'
+        : '저장 기록 · 수신 지연 판정 제외'
+      $('quality').textContent =
+        '유효 ' +
+        values.size +
+        '/' +
+        stations.length +
+        ' · ' +
+        ((100 * values.size) / stations.length).toFixed(1) +
+        '%'
+      $('missing').textContent =
+        '미수신 ' + (stations.length - values.size) + '곳'
+      Array.from($('bars').children).forEach(
+        (bar, i) =>
+          (bar.style.boxShadow =
+            i === index ? 'inset 0 0 0 3px #ffad42' : 'none'),
+      )
+      $('stamp').textContent = fmt(time) + ' SGT'
+      $('access').textContent =
+        '조회 ' + (online ? fmt(received) + ' SGT' : archive.accessed)
+      $('count').textContent = '강수 ' + wet + ' / 유효 ' + values.size + '곳'
+      $('amount').textContent = values.has(s.id)
+        ? values.get(s.id).toFixed(1) + ' mm / 5분'
+        : '미수신'
+      const dx = (s.x - bay.lon) * 111.29,
+        dy = (bay.lat - s.y) * 111.32
+      $('distance').textContent =
+        '중심에서 약 ' + Math.hypot(dx, dy).toFixed(1) + ' km'
+      $('slider').value = index
+      $('slider').setAttribute('aria-valuetext', fmt(time) + ' SGT')
+      $('prev').disabled = !index
+      $('next').disabled = index === rows.length - 1
+      const wetNames = stations
+        .filter((p) => values.get(p.id) > 0)
+        .map((p) => p.name)
+      $('notice').textContent = wetNames.length
+        ? '강수 지점 · ' +
+          wetNames.slice(0, 2).join(', ') +
+          (wetNames.length > 2 ? ' 외 ' + (wetNames.length - 2) + '곳' : '')
+        : values.size
+          ? '유효 관측소 모두 0 mm'
+          : '전체 미수신 · 강수 여부 판단 불가'
+      const c = $('map').getContext('2d')
+      c.clearRect(0, 0, 960, 510)
+      c.fillStyle = '#24495c'
+      for (let x = 0; x < 960; x += 80) c.fillRect(x, 0, 1, 510)
+      for (let y = 0; y < 510; y += 80) c.fillRect(0, y, 960, 1)
+      const X = (x) => (x - 103.58) * 1980,
+        Y = (y) => (1.49 - y) * 1980
+      c.font = '22px system-ui'
+      c.fillStyle = '#fff'
+      c.fillText('Marina Bay', X(bay.lon) - 96, Y(bay.lat) + 53)
+      for (const p of [...stations].sort(
+        (a, b) => (values.get(a.id) || 0) - (values.get(b.id) || 0),
+      )) {
+        const x = X(p.x),
+          y = Y(p.y),
+          v = values.get(p.id)
+        c.fillStyle = v > 0 ? '#54f2cd' : '#9cb5c0'
+        if (v === undefined) c.fillText('×', x - 5, y + 5)
+        else {
+          c.beginPath()
+          c.arc(x, y, v ? 12 + Math.min(v, 10) : 6, 0, 7)
+          c.fill()
+        }
+      }
+      c.strokeStyle = '#ffb457'
+      c.lineWidth = 4
+      c.beginPath()
+      c.arc(X(s.x), Y(s.y), 21, 0, 7)
+      c.stroke()
+      const l = $('local').getContext('2d')
+      l.clearRect(0, 0, 220, 220)
+      l.fillStyle = '#86acbc'
+      for (const f of bay.footprints) {
+        l.beginPath()
+        for (let i = 0; i < f.length; i += 2)
+          l.lineTo(110 + f[i] * 0.2, 110 + f[i + 1] * 0.2)
+        l.fill()
+      }
+      l.save()
+      l.translate(110, 110)
+      l.rotate(Math.atan2(dy, dx))
+      l.fillStyle = '#ffb457'
+      l.fillRect(0, -4, 76, 8)
+      l.beginPath()
+      l.lineTo(97, 0)
+      l.lineTo(70, 15)
+      l.lineTo(70, -15)
+      l.fill()
+      l.restore()
+      const g = $('chart').getContext('2d'),
+        w = 600 / rows.length,
+        max = Math.max(1, ...rows.map((r) => r.wet))
+      g.clearRect(0, 0, 600, 90)
+      rows.forEach((r, i) => {
+        g.fillStyle = i === index ? '#ffb457' : '#5adac5'
+        g.fillRect(i * w, 90, w - 3, -(5 + (74 * r.wet) / max))
+      })
+    }
+    function stop() {
+      clearInterval(timer)
+      timer = null
+      $('play').textContent = '기록 재생'
+    }
+    $('play').onclick = () => {
+      if (timer) return stop()
+      if (index === rows.length - 1) index = 0
+      draw()
+      timer = setInterval(() => {
+        index++
+        draw()
+        if (index === rows.length - 1) stop()
+      }, 1100)
+      $('play').textContent = '일시 정지'
+    }
+    function reduce() {
+      stop()
+      $('play').hidden = motion.matches
+    }
+    motion.onchange = reduce
+    reduce()
+    $('station').onchange = draw
+    $('slider').oninput = (e) => {
+      stop()
+      index = +e.target.value
+      draw()
+    }
+    $('prev').onclick = () => {
+      stop()
+      index--
+      draw()
+    }
+    $('next').onclick = () => {
+      stop()
+      index++
+      draw()
+    }
+    $('back').onclick = () => {
+      stop()
+      $('error').textContent = ''
+      load(archive.data, false)
+    }
+    $('live').onclick = async () => {
+      stop()
+      $('live').disabled = $('back').disabled = true
+      $('error').textContent = '관측 자료 요청 중…'
+      const controller = new AbortController(),
+        timeout = setTimeout(() => controller.abort(), 12000)
+      try {
+        const res = await fetch(endpoint, {
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        if (!res.ok) throw Error(res.status)
+        const payload = await res.json()
+        if (payload.code !== 0) throw Error()
+        stop()
+        load(payload.data, true)
+        $('error').textContent = ''
+      } catch (e) {
+        $('error').textContent =
+          (e.message === '429'
+            ? '요청 한도 초과'
+            : '연결 또는 자료 확인 실패') + ' · 기존 표시 유지'
+        failed = true
+        draw()
+      } finally {
+        clearTimeout(timeout)
+        $('live').disabled = $('back').disabled = false
+      }
+    }
+    load(archive.data, false)
+  </script>
+</html>

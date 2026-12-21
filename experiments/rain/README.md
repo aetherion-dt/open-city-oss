@@ -56,7 +56,7 @@ The two-gauge check is descriptive. It does not estimate probability or set a wa
 
 - The coverage strip counts valid station readings divided by listed stations. Missing readings do not count as zero rainfall.
 - The comparison separates changes at shared stations from wet stations entering or leaving coverage. A gap in the five-minute sequence disables comparison. Equal changes use the first matching station in the data.
-- Each live query is manual. For a live comparison, request two consecutive observations without switching back to the archive. A delay over 15 minutes at retrieval triggers a local freshness warning. This threshold is a display choice.
+- Each live query is manual. For a live comparison, request two consecutive observations without switching back to the archive. The browser checks the observation age against the device clock while the page is open and when it becomes visible again. After 15 minutes, the display marks the retained reading as delayed and the current conditions as unknown. These checks do not request new data or apply to archive playback. This threshold is a display choice.
 - The map shows station coordinates. The inset points from Marina Bay toward the selected station. Neither estimates rainfall between stations or predicts flooding.
 
 ## Browser checks

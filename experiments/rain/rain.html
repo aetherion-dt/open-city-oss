@@ -318,6 +318,7 @@
           ><button id="next">다음</button>
           <button id="pinTime" aria-pressed="false">시각 고정</button>
         </nav>
+        <button id="nextChange" style="width:100%;margin-top:6px"></button>
         <div id="interval" role="status"></div>
       </div>
       <div id="notice"></div>
@@ -776,6 +777,32 @@
       pinned = pinned === null ? index : null
       draw()
     }
+    function previewChange(id) {
+      const button = $('nextChange')
+      button.disabled = true
+      button.onclick = null
+      button.textContent = '이후 상태 변화 없음'
+      for (let i = index + 1; i < rows.length; i++) {
+        const a = rows[i - 1], b = rows[i]
+        const before = a.values.get(id), after = b.values.get(id)
+        let reason
+        if (b.time - a.time !== 300000) reason = '시각 불연속'
+        else if (before === undefined && after !== undefined) reason = '수신 재개'
+        else if (before !== undefined && after === undefined) reason = '미수신'
+        else if (before === 0 && after > 0) reason = '강수 시작'
+        else if (before > 0 && after === 0) reason = '강수 종료'
+        else continue
+        button.disabled = false
+        button.textContent = '다음 변화 · ' + fmt(b.time).slice(-5) + ' ' + reason + ' →'
+        button.onclick = () => {
+          stop()
+          index = i
+          draw()
+          if (button.disabled) $('slider').focus({ preventScroll: true })
+        }
+        break
+      }
+    }
     function drawInterval(id) {
       const active = pinned !== null
       const output = $('interval')
@@ -811,6 +838,7 @@
       const { time, values, wet } = rows[index],
         s = stations[$('station').selectedIndex]
       if (!online) {
+        previewChange(s.id)
         drawInterval(s.id)
         const series = rows.map((r) => r.values.get(s.id))
         const regular = rows.every(

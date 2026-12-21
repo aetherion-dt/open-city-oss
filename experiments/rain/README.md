@@ -18,6 +18,10 @@ Select S81 in the archive at 22:25 SGT. Press **시각 고정** to pin the time,
 
 Move backward or forward to compare in chronological order. Switching stations keeps the pinned time. Missing observations or irregular steps in the interval block the comparison. Press **고정 해제** to clear the pin. Loading another dataset also resets it.
 
+## Jump to the next change
+
+**다음 변화** previews the next reporting or wet/dry transition at the selected station and jumps to it in one step. Playback pauses and the pinned time stays fixed. Missing readings, resumed reporting and irregular intervals take precedence over interpreting a change in rain. The button skips unchanged samples and stops at the end without wrapping. For S81 at 22:25 SGT, the first two jumps are 22:30 and 22:35.
+
 ## Find a peak in the archive
 
 Use the station button to jump to its largest five-minute rainfall total. The second button finds the largest number of reporting stations with rain. A jump pauses playback. Repeated taps cycle through tied peaks. The maximum count in this archive is two stations at 23:05 SGT.

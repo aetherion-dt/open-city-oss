@@ -297,7 +297,7 @@
         role="status"
         style="padding: 8px; background: #edf5f5; border-radius: 10px"
       >
-        <b id="sumRain"></b><br /><small id="rainSlots"></small>
+        <b id="sumRain"></b><div id="rainTrend"></div><small id="rainSlots"></small>
       </div>
       <div id="controls">
         <div style="display: flex; gap: 6px">
@@ -371,6 +371,21 @@
         valid.length === 6
           ? '최근 30분 누적 ' + sum + ' mm'
           : '30분 합계 보류 · ' + valid.length + '/6 수신'
+      const trend = $('rainTrend')
+      if (valid.length !== 6) {
+        trend.textContent = '15분 비교 보류 · 관측 누락'
+      } else {
+        const tenths = (start) =>
+          Math.round(10 * (slots[start] + slots[start + 1] + slots[start + 2]))
+        const earlier = tenths(0)
+        const recent = tenths(3)
+        const delta = recent - earlier
+        const direction = delta > 0 ? '증가' : delta < 0 ? '감소' : '동일'
+        const mm = (n) => (n / 10).toFixed(1)
+        trend.textContent =
+          '이전 15분 ' + mm(earlier) + ' → 최근 15분 ' + mm(recent) +
+          ' mm · ' + (delta ? mm(Math.abs(delta)) + ' mm ' : '') + direction
+      }
       $('rainSlots').textContent =
         '5분별 mm · ' +
         slots.map((v) => (v === undefined ? '—' : v.toFixed(1))).join(' / ') +

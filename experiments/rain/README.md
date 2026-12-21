@@ -30,6 +30,12 @@ The selected station shows six five-minute amounts, oldest first, ending at the 
 
 Live queries accumulate observations in memory only. Fetching the same timestamp replaces that slot. Switching to the archive clears live history. The demo never fills live gaps with archive values. At 22:30 SGT in the archive, S81 totals 0.2 mm while S108 totals 0.0 mm.
 
+### Is rainfall increasing?
+
+The two adjacent 15-minute totals split the same six observations into the earlier three and the most recent three. The difference compares totals at the displayed precision of 0.1 mm. Any missing slot suppresses the comparison. This describes past measurements and does not predict rainfall or flooding.
+
+Select S81 at 22:30 SGT to see a 0.2 mm increase. Advance three steps to 22:45 to see a 0.2 mm decrease even though the 30-minute total is unchanged.
+
 ## Reading the display
 
 - The coverage strip counts valid station readings divided by listed stations. Missing readings do not count as zero rainfall.

@@ -18,6 +18,12 @@ Use the station button to jump to its largest five-minute rainfall total. The se
 
 The counters below the buttons show valid readings for the selected station and intervals when every listed station reported. Both use the expected five-minute slots between the first and last saved timestamps, including missing intervals. The archive has 25 slots. With gaps, peaks describe observed values only. Zero readings throughout a partial series cannot establish that the whole period was dry. Duplicate or off-cadence timestamps suppress the completeness ratios.
 
+## Inspect station changes
+
+At 22:35 SGT, expand **수신·강수 상태가 바뀐 지점** to see where rain started or stopped since the previous interval. Opening the list pauses replay. Select a row to highlight the station on the map.
+
+The list also distinguishes missing observations, invalid values and changes to the station roster. A station removed from the current roster cannot be selected. Missing data alone cannot establish equipment failure. The list stays hidden if the previous five-minute observation is unavailable or no station changed reporting or rain status.
+
 ## Reading the display
 
 - The coverage strip counts valid station readings divided by listed stations. Missing readings do not count as zero rainfall.

@@ -134,6 +134,27 @@
       background: #00665e;
       color: white;
     }
+    #trace summary {
+      cursor: pointer;
+      padding: 12px 0;
+      font-weight: 650;
+      color: #00685d;
+    }
+    #traceRows {
+      max-height: 210px;
+      overflow: auto;
+    }
+    #traceRows button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+    #traceRows button[aria-pressed='true'] {
+      background: #d2ece5;
+    }
     #comparison {
       margin-top: 8px;
       padding: 9px 12px;
@@ -241,6 +262,14 @@
         <div id="change"></div>
         <small id="network"></small>
       </div>
+      <details id="trace" hidden>
+        <summary id="traceTitle"></summary>
+        <small
+          >직전 → 현재 (mm/5분) · 선택하면 지도에 표시됩니다. 미수신은 응답에
+          값이 없다는 뜻이며 장비 고장 여부는 알 수 없습니다.</small
+        >
+        <div id="traceRows"></div>
+      </details>
     </section>
     <section>
       <select id="station" aria-label="관측소 선택"></select>
@@ -322,7 +351,68 @@
       online = false,
       received
     let previousLive
+    function explain(current, previous) {
+      const box = $('traceRows')
+      const detail = $('trace')
+      box.replaceChildren()
+      if (!previous || current.time - previous.time !== 300000) {
+        detail.hidden = true
+        detail.open = false
+        return
+      }
+      function reading(row, id) {
+        if (!row.ids.has(id)) return '목록 제외'
+        if (row.values.has(id)) return row.values.get(id).toFixed(1)
+        return row.reported.has(id) ? '값 오류' : '미수신'
+      }
+      const changes = []
+      for (const id of new Set([...previous.ids, ...current.ids])) {
+        const a = previous.values.get(id),
+          b = current.values.get(id)
+        const reason =
+          a === undefined && b !== undefined
+            ? '유효 진입'
+            : a !== undefined && b === undefined
+              ? '유효 이탈'
+              : a === 0 && b > 0
+                ? '강수 시작'
+                : a > 0 && b === 0
+                  ? '강수 종료'
+                  : ''
+        if (reason) changes.push({ id, reason })
+      }
+      detail.hidden = !changes.length
+      if (!changes.length) detail.open = false
+      $('traceTitle').textContent =
+        '수신·강수 상태가 바뀐 지점 ' + changes.length + '곳'
+      for (const { id, reason } of changes) {
+        const button = document.createElement('button')
+        button.textContent =
+          id +
+          ' · ' +
+          reason +
+          '　' +
+          reading(previous, id) +
+          ' → ' +
+          reading(current, id)
+        button.disabled = !current.ids.has(id)
+        button.setAttribute('aria-pressed', String($('station').value === id))
+        button.onclick = () => {
+          stop()
+          $('station').value = id
+          draw()
+          box
+            .querySelector('[aria-pressed=true]')
+            ?.focus({ preventScroll: true })
+        }
+        box.append(button)
+      }
+    }
+    $('trace').ontoggle = () => {
+      if ($('trace').open) stop()
+    }
     function compareRain(current, previous) {
+      explain(current, previous)
       $('network').textContent = ''
       $('peaks').textContent = ''
       $('change').textContent = ''
@@ -448,6 +538,8 @@
           if (!Number.isFinite(time)) throw Error()
           return {
             time,
+            ids,
+            reported: new Set(r.data.map((p) => p.stationId)),
             values,
             wet: ss.filter((s) => values.get(s.id) > 0).length,
           }

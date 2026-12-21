@@ -344,5 +344,30 @@ with sync_playwright() as p:
         jump.click()
         expect(page.locator("#stamp")).to_contain_text("23:05")
     print("Pinned interval and next transition checks passed")
+    for width, height in [(390,844),(1440,900)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.click("#back")
+        page.click("#next")
+        page.locator("#gains").evaluate("el=>el.open=true")
+        choices = page.locator("#gainList button")
+        expect(choices.first).to_contain_text("S81 · +0.2 mm")
+        choices.first.press("Enter")
+        expect(page.locator("#station")).to_have_value("S81")
+        expect(page.locator("#stamp")).to_contain_text("22:30")
+        page.evaluate("""()=>{
+          fixture.stations=archive.data.stations
+          for(let i=0;i<6;i++)feed(i*5,{S108:i<3?0:1,S119:i<3?0:2,
+            S234:i===1?null:99,S81:0,S214:i<3?0:1})
+        }""")
+        expect(choices).to_have_count(3)
+        assert [x.split()[0] for x in choices.all_text_contents()]==["S119","S108","S214"]
+        expect(page.locator("#gains summary")).to_contain_text("4/92")
+        choices.first.click()
+        expect(page.locator("#rainTrend")).to_contain_text("6.0 mm 증가")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.evaluate("feed(35,{S119:1})")
+        expect(choices).to_have_count(0)
+        expect(page.locator("#gains summary")).to_contain_text("비교 보류")
+    print("Station gain comparison passed")
     assert not errors, errors
     browser.close()

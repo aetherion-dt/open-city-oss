@@ -46,6 +46,12 @@ The two adjacent 15-minute totals split the same six observations into the earli
 
 Select S81 at 22:30 SGT to see a 0.2 mm increase. Advance three steps to 22:45 to see a 0.2 mm decrease even though the 30-minute total is unchanged.
 
+### Which stations show the largest increase?
+
+Expand **15분 강수 증가** to compare all reporting stations at the same timestamp. The summary shows the number with increases and how many had all six readings. Select a station to inspect it without changing the time. At 22:30 SGT in the archive, S81 increased by 0.2 mm.
+
+Rows show positive differences between consecutive 15-minute totals, largest first, with ties ordered by station ID. Incomplete stations are excluded. The list describes observed changes and does not rank flood risk.
+
 ### How many recent intervals recorded rain?
 
 The consecutive count starts at the selected timestamp and looks back through at most six five-minute readings. A zero ends the run. If the previous reading is missing or the window runs out, **최소** marks a lower bound. If the latest reading is missing, the count is withheld. Consecutive positive totals do not establish continuous rainfall within those intervals.

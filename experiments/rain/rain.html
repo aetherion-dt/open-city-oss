@@ -321,6 +321,11 @@
         <button id="nextChange" style="width:100%;margin-top:6px"></button>
         <div id="interval" role="status"></div>
       </div>
+      <details id="gains">
+        <summary style="cursor:pointer;padding:12px 0;font-weight:650;color:#00665e"></summary>
+        <small>이전 15분 → 최근 15분 · 증가량순 · 6회 모두 수신한 지점만 비교합니다. 지점을 누르면 지도에 표시됩니다.</small>
+        <div id="gainList" style="max-height:210px;overflow:auto"></div>
+      </details>
       <div id="notice"></div>
       <b id="pattern" role="status"></b>
       <div id="wetBounds" role="status" style="margin:6px 0;padding:8px;background:#edf5f5;border-radius:10px"></div>
@@ -368,13 +373,53 @@
       online = false,
       received
     const liveSlots = new Map()
+    function totals15(slots) {
+      const tenths = (start) =>
+        Math.round(10 * (slots[start] + slots[start + 1] + slots[start + 2]))
+      const earlier = tenths(0)
+      const recent = tenths(3)
+      const delta = recent - earlier
+      return { earlier, recent, delta }
+    }
+    $('gains').ontoggle = () => { if ($('gains').open) stop() }
     function updateWindow(id, time) {
-      const slots = Array.from({ length: 6 }, (_, i) => {
+      const frames = Array.from({ length: 6 }, (_, i) => {
         const t = time - (5 - i) * 300000
-        if (online) return liveSlots.get(t)?.get(id)
+        if (online) return liveSlots.get(t)
         const matches = rows.filter((r) => r.time === t)
-        return matches.length === 1 ? matches[0].values.get(id) : undefined
+        return matches.length === 1 ? matches[0].values : undefined
       })
+      const samples = key => frames.map(frame => frame?.get(key))
+      const slots = samples(id)
+      const gains = []
+      let eligible = 0
+      for (const station of stations) {
+        const series = samples(station.id)
+        if (!series.every(Number.isFinite)) continue
+        eligible++
+        const totals = totals15(series)
+        if (totals.delta > 0) gains.push({ ...totals, station })
+      }
+      gains.sort((a, b) => b.delta - a.delta || a.station.id.localeCompare(b.station.id))
+      $('gains').querySelector('summary').textContent = eligible
+        ? '15분 강수 증가 ' + gains.length + '곳 · 비교 가능 ' + eligible + '/' + stations.length
+        : '15분 강수 비교 보류 · 완전한 기록 없음'
+      const list = $('gainList')
+      const mm = n => (n / 10).toFixed(1)
+      list.replaceChildren(...gains.map(({ station, earlier, recent, delta }) => {
+        const button = document.createElement('button')
+        button.style.cssText = 'width:100%;margin:3px 0;text-align:left;font-size:14px'
+        button.textContent = station.id + ' · +' + mm(delta) + ' mm · ' +
+          mm(earlier) + ' → ' + mm(recent) + ' · ' + station.name
+        button.setAttribute('aria-pressed', String(station.id === id))
+        button.onclick = () => {
+          stop()
+          $('station').value = station.id
+          draw()
+          list.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true })
+        }
+        return button
+      }))
       // Count adjacent wet samples, not minutes of uninterrupted rain.
       let wet = 0
       while (wet < slots.length && slots[slots.length - 1 - wet] > 0) wet++
@@ -399,11 +444,7 @@
       if (valid.length !== 6) {
         trend.textContent = '15분 비교 보류 · 관측 누락'
       } else {
-        const tenths = (start) =>
-          Math.round(10 * (slots[start] + slots[start + 1] + slots[start + 2]))
-        const earlier = tenths(0)
-        const recent = tenths(3)
-        const delta = recent - earlier
+        const { earlier, recent, delta } = totals15(slots)
         const direction = delta > 0 ? '증가' : delta < 0 ? '감소' : '동일'
         const mm = (n) => (n / 10).toFixed(1)
         trend.textContent =

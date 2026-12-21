@@ -24,6 +24,12 @@ At 22:35 SGT, expand **수신·강수 상태가 바뀐 지점** to see where rai
 
 The list also distinguishes missing observations, invalid values and changes to the station roster. A station removed from the current roster cannot be selected. Missing data alone cannot establish equipment failure. The list stays hidden if the previous five-minute observation is unavailable or no station changed reporting or rain status.
 
+## Check rainfall over the last 30 minutes
+
+The selected station shows six five-minute amounts, oldest first, ending at the selected timestamp. The total appears only when all six slots have valid readings. Zero counts as a reading. A dash marks an unconfirmed slot, and the counter shows how many slots are available.
+
+Live queries accumulate observations in memory only. Fetching the same timestamp replaces that slot. Switching to the archive clears live history. The demo never fills live gaps with archive values. At 22:30 SGT in the archive, S81 totals 0.2 mm while S108 totals 0.0 mm.
+
 ## Reading the display
 
 - The coverage strip counts valid station readings divided by listed stations. Missing readings do not count as zero rainfall.

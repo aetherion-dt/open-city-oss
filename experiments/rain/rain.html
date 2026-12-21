@@ -292,6 +292,13 @@
         height="90"
         aria-label="시각별 강수 관측소 수"
       ></canvas>
+      <div
+        id="windowRain"
+        role="status"
+        style="padding: 8px; background: #edf5f5; border-radius: 10px"
+      >
+        <b id="sumRain"></b><br /><small id="rainSlots"></small>
+      </div>
       <div id="controls">
         <div style="display: flex; gap: 6px">
           <button
@@ -350,6 +357,25 @@
       timer,
       online = false,
       received
+    const liveSlots = new Map()
+    function updateWindow(id, time) {
+      const slots = Array.from({ length: 6 }, (_, i) => {
+        const t = time - (5 - i) * 300000
+        if (online) return liveSlots.get(t)?.get(id)
+        const matches = rows.filter((r) => r.time === t)
+        return matches.length === 1 ? matches[0].values.get(id) : undefined
+      })
+      const valid = slots.filter(Number.isFinite)
+      const sum = valid.reduce((a, b) => a + b, 0).toFixed(1)
+      $('sumRain').textContent =
+        valid.length === 6
+          ? '최근 30분 누적 ' + sum + ' mm'
+          : '30분 합계 보류 · ' + valid.length + '/6 수신'
+      $('rainSlots').textContent =
+        '5분별 mm · ' +
+        slots.map((v) => (v === undefined ? '—' : v.toFixed(1))).join(' / ') +
+        (valid.length < 6 ? ' · — 미확인' : '')
+    }
     let previousLive
     function explain(current, previous) {
       const box = $('traceRows')
@@ -546,6 +572,17 @@
         })
         .sort((a, b) => a.time - b.time)
       const last = $('station').value || 'S108'
+      if (!live || !online) liveSlots.clear()
+      if (live) {
+        const seen = new Set()
+        for (const r of list) {
+          liveSlots.set(r.time, seen.has(r.time) ? null : r.values)
+          seen.add(r.time)
+        }
+        for (const t of liveSlots.keys())
+          if (t < list.at(-1).time - 1500000 || t > list.at(-1).time)
+            liveSlots.delete(t)
+      }
       if (!live || !online) previousLive = undefined
       else if (rows.at(-1).time !== list.at(-1).time) previousLive = rows.at(-1)
       failed = false
@@ -661,6 +698,7 @@
         $('peakTime').textContent =
           '선택 ' + fmt(time).slice(-5) + ' SGT · 저장본 기준 · 동률은 순환'
       }
+      updateWindow(s.id, time)
       compareRain(
         rows[index],
         rows[index - 1] ?? (online ? previousLive : undefined),

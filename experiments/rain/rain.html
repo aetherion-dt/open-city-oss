@@ -264,6 +264,18 @@
         aria-label="시각별 강수 관측소 수"
       ></canvas>
       <div id="controls">
+        <div style="display: flex; gap: 6px">
+          <button
+            style="flex: 1; font-size: 14px; padding: 6px"
+            id="stationPeak"
+          ></button>
+          <button
+            style="flex: 1; font-size: 14px; padding: 6px"
+            id="wetPeak"
+          ></button>
+        </div>
+        <div id="peakCoverage" style="font-size: 14px; font-weight: 600"></div>
+        <small id="peakTime" role="status"></small>
         <input id="slider" type="range" min="0" aria-label="기록 시각" />
         <nav>
           <button id="prev">이전</button><button id="play">기록 재생</button
@@ -478,9 +490,85 @@
         rows.length > 1 ? fmt(rows.at(-1).time).slice(-5) : '단일 시각'
       draw()
     }
+    function peakJump(id, label, series, unit, partial) {
+      const button = $(id)
+      const peak = Math.max(-1, ...series.filter(Number.isFinite))
+      const hits = series.flatMap((v, i) => (v === peak ? [i] : []))
+      const target = hits.find((i) => i > index) ?? hits[0]
+      const here = hits.includes(index)
+      button.disabled = peak <= 0 || (here && hits.length === 1)
+      button.textContent =
+        label +
+        ' · ' +
+        (peak < 0
+          ? '미수신'
+          : peak === 0
+            ? partial
+              ? '수신값만 0'
+              : '강수 없음'
+            : peak +
+              unit +
+              ' ' +
+              (button.disabled
+                ? '현재'
+                : fmt(rows[target].time).slice(-5) + ' ↗'))
+      button.onclick = () => {
+        stop()
+        index = target
+        draw()
+        if (button.disabled) $('slider').focus({ preventScroll: true })
+      }
+    }
     function draw() {
       const { time, values, wet } = rows[index],
         s = stations[$('station').selectedIndex]
+      if (!online) {
+        const series = rows.map((r) => r.values.get(s.id))
+        const regular = rows.every(
+          (r, i) =>
+            !i ||
+            (r.time > rows[i - 1].time &&
+              (r.time - rows[0].time) % 300000 === 0),
+        )
+        const slots = regular
+          ? 1 + (rows.at(-1).time - rows[0].time) / 300000
+          : null
+        const valid = series.filter(Number.isFinite).length
+        const complete = rows.filter(
+          (r) => r.values.size === stations.length,
+        ).length
+        const note = $('peakCoverage')
+        note.textContent = regular
+          ? s.id +
+            ' 유효 ' +
+            valid +
+            '/' +
+            slots +
+            ' · 전 지점 수신 ' +
+            complete +
+            '/' +
+            slots +
+            ' 시점' +
+            (complete < slots ? ' · 누락 구간의 피크는 알 수 없음' : '')
+          : '시각 중복 또는 불규칙 · 기간 전체 비교 불가'
+        note.style.color = complete === slots ? '#00685d' : '#984405'
+        peakJump(
+          'stationPeak',
+          s.id + (valid === slots ? ' 최대' : ' 관측 최대'),
+          series,
+          'mm',
+          valid !== slots,
+        )
+        peakJump(
+          'wetPeak',
+          complete === slots ? '강수 지점 최다' : '수신 중 최다',
+          rows.map((r) => (r.values.size ? r.wet : undefined)),
+          '곳',
+          complete !== slots,
+        )
+        $('peakTime').textContent =
+          '선택 ' + fmt(time).slice(-5) + ' SGT · 저장본 기준 · 동률은 순환'
+      }
       compareRain(
         rows[index],
         rows[index - 1] ?? (online ? previousLive : undefined),

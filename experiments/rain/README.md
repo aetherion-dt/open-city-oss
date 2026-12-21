@@ -12,6 +12,12 @@ node experiments/rain/build_rain.mjs
 
 Open `output/Rain/index.html` in a browser. No API key or server is needed. Choose **다음** twice to reach 22:35 SGT. One station reported rain in each interval, but the location changed. **최대 증가** selects S907 (0 to 0.2 mm) and **최대 감소** selects S81 (0.2 to 0 mm). Each selection pauses playback and moves the orange ring. With reduced motion enabled, use the step buttons or slider.
 
+## Find a peak in the archive
+
+Use the station button to jump to its largest five-minute rainfall total. The second button finds the largest number of reporting stations with rain. A jump pauses playback. Repeated taps cycle through tied peaks. The maximum count in this archive is two stations at 23:05 SGT.
+
+The counters below the buttons show valid readings for the selected station and intervals when every listed station reported. Both use the expected five-minute slots between the first and last saved timestamps, including missing intervals. The archive has 25 slots. With gaps, peaks describe observed values only. Zero readings throughout a partial series cannot establish that the whole period was dry. Duplicate or off-cadence timestamps suppress the completeness ratios.
+
 ## Reading the display
 
 - The coverage strip counts valid station readings divided by listed stations. Missing readings do not count as zero rainfall.

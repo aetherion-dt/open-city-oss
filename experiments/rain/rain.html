@@ -297,6 +297,8 @@
         role="status"
         style="padding: 8px; background: #edf5f5; border-radius: 10px"
       >
+        <div id="recovery" role="status"></div>
+        <small id="impact"></small><br />
         <b id="sumRain"></b><div id="rainTrend"></div><div id="wetRun"></div><small id="rainSlots"></small>
       </div>
       <div id="controls">
@@ -393,13 +395,31 @@
       const slots = samples(id)
       const gains = []
       let eligible = 0
+      let unavailable = 0
+      const lastGap = slots.findLastIndex(value => !Number.isFinite(value))
+      const needed = lastGap + 1
+      const resumed = frames[lastGap]?.size > 0 && slots.slice(0, lastGap).some(Number.isFinite)
+      const recovery = $('recovery')
+      if (!needed) {
+        recovery.textContent = '30분 비교 가능 · 6회 연속 유효'
+      } else if (needed === 6) {
+        recovery.textContent = '최신값 미확인 · 연속 6회 수신 필요'
+      } else {
+        const state = resumed ? '수신 재개' : '기록 보충 중'
+        recovery.textContent = state + ' · 연속 ' + (6 - needed) + '/6회 · 앞으로 ' +
+          needed + '회 연속 수신 시 ' + (needed * 5) + '분 뒤 비교 가능'
+      }
       for (const station of stations) {
         const series = samples(station.id)
+        if (!Number.isFinite(series.at(-1))) unavailable++
         if (!series.every(Number.isFinite)) continue
         eligible++
         const totals = totals15(series)
         if (totals.delta > 0) gains.push({ ...totals, station })
       }
+      $('impact').textContent = '전체 ' + stations.length + '곳 · 최신값 미확인 ' +
+        unavailable + ' · 기록 부족 ' + (stations.length - eligible - unavailable) +
+        ' · 비교 가능 ' + eligible
       gains.sort((a, b) => b.delta - a.delta || a.station.id.localeCompare(b.station.id))
       $('gains').querySelector('summary').textContent = eligible
         ? '15분 강수 증가 ' + gains.length + '곳 · 비교 가능 ' + eligible + '/' + stations.length

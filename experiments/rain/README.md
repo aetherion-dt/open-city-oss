@@ -40,6 +40,12 @@ The selected station shows six five-minute amounts, oldest first, ending at the 
 
 Live queries accumulate observations in memory only. Fetching the same timestamp replaces that slot. Switching to the archive clears live history. The demo never fills live gaps with archive values. At 22:30 SGT in the archive, S81 totals 0.2 mm while S108 totals 0.0 mm.
 
+### When can comparisons resume?
+
+One new observation restores the latest reading. The 30-minute comparison requires six consecutive valid five-minute readings, including zeros. The panel shows the current streak and how many further readings are needed if reporting continues without gaps. A second interruption resets the streak. This estimate measures observation time, not repair time or a guaranteed delivery schedule.
+
+The network summary separates missing latest readings, valid latest readings with insufficient history, and complete windows. Short archives and skipped manual queries can leave incomplete history even when equipment is working.
+
 ### Is rainfall increasing?
 
 The two adjacent 15-minute totals split the same six observations into the earlier three and the most recent three. The difference compares totals at the displayed precision of 0.1 mm. Any missing slot suppresses the comparison. This describes past measurements and does not predict rainfall or flooding.

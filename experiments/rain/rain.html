@@ -323,6 +323,11 @@
         <button id="nextChange" style="width:100%;margin-top:6px"></button>
         <div id="interval" role="status"></div>
       </div>
+      <details id="gapReview">
+        <summary style="cursor:pointer;padding:12px 0;font-weight:650;color:#00665e"></summary>
+        <small>최근 6회 중 다른 지점에 유효값이 있는 시각만 비교합니다. 현재 연속 미확인 횟수, 전체 미확인 횟수 순입니다. 장비 장애 여부는 별도 확인이 필요합니다.</small>
+        <div id="gapRows" style="max-height:210px;overflow:auto"></div>
+      </details>
       <details id="gains">
         <summary style="cursor:pointer;padding:12px 0;font-weight:650;color:#00665e"></summary>
         <small>이전 15분 → 최근 15분 · 증가량순 · 6회 모두 수신한 지점만 비교합니다. 지점을 누르면 지도에 표시됩니다.</small>
@@ -384,13 +389,56 @@
       return { earlier, recent, delta }
     }
     $('gains').ontoggle = () => { if ($('gains').open) stop() }
+    $('gapReview').ontoggle = () => { if ($('gapReview').open) stop() }
+    function showGaps(records, selected) {
+      const gaps = []
+      for (const station of stations) {
+        let current = 0, missed = 0, compared = 0
+        for (const row of records) {
+          if (!row?.values.size || !row.ids.has(station.id)) {
+            current = 0
+            continue
+          }
+          compared++
+          if (row.values.has(station.id)) current = 0
+          else { current++; missed++ }
+        }
+        if (missed) gaps.push({station, current, missed, compared})
+      }
+      gaps.sort((a,b) => b.current - a.current || b.missed - a.missed ||
+        a.station.id.localeCompare(b.station.id))
+      const absent = records.filter(row => !row?.values.size).length
+      const message = records.at(-1)?.values.size
+        ? '개별 미확인 이력 ' + gaps.length + '곳'
+        : '최신 전체 자료 부족 · 현재 비교 보류'
+      $('gapReview').querySelector('summary').textContent =
+        message + ' · 비교 제외 ' + absent + '/6시점'
+      const list = $('gapRows')
+      list.replaceChildren(...gaps.map(({station,current,missed,compared}) => {
+        const button = document.createElement('button')
+        button.style.cssText = 'width:100%;margin:3px 0;text-align:left;font-size:14px'
+        const state = !records.at(-1)?.values.size ? '현재 미확인'
+          : current ? '연속 미확인 ' + current + '회' : '현재 수신'
+        button.textContent = station.id + ' · ' + state + ' · 누락 ' + missed + '/' + compared
+        button.setAttribute('aria-pressed', String(station.id === selected))
+        button.onclick = () => {
+          stop()
+          $('station').value = station.id
+          draw()
+          list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+        }
+        return button
+      }))
+    }
     function updateWindow(id, time) {
-      const frames = Array.from({ length: 6 }, (_, i) => {
+      const records = Array.from({ length: 6 }, (_, i) => {
         const t = time - (5 - i) * 300000
         if (online) return liveSlots.get(t)
         const matches = rows.filter((r) => r.time === t)
-        return matches.length === 1 ? matches[0].values : undefined
+        return matches.length === 1 ? matches[0] : undefined
       })
+      showGaps(records, id)
+      const frames = records.map(row => row?.values)
       const samples = key => frames.map(frame => frame?.get(key))
       const slots = samples(id)
       const gains = []
@@ -676,7 +724,7 @@
       if (live) {
         const seen = new Set()
         for (const r of list) {
-          liveSlots.set(r.time, seen.has(r.time) ? null : r.values)
+          liveSlots.set(r.time, seen.has(r.time) ? null : r)
           seen.add(r.time)
         }
         for (const t of liveSlots.keys())

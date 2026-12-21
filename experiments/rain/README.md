@@ -52,6 +52,12 @@ The two adjacent 15-minute totals split the same six observations into the earli
 
 Select S81 at 22:30 SGT to see a 0.2 mm increase. Advance three steps to 22:45 to see a 0.2 mm decrease even though the 30-minute total is unchanged.
 
+### Which station reports need attention?
+
+Expand **개별 미확인 이력** to compare missing reports across the last six time slots. Stations with the longest current gap appear first, followed by total missing reports and station ID. Select a row to inspect the station at the same time.
+
+The denominator counts slots where the station was listed and at least one station reported a valid value. Unavailable frames, network-wide gaps and absence from the roster break the streak. A missing latest frame suspends current comparison while retaining history. These counts cannot diagnose equipment failure.
+
 ### Which stations show the largest increase?
 
 Expand **15분 강수 증가** to compare all reporting stations at the same timestamp. The summary shows the number with increases and how many had all six readings. Select a station to inspect it without changing the time. At 22:30 SGT in the archive, S81 increased by 0.2 mm.

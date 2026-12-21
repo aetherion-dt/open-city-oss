@@ -18,6 +18,17 @@ Select S81 in the archive at 22:25 SGT. Press **시각 고정** to pin the time,
 
 Move backward or forward to compare in chronological order. Switching stations keeps the pinned time. Missing observations or irregular steps in the interval block the comparison. Press **고정 해제** to clear the pin. Loading another dataset also resets it.
 
+### Compare reporting gaps before and after a review
+
+Pin a time and move to another reading. The network summary compares the earlier and later timestamps even when navigating backward. Equal missing counts can hide different affected stations. Select a station in the list to inspect it without losing the interval.
+
+- **새 누락** reported at the earlier endpoint only.
+- **양끝 누락** missed both endpoints, possibly reporting in between.
+- **수신 재개** reported at the later endpoint only.
+- **중간 누락** reported at both endpoints but missed an intermediate sample.
+
+A network-wide gap or irregular timestamp suspends this comparison. The archive uses a fixed station roster. Reporting changes alone cannot establish equipment failure or repair.
+
 ## Jump to the next change
 
 **다음 변화** previews the next reporting or wet/dry transition at the selected station and jumps to it in one step. Playback pauses and the pinned time stays fixed. Missing readings, resumed reporting and irregular intervals take precedence over interpreting a change in rain. The button skips unchanged samples and stops at the end without wrapping. For S81 at 22:25 SGT, the first two jumps are 22:30 and 22:35.

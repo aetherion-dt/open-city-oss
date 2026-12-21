@@ -322,6 +322,8 @@
         </nav>
         <button id="nextChange" style="width:100%;margin-top:6px"></button>
         <div id="interval" role="status"></div>
+        <div id="gapDelta" role="status"></div>
+        <div id="gapChanges" style="max-height:180px;overflow:auto"></div>
       </div>
       <details id="gapReview">
         <summary style="cursor:pointer;padding:12px 0;font-weight:650;color:#00665e"></summary>
@@ -941,7 +943,45 @@
         break
       }
     }
+    function compareReports(span, selected) {
+      const summary = $('gapDelta')
+      const list = $('gapChanges')
+      if (span.some((r, i) => !r.values.size ||
+          (i && r.time - span[i - 1].time !== 300000))) {
+        summary.textContent = '전체 수신 공백 또는 시각 불일치 · 관측망 비교 보류'
+        return
+      }
+      const groups = ['새 누락', '양끝 누락', '수신 재개', '중간 누락']
+      const counts = [0, 0, 0, 0]
+      const changes = []
+      for (const { id } of stations) {
+        const before = span[0].values.has(id)
+        const after = span.at(-1).values.has(id)
+        if (before && after && span.every(r => r.values.has(id))) continue
+        const group = after ? (before ? 3 : 2) : (before ? 0 : 1)
+        counts[group]++
+        changes.push({ id, group })
+      }
+      const [added, both, resumed] = counts
+      summary.textContent = '시간순 미수신 ' + (both + resumed) + ' → ' +
+        (both + added) + '곳 · ' + groups.map((g,i) => g + ' ' + counts[i]).join(' · ')
+      changes.sort((a,b) => a.group - b.group || a.id.localeCompare(b.id))
+      for (const {id, group} of changes) {
+        const button = document.createElement('button')
+        button.textContent = groups[group] + ' · ' + id
+        button.setAttribute('aria-pressed', String(id === selected))
+        button.onclick = () => {
+          stop()
+          $('station').value = id
+          draw()
+          list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+        }
+        list.append(button)
+      }
+    }
     function drawInterval(id) {
+      $('gapDelta').textContent = ''
+      $('gapChanges').replaceChildren()
       const active = pinned !== null
       const output = $('interval')
       $('pinTime').textContent = active ? '고정 해제' : '시각 고정'
@@ -955,6 +995,7 @@
         return
       }
       const span = rows.slice(Math.min(pinned, index), Math.max(pinned, index) + 1)
+      compareReports(span, id)
       const prefix = start + id + ' · ' + clock(span[0]) + ' → ' + clock(span.at(-1))
       const events = []
       for (const [i, row] of span.entries()) {

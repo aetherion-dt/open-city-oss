@@ -120,6 +120,49 @@ export function roleReview({
   }
   $('Prev').onclick = () => change({ point: state.point - 1 })
   $('Next').onclick = () => change({ point: state.point + 1 })
+  let spreadOpen = false
+  function showSpread(body, kind) {
+    const panel = body.querySelector('#rrSpread')
+    function populate() {
+      if (!panel.open || panel.querySelector('button')) return
+      const rows = cells.map((cell, i) => {
+        const plan = scenarios(cell)[kind]
+        const button = document.createElement('button')
+        button.style.cssText = 'width:100%;height:auto;min-height:44px;white-space:normal;text-align:left;margin:3px 0'
+        button.disabled = !!plan.error
+        button.setAttribute('aria-pressed', String(i === state.index))
+        button.textContent = '#' + cell.id + ' · '
+        if (plan.error) {
+          button.textContent += reasons[plan.error]
+          return { button }
+        }
+        const gain = 100 * (cell.overlap - plan.after.overlap) / cell.total
+        button.textContent += m(cell.overlap) + ' → ' + m(plan.after.overlap) +
+          ' · ' + gain.toFixed(1) + ' pp'
+        button.dataset.gain = gain
+        button.onclick = () => change({ index: i, point: 0, after: true })
+        return { button, gain }
+      })
+      const values = rows.map(r => r.gain).filter(Number.isFinite)
+      const summary = document.createElement('div')
+      summary.className = 'rrSub'
+      summary.textContent = t('각 격자에 따로 적용 · 전체 보행로 중 복합 취약 비중 감소 · 음수는 악화',
+        'Independent placements · reduction in share of paths with overlapping risks · negative means worse')
+      const gap = document.createElement('b')
+      gap.textContent = values.length < 2
+        ? t('비교 가능한 격자 부족', 'Too few comparable cells')
+        : t('최대·최소 차이 ', 'Range ') +
+          (Math.max(...values) - Math.min(...values)).toFixed(1) + ' pp'
+      panel.append(summary, gap, ...rows.map(r => r.button))
+    }
+    panel.ontoggle = () => {
+      if (!panel.isConnected) return
+      spreadOpen = panel.open
+      populate()
+    }
+    panel.open = spreadOpen
+    populate()
+  }
   function draw() {
     const { index, kind, field, after, point } = state
     root.dataset.mode = field ? 'field' : 'manage'
@@ -201,7 +244,9 @@ export function roleReview({
  <div class="rrLegend">${t('회색 변경 전　청록 변경 후', 'Gray before　Teal after')}</div><div class="rrOptions">${choices}</div>
  <div class="rrCard">${header}<b>${metric[kind]}　${local}</b>
  <div>${plan.depth ? t('최대 모의 수심 ', 'Peak depth ') + plan.depth.map((v) => v.toFixed(1)).join(' → ') + ' cm' : t('겹침 감소 ', 'Overlap reduction ') + m(row.overlap - plan.after.overlap)}</div></div>
+ <details id="rrSpread"><summary style="padding:12px 0;cursor:pointer">${names[kind]} · ${t('취약 격자별 효과 비교','Compare effects across priority cells')}</summary></details>
  <div class="rrSub">${when}<br>${t('교통 공백·직사광·침수 시나리오를 비교합니다. 각 대안은 같은 조건에서 독립적으로 계산합니다.', 'Separate transit, sun and flood scenarios. Each option starts from the same baseline.')}</div>`
+      showSpread(body, kind)
     } else {
       const { p } = sample
       const nearest = places

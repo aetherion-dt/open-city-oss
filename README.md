@@ -73,6 +73,12 @@ Choose a district on the home screen to see bus stops near both shops and public
 
 [![Compare policy recommendations](docs/images/alternatives-ko.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix/compare)
 
+## Compare effects across priority cells
+
+Open the standalone build at `index.html?lang=en#lab/7/12/sel/citizen/manage`. Select an option and expand **Compare effects across priority cells**. Each cell receives its own simulated placement. The reduction in overlapping risk length divided by total sampled path length gives the change in percentage points. The range uses unrounded reductions from eligible cells only. Negative values indicate worsening. Select a row to inspect it on the map. Results describe modeled paths, not measured population outcomes.
+
+Run `python tools/test_cell_spread.py` after building with Playwright Chromium installed.
+
 ## [District operations and inspections](https://city.atrn.ai/?role=desk&scale=100)
 
 Search for `C-48-L200` to move from the district overview to an individual asset. The operating state is synthetic and independent of the city backdrop.

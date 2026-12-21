@@ -46,6 +46,12 @@ Expand **인근** to compare the three closest other stations at the selected ti
 
 The summary distinguishes rain at the selected station alone from rain also recorded nearby in the same five-minute interval. It reports a single wet station or four dry stations only when all four readings are valid. With partial coverage, positive nearby readings remain visible with a warning. Missing local data or incomplete evidence of dry surroundings pauses the comparison. These labels describe the four gauges, not the geographic extent of a storm.
 
+### Can missing reports change the conclusion?
+
+The four-gauge summary counts how many stations recorded rain in the same five-minute interval. The lower bound treats every unknown reading as dry and the upper bound treats every unknown reading as wet. For example, one wet, two dry and one missing gives 1–2 wet gauges. Two wet gauges already confirm simultaneous reports even if the other two are missing. With fewer than four stations listed, the comparison is unavailable.
+
+The two-gauge check is descriptive. It does not estimate probability or set a warning threshold. Missing readings remain missing in all rainfall totals.
+
 ## Reading the display
 
 - The coverage strip counts valid station readings divided by listed stations. Missing readings do not count as zero rainfall.

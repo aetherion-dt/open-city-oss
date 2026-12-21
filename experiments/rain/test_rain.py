@@ -269,6 +269,25 @@ with sync_playwright() as p:
             page.evaluate("v=>feed(10,{S108:v[0],S119:v[1],S214:v[2],S234:v[3]})", values)
             expect(pattern).to_have_text(label)
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    print("Nearest station comparison and reporting patterns passed")
+        from itertools import product
+        for values in product((0, 1, None), repeat=4):
+            totals = set()
+            for assignment in product((0, 1), repeat=values.count(None)):
+                replacements = iter(assignment)
+                totals.add(sum(next(replacements) if v is None else v for v in values))
+            low, high = min(totals), max(totals)
+            expected = str(low) if low == high else f"{low}–{high}"
+            outcomes = {n >= 2 for n in totals}
+            verdict = ("2곳 이상 여부 미확정" if len(outcomes) > 1 else
+                       "2곳 이상 강수 확인" if True in outcomes else "2곳 미만 확정")
+            text = page.evaluate("""v=>{
+              feed(10,{S108:v[0],S119:v[1],S214:v[2],S234:v[3]})
+              return document.getElementById('wetBounds').textContent
+            }""", values)
+            assert text.startswith(f"4곳 중 강수 {expected}곳 · {verdict}"), (values, text)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.evaluate("fixture.stations=fixture.stations.filter(s=>s.id==='S108');feed(15,{S108:1})")
+    expect(page.locator("#wetBounds")).to_contain_text("목록 부족")
+    print("All 81 reporting combinations passed at both widths")
     assert not errors, errors
     browser.close()

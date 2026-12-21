@@ -297,7 +297,7 @@
         role="status"
         style="padding: 8px; background: #edf5f5; border-radius: 10px"
       >
-        <b id="sumRain"></b><div id="rainTrend"></div><small id="rainSlots"></small>
+        <b id="sumRain"></b><div id="rainTrend"></div><div id="wetRun"></div><small id="rainSlots"></small>
       </div>
       <div id="controls">
         <div style="display: flex; gap: 6px">
@@ -365,6 +365,20 @@
         const matches = rows.filter((r) => r.time === t)
         return matches.length === 1 ? matches[0].values.get(id) : undefined
       })
+      // Count adjacent wet samples, not minutes of uninterrupted rain.
+      let wet = 0
+      while (wet < slots.length && slots[slots.length - 1 - wet] > 0) wet++
+      const previous = slots[slots.length - 1 - wet]
+      const run = $('wetRun')
+      if (!wet) {
+        run.textContent = previous === 0
+          ? '최근 5분 강수 없음'
+          : '최근 5분 미확인 · 연속 여부 보류'
+      } else {
+        const prefix = previous === 0 ? '' : '최소 '
+        const suffix = previous === 0 ? '' : ' · 시작 미확인'
+        run.textContent = '5분 강수 기록 · ' + prefix + wet + '회 연속' + suffix
+      }
       const valid = slots.filter(Number.isFinite)
       const sum = valid.reduce((a, b) => a + b, 0).toFixed(1)
       $('sumRain').textContent =

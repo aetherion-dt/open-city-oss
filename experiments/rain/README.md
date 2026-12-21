@@ -12,6 +12,12 @@ node experiments/rain/build_rain.mjs
 
 Open `output/Rain/index.html` in a browser. No API key or server is needed. Choose **다음** twice to reach 22:35 SGT. One station reported rain in each interval, but the location changed. **최대 증가** selects S907 (0 to 0.2 mm) and **최대 감소** selects S81 (0.2 to 0 mm). Each selection pauses playback and moves the orange ring. With reduced motion enabled, use the step buttons or slider.
 
+## Compare an interval
+
+Select S81 in the archive at 22:25 SGT. Press **시각 고정** to pin the time, then advance twice to 22:35. Both endpoints show zero, but the interval contains two changes. The 22:30 sample recorded rain and the 22:35 sample returned to zero. Times identify five-minute readings. Exact weather onset is unknown.
+
+Move backward or forward to compare in chronological order. Switching stations keeps the pinned time. Missing observations or irregular steps in the interval block the comparison. Press **고정 해제** to clear the pin. Loading another dataset also resets it.
+
 ## Find a peak in the archive
 
 Use the station button to jump to its largest five-minute rainfall total. The second button finds the largest number of reporting stations with rain. A jump pauses playback. Repeated taps cycle through tied peaks. The maximum count in this archive is two stations at 23:05 SGT.

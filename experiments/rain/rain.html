@@ -316,7 +316,9 @@
         <nav>
           <button id="prev">이전</button><button id="play">기록 재생</button
           ><button id="next">다음</button>
+          <button id="pinTime" aria-pressed="false">시각 고정</button>
         </nav>
+        <div id="interval" role="status"></div>
       </div>
       <div id="notice"></div>
       <b id="pattern" role="status"></b>
@@ -623,6 +625,7 @@
       else if (rows.at(-1).time !== list.at(-1).time) previousLive = rows.at(-1)
       failed = false
       stations = ss
+      pinned = null
       rows = list
       online = live
       received = Date.now()
@@ -767,10 +770,48 @@
       if (online && !document.hidden) refreshAge()
     })
     window.addEventListener('pageshow', () => { if (online) refreshAge() })
+    let pinned = null
+    $('pinTime').onclick = () => {
+      stop()
+      pinned = pinned === null ? index : null
+      draw()
+    }
+    function drawInterval(id) {
+      const active = pinned !== null
+      const output = $('interval')
+      $('pinTime').textContent = active ? '고정 해제' : '시각 고정'
+      $('pinTime').setAttribute('aria-pressed', String(active))
+      output.textContent = ''
+      if (!active) return
+      const clock = (row) => fmt(row.time).slice(-5)
+      const start = '기준 ' + clock(rows[pinned]) + ' · '
+      if (pinned === index) {
+        output.textContent = start + '다른 시각으로 이동하세요'
+        return
+      }
+      const span = rows.slice(Math.min(pinned, index), Math.max(pinned, index) + 1)
+      const prefix = start + id + ' · ' + clock(span[0]) + ' → ' + clock(span.at(-1))
+      const events = []
+      for (const [i, row] of span.entries()) {
+        if (!row.values.has(id) || (i && row.time - span[i - 1].time !== 300000)) {
+          output.textContent = prefix + ' · 누락 또는 시각 불일치로 비교 보류'
+          return
+        }
+        if (!i) continue
+        const wet = row.values.get(id) > 0
+        if (wet !== (span[i - 1].values.get(id) > 0))
+          events.push(clock(row) + (wet ? ' 강수' : ' 무강수'))
+      }
+      const amount = (row) => row.values.get(id).toFixed(1)
+      output.textContent = prefix + ' · ' + amount(span[0]) + ' → ' +
+        amount(span.at(-1)) + ' mm/5분 · 상태 전환 ' + events.length + '회' +
+        (events.length ? ' · ' + events.join(' / ') : '')
+    }
     function draw() {
       const { time, values, wet } = rows[index],
         s = stations[$('station').selectedIndex]
       if (!online) {
+        drawInterval(s.id)
         const series = rows.map((r) => r.values.get(s.id))
         const regular = rows.every(
           (r, i) =>

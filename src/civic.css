@@ -3632,3 +3632,11 @@
     font-size: 11px;
   }
 }
+
+@media (max-width: 540px) {
+  #civic #roleReview #rrBody > h2 { font-size: 17px; margin: 5px 0; }
+  #roleReview #rrBody > .rrLegend { margin: 3px 0; }
+  #roleReview #rrBody > .rrOptions { gap: 4px; }
+  #civic #roleReview .rrOptions [data-pick] { padding: 4px 8px; min-height: 44px; }
+  #roleReview .rrOptions .rrBars { margin-top: 3px; }
+}

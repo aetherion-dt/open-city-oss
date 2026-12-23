@@ -446,3 +446,7 @@ body.campus {
     white-space: nowrap;
   }
 }
+
+.cpRoot .cpDest { margin: 12px 0; }
+.cpDest summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; }
+.cpDest .cpChoices { grid-template-columns: repeat(2,minmax(0,1fr)); }

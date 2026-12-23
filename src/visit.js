@@ -65,9 +65,14 @@ export function startGuest(root) {
   document.title = '방문 안내 · Open City'
   const key = new URLSearchParams(location.search).get('to') ?? 'hall'
   const place = destinations.find((d) => d.id === key)
+  const choices = destinations
+    .filter((d) => d !== place)
+    .map((d) => `<a href="?to=${d.id}">${d.building} · ${d.name}</a>`)
+    .join('')
+  const menu = `<nav class="cpChoices" aria-label="예시 목적지">${choices}</nav>`
   if (!place) {
     root.innerHTML =
-      '<h1>목적지를 찾을 수 없습니다</h1><p>안내 링크를 확인하거나 안내 데스크에 문의해 주세요.</p>'
+      '<h1>목적지를 찾을 수 없습니다</h1><p>링크를 확인하거나 아래 가상 단지의 예시 목적지를 선택하세요.</p><div class="cpDest">' + menu + '</div>'
     return
   }
   let step = 0
@@ -75,7 +80,8 @@ export function startGuest(root) {
  <p>남문 출발　·　1층　·　약 ${place.distance}m</p><div id="cpDrawing"></div>
  <div class="cpCard" role="status" id="cpGuide"></div>
  <p class="cpNote">가상 단지 예시입니다. 실제 위치·출입 권한과 연동되지 않습니다.</p>
- <div class="cpDock"><button id="cpBack">이전</button><button id="cpGo" class="primary"></button></div>`
+ <div class="cpDock"><button id="cpBack">이전</button><button id="cpGo" class="primary"></button></div>
+ <details class="cpDest"><summary id="destChange">다른 목적지로 다시 시작</summary>${menu}</details>`
   const next = root.querySelector('#cpGo'),
     back = root.querySelector('#cpBack')
   function show() {

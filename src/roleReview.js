@@ -241,7 +241,7 @@ export function roleReview({
     if (!field) {
       body.innerHTML = `<h2>${t('복합 취약 구간은 얼마나 줄까요?', 'How much overlap remains?')}</h2>
  <div class="rrSub">${t('두 조건 이상 겹친 보행로 · 전체 ', 'Paths meeting ≥2 conditions · total ')}${m(row.total)}</div>
- <div class="rrLegend">${t('회색 변경 전　청록 변경 후', 'Gray before　Teal after')}</div><div class="rrOptions">${choices}</div>
+ <div class="rrLegend">${t('회색 변경 전 · 청록 변경 후 · 짧을수록 양호', 'Gray before · Teal after · Shorter is better')}</div><div class="rrOptions">${choices}</div>
  <div class="rrCard">${header}<b>${metric[kind]}　${local}</b>
  <div>${plan.depth ? t('최대 모의 수심 ', 'Peak depth ') + plan.depth.map((v) => v.toFixed(1)).join(' → ') + ' cm' : t('겹침 감소 ', 'Overlap reduction ') + m(row.overlap - plan.after.overlap)}</div></div>
  <details id="rrSpread"><summary style="padding:12px 0;cursor:pointer">${names[kind]} · ${t('취약 격자별 효과 비교','Compare effects across priority cells')}</summary></details>

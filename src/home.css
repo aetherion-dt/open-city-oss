@@ -708,3 +708,44 @@
     max-width: 84vw;
   }
 }
+html[data-theme="light"] #journey #welcome :is(#nearby,#tourStart h2,#tourStart h3,#tourPrompt) {
+  background:#102f42;
+  color:#fff;
+  padding:6px 10px;
+  border-radius:8px;
+  text-shadow:none;
+  width:fit-content;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#journey #welcome #nearby {
+  white-space:normal;
+  overflow:visible;
+  overflow-wrap:anywhere;
+  line-height:1.45;
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  max-width:none;
+}
+html[data-theme="light"] #journey #welcome #nearby {max-width:100%}
+
+/* Keep the home action available below the narrow toolbar. */
+@media (max-width: 395px) {
+  #ui header .brand {
+    position: absolute;
+    top: 43px;
+    left: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: #102f42;
+    color: white;
+    border-radius: 12px;
+    font-size: 0;
+    pointer-events: auto;
+  }
+  #ui header .brand::before { content: '←'; font: 24px system-ui; }
+}

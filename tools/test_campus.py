@@ -1,5 +1,5 @@
 """Check the way back, the language, the first hint and the main action of every
-campus page."""
+campus page. BROWSER=webkit runs the same check in the engine of Safari."""
 
 import os
 from pathlib import Path
@@ -26,9 +26,13 @@ with sync_playwright() as p:
         ),
         None,
     )
-    browser = p.chromium.launch(
-        executable_path=exe,
-        args=["--use-angle=metal"] if os.uname().sysname == "Darwin" else [],
+    browser = (
+        p.webkit.launch()
+        if os.getenv("BROWSER") == "webkit"
+        else p.chromium.launch(
+            executable_path=exe,
+            args=["--use-angle=metal"] if os.uname().sysname == "Darwin" else [],
+        )
     )
     for width, height in [(390, 844), (1440, 900)]:
         page = browser.new_page(
@@ -59,6 +63,11 @@ with sync_playwright() as p:
             catalog = bar.get_by_role("link", name="에테리온 오픈소스")
             expect(catalog).to_have_text("← 오픈소스")
             expect(catalog).to_have_attribute("href", "https://labs.atrn.ai/?lang=ko")
+            # Safari draws a menu in a low height of its own unless told otherwise.
+            for menu in page.locator("select").all():
+                if menu.is_visible():
+                    height_drawn = menu.bounding_box()["height"]
+                    assert height_drawn >= 38, (name, height_drawn)
             page.screenshot(path=out / f"{name}-{width}.jpg", quality=90)
             # The menu opens the same page again in the chosen language.
             role = "new URLSearchParams(location.search).get('role')"

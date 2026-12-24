@@ -61,6 +61,8 @@ body.campus {
   font: 600 13px system-ui;
 }
 #entryGuide select {
+  -webkit-appearance: none;
+  appearance: none;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -114,6 +116,7 @@ body.campus {
   margin: 20px 0 8px;
 }
 .cpRoot h2 {
+  text-wrap: balance;
   font: 700 21px/1.4 system-ui;
   margin: 8px 0;
   letter-spacing: -0.04em;
@@ -225,6 +228,7 @@ body.campus {
   white-space: normal;
   cursor: pointer;
   display: block;
+  align-content: center;
   text-align: center;
   width: 100%;
 }
@@ -253,6 +257,11 @@ body.campus {
 .cpRoot select,
 .cpRoot a:not(.cpTask) {
   margin-top: 6px;
+}
+/* Safari ignores the least height of a menu, not its height. */
+#cpSelect,
+#esFloor {
+  height: 52px;
 }
 .cpRoot #cpUndo {
   margin: 6px 0;

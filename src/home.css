@@ -27,6 +27,8 @@
   outline-color: #007466;
 }
 .language select {
+  -webkit-appearance: none;
+  appearance: none;
   position: absolute;
   inset: 0;
   width: 100%;

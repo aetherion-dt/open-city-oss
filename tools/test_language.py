@@ -90,6 +90,9 @@ with sync_playwright() as driver:
         # Every text of the study follows the menu, and the view stays.
         where = page.evaluate("location.hash")
         menu = page.locator("#labTools .language select")
+        # Safari would keep a low menu of its own inside the round code.
+        drawn = "(e) => getComputedStyle(e).appearance"
+        assert menu.evaluate(drawn) == "none"
         for name, home in [("ja", "← 最初へ"), ("ko", "← 처음으로"), ("en", "← Home")]:
             menu.select_option(name)
             expect(page.locator("#labHome")).to_have_text(home)
@@ -105,6 +108,7 @@ with sync_playwright() as driver:
         check("flight")
         # The moment on the route stays when the language changes.
         menu = page.locator("#photoDesk .language select")
+        assert menu.evaluate(drawn) == "none"
         for name, save in [("ja", "動画を保存"), ("ko", "영상 저장"), ("en", "Save video")]:
             menu.select_option(name)
             expect(page.locator("#takeExport")).to_contain_text(save)

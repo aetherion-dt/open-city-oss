@@ -26,7 +26,7 @@
 #rain #app *{box-sizing:border-box}
 #rain #app [hidden]{display:none!important}
 #rain #app :is(button,select,input,summary,a,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-#rain #question{margin:0;font-size:22px;line-height:1.28;font-weight:740;letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
+#rain #question{margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
 #rain #question span{display:inline-block}
 #rain #lead{margin:6px 0 12px;color:var(--sub);font-size:15px;line-height:1.5}
 #rain #lead b{color:var(--ink);font-weight:720}
@@ -34,7 +34,8 @@
 #rain #board{display:grid;gap:10px;scroll-margin-top:var(--labs-clearance,0px)}
 
 /* Answer and the two gauges */
-#rain #answer{display:flex;align-items:center;min-height:46px;margin:0 0 8px;font-size:17px;line-height:1.35;font-weight:720;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+#rain #answer i{display:inline-block;font-style:normal}
+#rain #answer{display:grid;align-content:center;min-height:46px;margin:0 0 8px;font-size:17px;line-height:1.35;font-weight:720;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
 #rain #app .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #rain #app .gauge{--c:var(--a);position:relative;padding:8px 10px;border-radius:12px;background:var(--soft);border-top:4px solid var(--c);min-width:0}
 #rain #app .gauge.is-b{--c:var(--b)}
@@ -129,8 +130,8 @@
 #rain #bands i:before{content:"";display:block;width:var(--part);height:100%;border-radius:0 4px 4px 0;background:var(--r4)}
 #rain #limits{margin:6px 0 12px;padding-left:18px;color:var(--ink);font-size:15px;line-height:1.55}
 #rain #limits li+li{margin-top:3px}
-#rain #app details{margin:0;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink)}
-#rain #app summary{display:flex;align-items:center;gap:10px;min-height:46px;list-style:none;cursor:pointer;color:var(--ink)!important;background:none!important;font-size:15px;font-weight:640}
+#rain #app details{margin:0;padding:0;border:0;border-top:1px solid var(--line);background:none!important;color:var(--ink)}
+#rain #app .fold.fold.fold>summary{display:flex;align-items:center;gap:10px;min-height:46px;list-style:none;cursor:pointer;color:var(--ink)!important;background:none!important;font-size:15px;font-weight:640}
 #rain #app summary::-webkit-details-marker{display:none}
 #rain #app summary:before{content:"";flex:none;width:8px;height:8px;margin:0 2px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg)}
 #rain #app details[open]>summary:before{transform:rotate(45deg)}
@@ -147,13 +148,12 @@
 #rain #app .go{display:block;width:100%;min-height:44px;margin:0;padding:3px 0;border:0;background:none!important;color:var(--ink)!important;font:620 14px/1.35 system-ui,-apple-system,sans-serif;text-align:left;cursor:pointer}
 #rain #app .go span{display:block;color:var(--sub)!important;font-weight:500}
 #rain #app .go:hover b{text-decoration:underline;text-underline-offset:3px}
-#rain #credit{margin:12px 4px 0;padding:0;border:0;background:none;color:var(--sub);font-size:13px;line-height:1.6}
+#rain #credit{margin:12px 0 0;padding:0;border:0;background:none;color:var(--sub);font-size:13px;line-height:1.6}
 #rain #credit a{color:inherit;text-underline-offset:3px}
-html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase}
+html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase!important}
 
 @media(min-width:680px){
  #rain #app{padding:16px clamp(16px,3vw,36px) 40px}
- #rain #question{font-size:28px}
  #rain #lead{font-size:16px;margin:6px 0 16px}
  #rain #app .panel{padding:16px}
  #rain #answer{font-size:20px;min-height:0;margin-bottom:10px}
@@ -165,6 +165,7 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase}
  #rain #app .rest{grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
  #rain #board{gap:14px}
 }
+@media(min-width:760px){#rain #question{font-size:24px}}
 @media(min-width:960px){
  #rain #board{grid-template:"where pair" auto "where when" 1fr/minmax(0,1.42fr) minmax(0,1fr)}
  #rain #board .pair{grid-area:pair}
@@ -184,7 +185,7 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase}
 <p id="lead"></p>
 <div id="board">
 <section class="panel pair">
-<h2 id="answer" role="status"></h2>
+<h2 role="status" id="answer"><span id="answerText"></span></h2>
 <div class="two">
 <div class="gauge"><div class="why"><i>A</i><span id="whyA"></span></div><div class="pick"><b id="nameA"></b><select id="a"></select></div><div class="fell"><strong id="mmA"></strong><span id="fromA"></span></div></div>
 <div class="gauge is-b"><div class="why"><i>B</i><span id="whyB"></span></div><div class="pick"><b id="nameB"></b><select id="b"></select></div><div class="fell"><strong id="mmB"></strong><span id="fromB"></span></div></div>
@@ -203,11 +204,11 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase}
 </div>
 <div class="rest">
 <section class="panel"><h2 id="bandsTitle"></h2><p class="say" id="bandsSay"></p><ul id="bands"></ul>
-<details id="all"><summary></summary><div class="inside"><p></p><div class="scroll"><table><thead></thead><tbody></tbody></table></div></div></details>
+<details class="fold" id="all"><summary></summary><div class="inside"><p></p><div class="scroll"><table><thead></thead><tbody></tbody></table></div></div></details>
 </section>
 <section class="panel"><h2 id="limitsTitle"></h2><ul id="limits"></ul>
-<details id="gaps"><summary></summary><div class="inside"><p></p><ul></ul></div></details>
-<details id="method"><summary></summary><div class="inside"><ul></ul></div></details>
+<details class="fold" id="gaps"><summary></summary><div class="inside"><p></p><ul></ul></div></details>
+<details class="fold" id="method"><summary></summary><div class="inside"><ul></ul></div></details>
 </section>
 </div>
 <p id="credit"></p>

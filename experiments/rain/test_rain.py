@@ -102,7 +102,7 @@ def window(first, last, change=None):
 
 
 def clean(text):
-    return text.replace('\u00a0', ' ')
+    return ' '.join(text.split())
 
 
 with sync_playwright() as play:
@@ -277,6 +277,26 @@ with sync_playwright() as play:
     expect(page.locator('#answer')).to_contain_text('두 곳 모두 1 mm가 안 돼')
     assert page.locator('#map .dot.dry').count() == 91 and page.locator('#mark').is_disabled()
     page.click('#live')
+    # An id or a name from outside is text, never markup.
+    odd = '"><img src=x onerror="window.ran=1">'
+
+    def rename(rows):
+        for row in rows:
+            for e in row['data']:
+                e['stationId'] += odd if e['stationId'] == 'S66' else ''
+
+    reply = window(156, 180, rename)
+    for s in reply['data']['stations']:
+        if s['id'] == 'S66':
+            s.update(id='S66' + odd, name=odd)
+    answer.update(json=reply)
+    page.click('#live')
+    expect(page.locator('#live')).to_have_text('12월 10일로 돌아가기')
+    page.select_option('#a', 'S66' + odd)
+    assert read(page, 'nameA') == odd and page.locator('#map .dot').count() == 91
+    assert page.locator('#app img').count() == 0 and page.evaluate('window.ran') is None
+    page.click('#live')
+    page.select_option('#a', 'S902')
     # A failed request leaves the view as it was.
     before = read(page, 'answer')
     for status, body, words in ((429, None, '요청이 많아'), (500, None, '값을 받지 못했습니다'), (200, {'code': 4}, '값을 받지 못했습니다'),

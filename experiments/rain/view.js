@@ -100,7 +100,8 @@
     fill($('b'), [['', T('가장 가까운 관측소', 'Nearest gauge', '最寄りの観測所')], ...day.gauges.filter((g) => g !== a)
       .map((g) => [g.id, title(g), distance(a, g)]).sort((x, y) => x[2] - y[2]).map(([id, name, d]) => [id, `${name} · ${km(d)}`])], b.id)
     $('nearest').setAttribute('aria-pressed', String(follow))
-    put($('answer'), answer(far))
+    // A Japanese line may break anywhere, so its clauses are kept whole.
+    $('answerText').innerHTML = `<i>${answer(far).split('、').join('、</i><i>')}</i>`
     paint()
   }
   function fill(select, options, value) {
@@ -150,10 +151,10 @@
     $('map').setAttribute('viewBox', `0 0 ${width} ${height}`)
     $('map').innerHTML = `<path class="edge" d="${coast}"/><path class="land" d="${coast}"/>` +
       `<path class="links" d="${[...twice].map(([g, o]) => `M${g.xy.map((v) => v.toFixed(1))}L${o.xy.map((v) => v.toFixed(1))}`).join('')}"/>` +
-      order.map((g) => `<g class="dot" data-id="${g.id}" transform="translate(${g.xy.map((v) => v.toFixed(1))})"><circle r="0"/>${g.missing.length ? `<path d="M-4-4 4 4M4-4-4 4"/>` : ''}</g>`).join('') +
+      order.map((g) => `<g class="dot" transform="translate(${g.xy.map((v) => v.toFixed(1))})"><circle r="0"/>${g.missing.length ? `<path d="M-4-4 4 4M4-4-4 4"/>` : ''}</g>`).join('') +
       '<g id="pair"></g>'
     dots = order.map((gauge, i) => ({ gauge, node: $('map').querySelectorAll('.dot')[i] }))
-    for (const dot of dots) { dot.ring = dot.node.firstChild; dot.twice = twice.has(dot.gauge) }
+    for (const dot of dots) { dot.node.dataset.id = dot.gauge.id; dot.ring = dot.node.firstChild; dot.twice = twice.has(dot.gauge) }
     $('map').classList.toggle('marked', marked)
     const n = twice.size
     put($('mark'), T(`2배 이상 다른 ${n}곳 표시`, `Mark the ${n} that differ 2×`, `2倍以上の${n}か所を表示`))

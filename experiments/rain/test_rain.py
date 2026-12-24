@@ -10,6 +10,7 @@ import math
 import os
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -247,29 +248,30 @@ with sync_playwright() as play:
     assert not requests
 
     def spoil(rows):
-        newest = rows[0]['data']
-        by = {e['stationId']: e for e in newest}
+        values = rows[0]['data']
+        by = {e['stationId']: e for e in values}
         by['S66']['value'] = None
         by['S109']['value'] = -1
-        newest.remove(by['S108'])
-        newest.append({'stationId': 'S222', 'value': 99})
-        newest.append({'stationId': 'unknown', 'value': 3})
+        values.remove(by['S108'])
+        values.append({'stationId': 'S222', 'value': 99})
+        values.append({'stationId': 'unknown', 'value': 3})
 
     page.select_option('#a', 'S66')
     answer.update(status=200, json=window(156, 180, spoil))
     height = page.evaluate('document.documentElement.scrollHeight')
     page.click('#live')
     expect(page.locator('#live')).to_have_text('12월 10일 보기')
-    assert len(requests) == 1 and requests[0].url == API + 'v2/real-time/api/rainfall' and requests[0].method == 'GET'
+    today = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d')
+    assert len(requests) == 1 and requests[0].url == API + 'v2/real-time/api/rainfall?date=' + today and requests[0].method == 'GET'
     assert 'referer' not in requests[0].headers and 'cookie' not in requests[0].headers
-    assert read(page, 'state') == '싱가포르 시각 12월 10일 13:00~15:00. 값이 빠진 곳 4곳', read(page, 'state')
+    assert read(page, 'state') == '싱가포르 시각 12월 10일 13:05~15:00. 값이 빠진 곳 4곳', read(page, 'state')
     assert read(page, 'until') == '최근 2시간 동안 내린 비' and '값이 빠진 시각이 있어' in read(page, 'answer')
     assert all('gone' in look(k) for k in ('S66', 'S109', 'S108', 'S222')) and page.locator('#map .dot.gone').count() == 4
     page.select_option('#a', 'S902')
     assert '최근 2시간 강수량' in read(page, 'answer')
-    recent = sum(stations['S902']['mm'][156:181])
+    recent = sum(stations['S902']['mm'][157:181])
     assert read(page, 'mmA') == f'{recent:.1f} mm'
-    assert abs(page.evaluate('document.documentElement.scrollHeight') - height) <= 20
+    assert page.evaluate('document.documentElement.scrollHeight') == height
     page.click('#live')
     assert read(page, 'mmA') == '79.4 mm' and read(page, 'until') == '하루 동안 내린 비'
     # Dry weather is a result too.
@@ -278,6 +280,18 @@ with sync_playwright() as play:
     expect(page.locator('#answer')).to_contain_text('두 곳 모두 최근 2시간 강수량이 1 mm가 안 돼')
     assert page.locator('#map .dot.dry').count() == 91 and page.locator('#mark').is_disabled()
     page.click('#live')
+    # What the answer holds decides what the page says. Gauges report one after another, so a newest reading that is
+    # still filling up is left out. A time that is not there is missing everywhere. After midnight there is less to show.
+    for reply, until, state in (
+            (window(156, 180, lambda rows: rows[0].update(data=rows[0]['data'][:41])), '최근 2시간 동안 내린 비', '13:00~14:55. 값이 빠진 곳 0곳'),
+            (window(156, 180, lambda rows: rows.pop(4)), '최근 2시간 동안 내린 비', '13:05~15:00. 값이 빠진 곳 91곳'),
+            (window(0, 6), '최근 35분 동안 내린 비', '00:00~00:30. 값이 빠진 곳 0곳'),
+            (window(170, 170), '최근 5분 동안 내린 비', '14:10~14:10. 값이 빠진 곳 0곳')):
+        answer.update(json=reply)
+        page.click('#live')
+        expect(page.locator('#state')).to_have_text('싱가포르 시각 12월 10일 ' + state)
+        assert read(page, 'until') == until
+        page.click('#live')
     # An id or a name from outside is text, never markup.
     odd = '"><img src=x onerror="window.ran=1">'
 

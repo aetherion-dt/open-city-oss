@@ -31,7 +31,7 @@
 #rain #lead{margin:6px 0 12px;color:var(--sub);font-size:15px;line-height:1.5}
 #rain #lead b{color:var(--ink);font-weight:720}
 #rain #app .panel{display:block;margin:0;padding:12px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
-#rain #board{display:grid;gap:10px;scroll-margin-top:var(--labs-clearance,0px)}
+#rain #app #board{display:grid;gap:10px;scroll-margin-top:var(--labs-clearance,0px);background:none!important}
 
 /* Answer and the two gauges */
 #rain #answer i{display:inline-block;font-style:normal}
@@ -162,11 +162,11 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase!important}
  #rain #app .fell strong{font-size:28px}
  #rain #curves{height:168px}
  #rain #app .rest{grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
- #rain #board{gap:14px}
+ #rain #app #board{gap:14px}
 }
 @media(min-width:760px){#rain #question{font-size:24px}#rain #answer{font-size:20px;min-height:0;margin-bottom:10px}}
 @media(min-width:960px){
- #rain #board{grid-template:"where pair" auto "where when" 1fr/minmax(0,1.42fr) minmax(0,1fr)}
+ #rain #app #board{grid-template:"where pair" auto "where when" 1fr/minmax(0,1.42fr) minmax(0,1fr)}
  #rain #board .pair{grid-area:pair}
  #rain #board .where{grid-area:where}
  #rain #board .when{grid-area:when;display:flex;flex-direction:column}

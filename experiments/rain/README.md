@@ -28,7 +28,7 @@ python3 experiments/rain/test_rain.py         # Playwright for Python, add "webk
 
 Add `?lang=en`, `?lang=ko` or `?lang=ja` to the address to choose the language.
 
-The page works offline. **Get latest readings** asks the public service once, only when pressed, and shows its answer of about two hours in the same view.
+The page works offline. **Get latest readings** asks the public service once for the current day in Singapore, only when pressed, and shows the last two hours in the same view. The newest reading is left out while gauges are still reporting.
 
 ## How it is calculated
 

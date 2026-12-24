@@ -39,27 +39,33 @@
     }
   }
 
-  // The latest answer of the same service: about two hours, newest first.
+  // The service answers for one day, newest first, 25 readings at a time. The view takes the last two hours of them.
   function liveDay(data) {
-    const rows = [...data.readings].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
-    if (!rows.length || !data.stations.length) throw Error('empty')
-    const values = rows.map((row) => {
+    const step = 3e5, rows = new Map()
+    for (const row of data.readings) {
       const seen = new Map()
       for (const { stationId, value } of row.data) {
         const good = typeof value === 'number' && value >= 0 ? value : null
         seen.set(stationId, seen.has(stationId) && seen.get(stationId) !== good ? null : good)
       }
-      return seen
-    })
-    const clocks = rows.map((row) => new Date(Date.parse(row.timestamp) + 288e5).toISOString().slice(11, 16))
-    const last = rows.length - 1, middle = Math.round(last / 2)
+      rows.set(Date.parse(row.timestamp), seen)
+    }
+    const times = [...rows.keys()].sort((x, y) => x - y)
+    // Gauges report one after another. The newest reading waits until it holds as many as the one before.
+    if (times.length > 1 && rows.get(times.at(-1)).size < rows.get(times.at(-2)).size) times.pop()
+    if (!times.length || !data.stations.length) throw Error('empty')
+    // A time that is not in the answer stays in the row of times, without a value at any gauge.
+    const end = times.at(-1), count = Math.min(24, Math.round((end - times[0]) / step) + 1)
+    const span = Array.from({ length: count }, (_, i) => end - (count - 1 - i) * step)
+    const local = span.map((time) => new Date(time + 288e5).toISOString()), clocks = local.map((time) => time.slice(11, 16))
+    const last = count - 1, middle = Math.round(last / 2)
     return {
       gauges: read(data.stations.map((s) => ({
         id: s.id, name: s.name || s.id, latitude: s.location.latitude, longitude: s.location.longitude,
-        mm: values.map((row) => row.get(s.id) ?? null),
+        mm: span.map((time) => rows.get(time)?.get(s.id) ?? null),
       }))),
-      steps: rows.map((_, i) => i), clocks, live: true,
-      date: new Date(Date.parse(rows[last].timestamp) + 288e5).toISOString().slice(0, 10),
+      steps: span.map((_, i) => i), clocks, live: true, date: local[last].slice(0, 10),
+      period: count === 24 ? T('2시간', '2 hours', '2時間') : T(`${count * 5}분`, `${count * 5} min`, `${count * 5}分`),
       ticks: last > 3 ? [[0, clocks[0]], [middle, clocks[middle]], [last, clocks[last]]] : [[last, clocks[last]]],
     }
   }
@@ -113,21 +119,21 @@
   // Every clause fits a 320 px phone, so that the sentence takes two lines at most and nothing below it moves.
   function answer(far) {
     const live = day.live, ratio = factor(a.total, b.total), most = mm(Math.max(a.total, b.total))
-    const say = (ko, en, ja) => T(ko, (live ? 'Last 2 hours: ' : 'Over the day, ') + en, ja)
-    const rain = live ? '최근 2시간 강수량' : '하루\u00a0강수량'
+    const say = (ko, en, ja) => T(ko, (live ? `Last ${day.period}: ` : 'Over the day, ') + en, ja)
+    const rain = live ? `최근 ${day.period} 강수량` : '하루\u00a0강수량'
     const gap = [['A', a], ['B', b]].find(([, g]) => g.missing.length)
     if (gap) return T(`${gap[0]}에 값이 빠진 시각이 있어 배수를 계산하지 않습니다.`, `Gauge ${gap[0]} has missing readings, so no factor is given.`, `${gap[0]}に欠測があるため、倍率は計算しません。`)
-    if (ratio === null) return say(`두 곳 모두 ${rain}이 1 mm가 안 돼 비교하지 않습니다.`, 'both gauges stayed under 1 mm, too little to compare.', `2か所とも1 mm未満のため、${live ? '直近2時間は' : '1日の雨量は'}比べません。`)
-    if (ratio === Infinity) return say(`${live ? '최근 2시간' : '하루'} 동안 한 곳은 ${most} mm, 다른 곳은 비가 기록되지 않았습니다.`, `one gauge recorded ${most} mm, the other no rain.`, `${live ? '直近2時間で' : '1日で'}一方は${most} mm、もう一方は雨の記録がありません。`)
+    if (ratio === null) return say(`두 곳 모두 ${rain}이 1 mm가 안 돼 비교하지 않습니다.`, 'both gauges stayed under 1 mm, too little to compare.', `2か所とも1 mm未満のため、${live ? `直近${day.period}は` : '1日の雨量は'}比べません。`)
+    if (ratio === Infinity) return say(`${live ? '최근 ' + day.period : '하루'} 동안 한 곳은 ${most} mm, 다른 곳은 비가 기록되지 않았습니다.`, `one gauge recorded ${most} mm, the other no rain.`, `${live ? `直近${day.period}で` : '1日で'}一方は${most} mm、もう一方は雨の記録がありません。`)
     const x = times(ratio), same = x === '1.0'
     if (ratio < 1.5) return say(
       (follow ? `가장 가까운 관측소와 ${rain}이 ` : `${km(far)} 떨어진 두 곳의 ${rain}이 `) + (same ? '거의 같았습니다.' : `${x}배 차이로 비슷했습니다.`),
       (follow ? 'the nearest gauge ' : `gauges ${km(far)} apart `) + (same ? 'recorded almost the same.' : (follow ? 'was' : 'were') + ` within a factor of\u00a0${x}.`),
-      (follow ? '最寄りの観測所とほぼ同じで、' : `${km(far)}離れてもほぼ同じで、`) + (live ? '直近2時間の差は' : '1日の雨量の差は') + (same ? 'わずかです。' : `${x}倍です。`))
+      (follow ? '最寄りの観測所とほぼ同じで、' : `${km(far)}離れてもほぼ同じで、`) + (live ? `直近${day.period}の差は` : '1日の雨量の差は') + (same ? 'わずかです。' : `${x}倍です。`))
     return say(
       (follow ? `가장 가까운 관측소인데 ${rain}이 ` : `${km(far)} 떨어진 두 곳의 ${rain}이 `) + `${x}배 달랐습니다.`,
       (follow ? 'even the nearest gauge' : `gauges ${km(far)} apart`) + ` differed by a factor of\u00a0${x}.`,
-      (follow ? '最寄りの観測所でも、' : `${km(far)}離れた2か所で、`) + (live ? '直近2時間で' : '1日の雨量は') + `${x}倍違いました。`)
+      (follow ? '最寄りの観測所でも、' : `${km(far)}離れた2か所で、`) + (live ? `直近${day.period}で` : '1日の雨量は') + `${x}倍違いました。`)
   }
 
   /* Map. Positions are screen pixels, so text and circles keep their size at every width. */
@@ -242,7 +248,7 @@
       plot['point.is-' + k].setAttribute('cy', plot.y(sum))
     }
     plot.at.setAttribute('d', `M${plot.x(at)} 8V${$('curves').viewBox.baseVal.height - 20}`)
-    const period = day.live ? T('최근 2시간 동안 내린 비', 'Rain, last 2 hours', '直近2時間の雨量') : T('하루 동안 내린 비', 'Rain that day', '1日の雨量')
+    const period = day.live ? T(`최근 ${day.period} 동안 내린 비`, `Rain, last ${day.period}`, `直近${day.period}の雨量`) : T('하루 동안 내린 비', 'Rain that day', '1日の雨量')
     put($('until'), end ? period : T(`${now}까지 내린 비`, `Rain until ${now}`, `${now}までの雨量`))
     $('time').value = at
     $('time').setAttribute('aria-valuetext', end && !day.live ? T('하루 전체', 'Whole day', '1日全体') : now)
@@ -331,7 +337,9 @@
     $('live').disabled = true
     status(T('조회 중입니다.', 'Asking for the latest readings.', '取得中です。'))
     try {
-      const reply = await fetch(endpoint, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: wait.signal })
+      // Without a date the service sends its newest reading alone.
+      const today = new Date(Date.now() + 288e5).toISOString().slice(0, 10)
+      const reply = await fetch(endpoint + '?date=' + today, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: wait.signal })
       if (!reply.ok) throw Error(reply.status)
       const body = await reply.json()
       if (body.code !== 0) throw Error('answer')

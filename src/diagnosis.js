@@ -76,9 +76,9 @@ export function explain(box, diagnosis, t, focus, conditions) {
   add(
     'small',
     t(
-      '겹침 = 두 조건 이상에 해당하는 길 · 눌러서 확대',
-      'Overlap = paths meeting ≥2 conditions · tap to zoom',
-      '重なり＝2つ以上の条件に当たる道・押すと拡大',
+      '교통 공백, 직사광, 모의 침수 가운데 두 조건 이상이 겹친 길이 긴 순서입니다. 그늘막 효과의 순위가 아닙니다. 눌러서 확대하세요.',
+      'Ranked by the length of path that meets two or more of three conditions: transit gap, sun and simulated flood. It does not rank canopy sites. Tap to zoom.',
+      '交通の空白、直射日光、計算上の浸水のうち、2つ以上が重なる道の長い順です。日よけの効果の順位ではありません。押すと拡大します。',
     ),
   )
   if (!top.length)

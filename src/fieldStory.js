@@ -43,6 +43,13 @@ export const stages = (t) =>
     ['Problem', 'Street', 'Change', 'Result'],
     ['問題', '通り', '変更', '結果'],
   )
+// The scene draws made-up trees in the parks; the shade figures leave them out.
+export const treeNote = (t) =>
+  t(
+    '원래 있는 나무의 그늘은 넣지 않았고, 화면의 공원 나무는 예시로 그린 것입니다.',
+    'Shade from existing trees is left out, and the park trees shown are illustrative.',
+    '今ある木の陰は含まず、画面の公園の木は例として描いたものです。',
+  )
 function day(t, date) {
   const [, month, date_] = date.split('-').map(Number)
   return t(
@@ -64,14 +71,24 @@ export function story(t, topic, r, step, { date, total, after = true }) {
 const tell = {
   heat(t, r, step, { date, total }) {
     const legend = [
-      ['gold', t('햇볕이 드는 길', 'Sunlit path', '日なたの道')],
+      [
+        'gold',
+        t(
+          '햇볕이 드는 길 (나무 그늘 제외)',
+          'Sunlit path (tree shade not counted)',
+          '日なたの道（木の陰は含まない）',
+        ),
+      ],
       ['blue', t('그늘진 길', 'Shaded path', '日陰の道')],
     ]
-    const note = t(
-      '그늘 반경 안을 모두 그늘로 계산한 모형입니다. 기온 변화는 계산하지 않습니다.',
-      'The model shades everything inside the radius. It does not estimate temperature.',
-      '半径内をすべて日陰とするモデルです。気温の変化は計算しません。',
-    )
+    const note =
+      t(
+        '건물 그늘에, 그늘막 반경 안을 모두 그늘로 더한 모형입니다. 기온 변화는 계산하지 않습니다.',
+        'The model adds everything inside the canopy radius to the building shade. It does not estimate temperature.',
+        '建物の日陰に、日よけの半径内をすべて日陰として加えたモデルです。気温の変化は計算しません。',
+      ) +
+      ' ' +
+      treeNote(t)
     if (step === 0)
       return {
         title: t(
@@ -93,6 +110,7 @@ const tell = {
           ),
         ],
         legend,
+        note: treeNote(t),
         pin: t('그늘막을 놓을 곳', 'Canopy goes here', '日よけを置く場所'),
         next: t('이 거리로 내려가기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
       }

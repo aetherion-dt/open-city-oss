@@ -2,6 +2,7 @@ import homes from '../data/residences.json'
 import { guideFrame } from './guideFrame.js'
 import { residentRoutes } from './residentRoutes.js'
 import { residentStreet } from './residentStreet.js'
+import { treeNote } from './fieldStory.js'
 import { Vector3 } from 'three'
 
 export function residentGuide(ui, renderer, cam, t, paint, compare, place) {
@@ -119,9 +120,9 @@ export function residentGuide(ui, renderer, cam, t, paint, compare, place) {
         '歩く距離は同じで、日なたの時間だけが減ります。',
       ),
       t(
-        '민트색이 새 그늘입니다. 다음은 예산 안에서 세 가지 안을 봅니다.',
-        'Mint marks the new shade. Next come three plans within a budget.',
-        'ミント色が新しい日陰です。次は予算内の3つの案です。',
+        '민트색이 새 그늘입니다. 다음은 정류장과 조명 등도 넣은 세 가지 안입니다.',
+        'Mint marks the new shade. Next: three plans that add stops, lamps and more.',
+        'ミント色が新しい日陰です。次はバス停や照明なども含む3つの案です。',
       ),
     ][step]
     $('Stats').textContent =
@@ -151,7 +152,9 @@ export function residentGuide(ui, renderer, cam, t, paint, compare, place) {
             '14시 모형의 예시 경로입니다. 그늘막 아래는 모두 그늘로 계산했고, 실제로 지나갈 수 있는지는 확인하지 않았습니다.',
             'a sample path in the 14:00 model. Full shade is assumed under the canopy, and access was not checked.',
             '14時のモデルによる例の経路です。日よけの下はすべて日陰として計算し、実際に通れるかは確認していません。',
-          ))
+          ) +
+          ' ' +
+          treeNote(t))
     $('Back').disabled = step === 0
     $('Next').textContent = [
       t('햇볕 구간 찾기 →', 'Find the sun →', '日なたを探す →'),

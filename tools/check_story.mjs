@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict'
-import { action, names, stages, story, topics } from '../src/fieldStory.js'
+import {
+  action,
+  names,
+  stages,
+  story,
+  topics,
+  treeNote,
+} from '../src/fieldStory.js'
 import { copy, places } from '../src/homeCopy.js'
 import { pick } from '../src/locale.js'
 
@@ -81,6 +88,16 @@ for (const lang of languages) {
           )
         }
       }
+  }
+}
+// Wherever the shade is measured, the map and the text say that trees are left out.
+const tree = { ko: /나무 그늘.*제외/, en: /tree shade not counted/, ja: /木の陰は含まない/ }
+for (const lang of languages) {
+  const t = (ko, en, ja) => ({ ko, en, ja })[lang]
+  for (const step of [0, 3]) {
+    const told = story(t, 'heat', cases.heat[0], step, facts)
+    assert.match(texts(told.legend).join(), tree[lang])
+    assert.ok(told.note.endsWith(treeNote(t)))
   }
 }
 // Nothing gained or lost is stated as such, not as an improvement.

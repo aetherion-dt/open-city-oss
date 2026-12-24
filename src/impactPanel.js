@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import { impactModel, whole } from './impact.js'
+import { treeNote } from './fieldStory.js'
 import { snap } from './mobility.js'
 import { waterHeight } from './policyMetrics.js'
 
@@ -186,7 +187,7 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
     closer(false)
     mode = i
     $('Title').textContent = prompts[i]
-    $('Details').textContent = details[i]
+    $('Details').textContent = details[i] + (i === 3 ? ' ' + treeNote(t) : '')
     before = false
     previous = null
     auto = true

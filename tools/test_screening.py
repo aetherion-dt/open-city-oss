@@ -32,6 +32,36 @@ with sync_playwright() as p:
     def frame():
         return page.locator("#cvMap").evaluate("el=>el.toDataURL()")
 
+    # Everything the tour changes is in view on a PC, so nothing may scroll.
+    place = """() => {
+      const box = (s) => document.querySelector(s).getBoundingClientRect()
+      const view = box('#cvPanel'),
+        parts = ['.screeningTour', '.screenEvidence'].map(box)
+      return {
+        top: parts[0].top,
+        shown: parts.every(
+          (r) => r.top >= view.top - 1 && r.bottom <= Math.min(view.bottom, innerHeight) + 1,
+        ),
+      }
+    }"""
+    for width, height in [(1440, 900), (390, 844)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        page.goto("about:blank")
+        page.goto(base + "?lang=ko#lab/7/12/sel/citizen")
+        page.wait_for_selector("#screenPlay")
+        page.locator("#screenPlay").scroll_into_view_if_needed()
+        page.wait_for_timeout(300)
+        before = page.evaluate(place)
+        page.click("#screenPlay")
+        after = page.evaluate(place)
+        page.keyboard.press("Escape")
+        assert after["shown"], (width, before, after)
+        if before["shown"]:
+            assert abs(after["top"] - before["top"]) < 1, (width, before, after)
+        if width == 1440:
+            assert before["shown"], before
+        print("tour", width, before, after, flush=True)
+    page.goto("about:blank")
     for city in ("sel", "tyo", "nyc", "sin"):
         lang = "en" if city == "nyc" else "ko"
         page.emulate_media(reduced_motion="reduce")

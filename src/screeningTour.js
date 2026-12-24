@@ -6,13 +6,13 @@ export function screeningTour(panel, rows, t, read, write, select) {
     back = document.createElement('button')
   play.id = 'screenPlay'
   back.id = 'screenBack'
-  back.textContent = t('시작 위치로', 'Return')
+  back.textContent = t('시작 위치로', 'Return', '開始位置へ')
   back.disabled = true
   const label = document.createElement('label'),
     reduce = document.createElement('input')
   reduce.type = 'checkbox'
   reduce.id = 'screenReduce'
-  label.append(reduce, t('동작 줄이기', 'Reduce motion'))
+  label.append(reduce, t('동작 줄이기', 'Reduce motion', '動きを減らす'))
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
   const sync = () => {
     reduce.checked = preference.matches
@@ -30,9 +30,9 @@ export function screeningTour(panel, rows, t, read, write, select) {
   function stop() {
     cancelAnimationFrame(frame)
     clearTimeout(timer)
-    if (running) status.textContent = t('중지됨', 'Stopped')
+    if (running) status.textContent = t('중지됨', 'Stopped', '停止しました')
     running = false
-    play.textContent = t('▶ 자동 이동', '▶ Tour')
+    play.textContent = t('▶ 자동 이동', '▶ Tour', '▶ 自動移動')
   }
   function restore() {
     stop()
@@ -41,7 +41,7 @@ export function screeningTour(panel, rows, t, read, write, select) {
     write(origin)
     origin = null
     back.disabled = true
-    status.textContent = t('복귀 완료', 'Returned')
+    status.textContent = t('복귀 완료', 'Returned', '元の位置に戻りました')
   }
   function visit(i) {
     const row = rows[i],
@@ -72,7 +72,7 @@ export function screeningTour(panel, rows, t, read, write, select) {
       else if (i + 1 < rows.length) timer = setTimeout(() => visit(i + 1), 3800)
       else {
         stop()
-        status.textContent = t('완료', 'Done') + ' · #' + row.id
+        status.textContent = t('완료', 'Done', '完了') + ' · #' + row.id
       }
     }
     tick(time)
@@ -82,12 +82,11 @@ export function screeningTour(panel, rows, t, read, write, select) {
     origin ??= read()
     running = true
     back.disabled = false
-    play.textContent = t('■ 중지', '■ Stop')
-    controls.scrollIntoView({
-      block: 'start',
-      behavior: 'instant',
-    })
+    play.textContent = t('■ 중지', '■ Stop', '■ 停止')
     visit(0)
+    // Move the panel only as far as the controls and their result need.
+    for (const e of [panel.querySelector('.screenEvidence'), controls])
+      e.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }
   back.onclick = restore
   const escape = (e) => {

@@ -1,6 +1,6 @@
 # Civic Lab
 
-[Explore Jamsil](https://city.atrn.ai/?lang=en#lab/7/12/sel/civic) or [try a policy](https://city.atrn.ai/?lang=en#lab/7/12/sel/policy). Select another district in the header. Use the 2D view to inspect places, zoom and position a proposal. Use 3D to see the sun direction and surrounding buildings. The numbered markers are schematic. Switching districts or reloading starts a fresh session. Save JSON before leaving.
+[Explore Jamsil](https://city.atrn.ai/?lang=en#lab/7/12/sel/civic) or [try a policy](https://city.atrn.ai/?lang=en#lab/7/12/sel/policy). Select another district in the header. Use the 2D view to inspect places, zoom and position a proposal. Use 3D to see the sun direction and surrounding buildings. The numbered markers are schematic. In the policy view the placed sites, date and hour stay in the address after a reload. Switching districts starts a fresh session. Save JSON before leaving.
 
 ## Data
 

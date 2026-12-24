@@ -171,7 +171,7 @@ Choose Jamsil, Shinjuku, Midtown or Marina Bay on the landing page. The backgrou
 
 <img src="docs/images/district-mobile.jpg" alt="District overview with transit access on a mobile screen" width="290">
 
-Each indicator uses the same total sampled path length. They overlap. The highlighted quadrant has the greatest affected length. Return to **Overview** to inspect trial measures within a district. Reloading or changing districts resets the trial. The dashboard covers the four sample areas only. Run `python tools/test_brief.py` with the local studio running for browser checks.
+Each indicator uses the same total sampled path length. They overlap. The highlighted quadrant has the greatest affected length. Return to **Overview** to inspect trial measures within a district. Policy trials placed on the map stay in the address after a reload. Changing districts resets the trial. The dashboard covers the four sample areas only. Run `python tools/test_brief.py` with the local studio running for browser checks.
 
 ## Which paths could flood?
 

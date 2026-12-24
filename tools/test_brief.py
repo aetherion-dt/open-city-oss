@@ -61,6 +61,11 @@ with sync_playwright() as p:
         page.click('[data-view="planner"]')
         page.click('[data-task="shade"]')
         expect(page.locator("#cvUndo")).to_be_enabled()
+        # The placed site is in the address and comes back after a reload.
+        placed = page.inner_text("#cvImpact")
+        page.reload()
+        expect(page.locator("#cvUndo")).to_be_enabled(timeout=40000)
+        assert page.inner_text("#cvImpact") == placed
         page.click("#cvNext")
         expect(page.locator("#htResult")).to_be_visible()
         page.click("#cvOverview")

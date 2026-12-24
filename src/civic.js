@@ -123,8 +123,21 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
   root.id = 'civic'
   root.setAttribute('translate', 'no')
   const $ = (k) => root.querySelector('#cv' + k)
+  // A plan stays in the address with its day and hour, so a reload or a copied
+  // link shows the same sites and the same figures.
+  const plan = () =>
+    sites.length
+      ? '/' +
+        [
+          sites
+            .map((s) => [s.type, s.x.toFixed(2), s.z.toFixed(2)].join('~'))
+            .join('_'),
+          date(),
+          time(),
+        ].join('/')
+      : ''
   const link = (key = id, m = policy ? 'policy' : 'civic') =>
-    '#lab/7/12/' + key + '/' + m
+    '#lab/7/12/' + key + '/' + m + (m === 'policy' && key === id ? plan() : '')
   const fmt = (v) => Math.round(v).toLocaleString('en-US') + ' m'
   const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + '%' : '—')
   const coords = (p) => [
@@ -1127,6 +1140,11 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       $('Focus').hidden = true
       $('Info').textContent = ''
     } else info()
+    if (policy && !role && !local && !workspace && !heat.active) {
+      const path = link()
+      if (path !== location.hash) history.replaceState(null, '', path)
+      keep(path)
+    }
     draw()
   }
   function choose(type) {
@@ -1594,7 +1612,21 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
   }
   window.addEventListener('themechange', draw)
   new ResizeObserver(draw).observe(stage)
-  if (policy) tool = 'shade'
+  if (policy) {
+    tool = 'shade'
+    const [, , , , , list = '', day, hour] = location.hash.split('/')
+    for (const item of list.split('_').slice(0, 12)) {
+      const [type, x, z] = item.split('~')
+      if (
+        ['shade', 'cool'].includes(type) &&
+        Math.max(Math.abs(x), Math.abs(z)) <= width / 2
+      )
+        sites.push({ type, x: +x, z: +z })
+    }
+    if (sites.length && /^\d{4}-\d\d-\d\d$/.test(day)) $('Date').value = day
+    if (sites.length && hour) $('Hour').value = hour
+    if (!$('Date').value) $('Date').value = today
+  }
   list()
   const initialRole = role
   role = null

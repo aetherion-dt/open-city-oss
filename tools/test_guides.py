@@ -100,6 +100,9 @@ measure = """([steady, together]) => {
       .filter((e) => e.checkVisibility({ visibilityProperty: true }))
       .filter((e) => e.scrollWidth > e.clientWidth + 1)
       .map((e) => e.id + ' ' + e.textContent.trim().slice(0, 24)),
+    inside:
+      panel.querySelector('.gdAt b').getBoundingClientRect().right <=
+      panel.getBoundingClientRect().right - 8,
     covered: [...document.querySelectorAll('#streetPins button')]
       .filter((e) => e.checkVisibility({ visibilityProperty: true }))
       .filter((e) => {
@@ -158,6 +161,7 @@ with sync_playwright() as p:
                     assert now["lines"] == 1, (at, now["task"])
                     assert not now["cut"], (at, now["cut"])
                     assert not now["covered"], (at, "covered", now["covered"])
+                    assert now["inside"], (at, "the step or the score is cut off")
                     assert now["page"] <= 0, at
                     if whole:
                         assert not now["hidden"], (at, "out of view", now["hidden"])

@@ -626,6 +626,7 @@
   flex: 1 0 100%;
   justify-content: space-between;
   gap: 10px;
+  min-width: 0;
   margin: 0;
   font: 13px/20px system-ui;
   white-space: nowrap;
@@ -1097,6 +1098,7 @@
   #cc #wb .gd .fgFoot .fgMain {
     font-size: 14px;
     white-space: normal;
+    text-wrap: balance;
   }
   #wb .gd .gdBack {
     width: 58px;

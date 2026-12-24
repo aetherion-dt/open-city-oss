@@ -8,6 +8,8 @@ Use synthetic or redistributable examples. Document the origin, licence and tran
 
 Run `tools/test_language.py` against the local studio for English and Korean controls at desktop and phone sizes. Set `STUDIO_URL` to test another build. This check opens the online map.
 
+After adding or changing a text, run `tools/test_tongues.py`. It opens the guides, the policy lab and the map in Korean, English and Japanese and lists every word left in another language. After changing one of the five guides, run `tools/test_guides.py`. It checks on four screen sizes that the task comes first and that the panel and its buttons stay in place. Both take a language such as `ja` to run a part, and the second one a size such as `390x844`. If the opening view of Downtown Dubai changes, renew the picture shown while it loads with `tools/home_still.py`.
+
 Run `tools/test_places.py` and `tools/test_report.py` with Playwright to check search, saved views and the A4 reports. The second script writes Korean and English samples under `output/pdf/`. The offline import in `tools/test_regions.py` also checks a saved proposal after clearing the tab's temporary map.
 
 For changes to [multi-view projection](docs/multiview.md), check overlapping, repeated and disconnected inputs with `tools/test_views_api.py`. Run `tools/test_multiview.py` to exercise the camera path, attribution controls, mobile layout and report. The browser check uses the local studio by default.

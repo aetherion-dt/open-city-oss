@@ -63,15 +63,15 @@ Choose a district on the home screen to see bus stops near both shops and public
 
 [Compare path coverage before and after moving a bus stop in Midtown. Mint adds coverage and red shows losses.](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/move) · [Model](docs/cinema.md#map-edits)
 
-[![Compare path coverage before and after moving a bus stop in Midtown. Mint adds coverage and red shows losses.](docs/images/stop-comparison-ko.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/move)
+[![Compare path coverage before and after moving a bus stop in Midtown. Mint adds coverage and red shows losses.](docs/images/stop-comparison.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/move)
 
 [**Combine policies in Jamsil**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix) · Place several facilities and explore gold paths to see which gains overlap. Compare district spending and coverage, then record a short film. [Model](docs/cinema.md#combined-policies)
 
-[![Combine policies in Jamsil](docs/images/portfolio-ko.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix)
+[![Combine policies in Jamsil](docs/images/portfolio.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix)
 
 [**Compare policy recommendations**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix/compare) · Set a point budget, explore overlapping service and weather gaps, and compare efficiency, equity and safety plans. Gold paths improve under both plans. Choose one to edit or record a briefing. [Model](docs/cinema.md#comparing-recommendations)
 
-[![Compare policy recommendations](docs/images/alternatives-ko.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix/compare)
+[![Compare policy recommendations](docs/images/alternatives.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix/compare)
 
 ## Compare effects across priority cells
 

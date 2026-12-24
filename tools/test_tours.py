@@ -58,7 +58,9 @@ with sync_playwright() as p:
     page.click("#fgNext")
     expect(page.locator("#fgName")).to_contain_text("저류조")
     assert "/guide/flood" in page.url
-    page.click("#wbHome")
+    # The way home loads the first screen again.
+    with page.expect_event("load"):
+        page.click("#wbHome")
     expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
     assert "#lab" not in page.url
     page.goto(base + "?lang=en")

@@ -93,7 +93,9 @@ with sync_playwright() as p:
             page.click("#resNext")
             page.click("#resAfter")
             snap("street-en")
-        page.click("#wbHome")
+        # The way home loads the first screen again.
+        with page.expect_event("load"):
+            page.click("#wbHome")
         expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
         expect(page.locator("#boot")).to_be_hidden(timeout=40000)
         assert not errors, errors

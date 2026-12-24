@@ -92,7 +92,9 @@ with sync_playwright() as p:
         snap(city)
         page.click("#bgUndo")
         expect(page.locator("#bgCity")).to_contain_text("0 /")
-        page.click("#wbHome")
+        # The way home loads the first screen again.
+        with page.expect_event("load"):
+            page.click("#wbHome")
         expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(base + "?lang=ko#lab/7/12/sel/cinema/studio/guide/district")

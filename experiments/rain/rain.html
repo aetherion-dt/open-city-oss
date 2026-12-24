@@ -1,1249 +1,221 @@
 <!doctype html>
 <html lang="ko">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  /><meta name="referrer" content="no-referrer" />
-  <title>Open City · 싱가포르 강수 관측</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0 auto;
-      padding: 4vw;
-      max-width: 1170px;
-      font: 16px/1.55 system-ui;
-      color: #153744;
-      background: #edf4f4;
-      word-break: keep-all;
-    }
-    header,
-    nav,
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    header,
-    .row {
-      justify-content: space-between;
-    }
-    b {
-      color: #00685d;
-    }
-    h1 {
-      font-size: clamp(22px, 3vw, 36px);
-      margin: 6px 0;
-    }
-    button,
-    select {
-      border: 1px solid #aacacb;
-      background: white;
-      color: #123949;
-      border-radius: 12px;
-      min-height: 46px;
-      padding: 8px 12px;
-      font: inherit;
-      font-weight: 650;
-      max-width: 100%;
-    }
-    button {
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: 0.55;
-    }
-    #live,
-    #play {
-      background: #00665e;
-      color: white;
-    }
-    main {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 14px;
-      margin: 14px 0;
-    }
-    section {
-      background: white;
-      border-radius: 20px;
-      padding: 18px;
-      min-width: 0;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      border-radius: 12px;
-      background: #103449;
-      margin: 10px 0;
-    }
-    strong {
-      display: block;
-      font-size: 30px;
-    }
-    small,
-    footer {
-      font-size: 13px;
-      color: #436471;
-    }
-    input {
-      width: 100%;
-      height: 36px;
-      accent-color: #00776b;
-      margin: 0;
-    }
-    a {
-      color: #00665e;
-    }
-    #error {
-      color: #9b3508;
-    }
-    #status {
-      background: #d2ece5;
-      border-radius: 8px;
-      padding: 5px 9px;
-    }
-    #local {
-      width: 110px;
-      height: 110px;
-    }
-    #readout {
-      flex: 1;
-    }
-    footer {
-      margin-top: 16px;
-    }
-    #jumps {
-      display: flex;
-      gap: 6px;
-      margin: 5px 0;
-    }
-    #jumps:has(button:not([hidden])) {
-      flex-wrap: wrap;
-    }
-    #jumps button {
-      flex: 1;
-      min-height: 46px;
-      font-size: 14px;
-      padding: 7px;
-      background: white;
-    }
-    #jumps button[aria-pressed='true'] {
-      background: #00665e;
-      color: white;
-    }
-    #trace summary {
-      cursor: pointer;
-      padding: 12px 0;
-      font-weight: 650;
-      color: #00685d;
-    }
-    #traceRows {
-      max-height: 210px;
-      overflow: auto;
-    }
-    #traceRows button {
-      display: block;
-      width: 100%;
-      text-align: left;
-      font-size: 14px;
-      margin-bottom: 4px;
-      overflow-wrap: anywhere;
-    }
-    #traceRows button[aria-pressed='true'] {
-      background: #d2ece5;
-    }
-    #comparison {
-      margin-top: 8px;
-      padding: 9px 12px;
-      background: #eaf5f4;
-      border-left: 4px solid #08796d;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-    #network {
-      display: block;
-      color: #70420a;
-    }
-    #notice {
-      margin: 6px 0;
-    }
-    #chart {
-      height: 54px;
-    }
-    button:focus-visible,
-    select:focus-visible,
-    input:focus-visible {
-      outline: 3px solid #e89319;
-    }
-    @media (max-width: 760px) {
-      main {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin: 8px 0;
-      }
-      section {
-        padding: 12px;
-      }
-      body {
-        font-size: 14px;
-      }
-      #local {
-        width: 80px;
-        height: 80px;
-      }
-      strong {
-        font-size: 23px;
-      }
-      canvas {
-        margin: 5px 0;
-      }
-      #chart {
-        height: 34px;
-      }
-      #station {
-        min-height: 44px;
-      }
-      header b {
-        font-size: 12px;
-      }
-    }
-  </style>
-  <header>
-    <div>
-      <b>AETHERION　 /　 OPEN CITY</b>
-      <h1>싱가포르 강수 관측</h1>
-    </div>
-    <nav>
-      <button id="live">최신 관측 조회</button><button id="back">저장본</button>
-    </nav>
-  </header>
-  <div class="row">
-    <b id="status" role="status"></b><time id="stamp"></time>
-  </div>
-  <div role="alert" id="error"></div>
-  <main>
-    <section>
-      <div class="row">
-        <b>관측소 위치도 · 북쪽 ↑</b><span id="count"></span>
-      </div>
-      <canvas
-        id="map"
-        width="960"
-        height="510"
-        aria-label="싱가포르 관측소 위경도 분포"
-      ></canvas>
-      <small
-        >민트색 원은 강수 · 회색은 0 mm · × 미수신 · 주황 테두리는 선택
-        지점</small
-      >
-      <div class="row">
-        <b id="quality" role="status"></b><small id="missing"></small>
-      </div>
-      <div
-        id="bars"
-        style="display: flex; gap: 2px; height: 32px; margin: 5px 0"
-        aria-hidden="true"
-      ></div>
-      <small class="row"
-        ><span id="startTime"></span><span>시각별 유효율 · 0–100%</span
-        ><span id="endTime"></span
-      ></small>
-      <small id="fresh"></small>
-      <div id="comparison" role="status">
-        <b id="common"></b>
-        <div id="peaks"></div>
-        <div id="jumps">
-          <button id="rise" hidden></button><button id="fall" hidden></button>
-        </div>
-        <div id="change"></div>
-        <small id="network"></small>
-      </div>
-      <details id="trace" hidden>
-        <summary id="traceTitle"></summary>
-        <small
-          >직전 → 현재 (mm/5분) · 선택하면 지도에 표시됩니다. 미수신은 응답에
-          값이 없다는 뜻이며 장비 고장 여부는 알 수 없습니다.</small
-        >
-        <div id="traceRows"></div>
-      </details>
-    </section>
-    <section>
-      <select id="station" aria-label="관측소 선택"></select>
-      <div class="row">
-        <div id="readout">
-          <strong id="amount"></strong><span id="distance"></span>
-        </div>
-        <canvas
-          id="local"
-          width="220"
-          height="220"
-          aria-label="마리나베이 건물 배치 및 관측소 방향"
-        ></canvas>
-      </div>
-      <small>마리나베이 1.1 km 지도 · 주황 화살표는 관측소 방향</small>
-      <small id="caption">시간별 강수 관측소 수 · 주황색은 선택 시각</small
-      ><canvas
-        id="chart"
-        width="600"
-        height="90"
-        aria-label="시각별 강수 관측소 수"
-      ></canvas>
-      <div
-        id="windowRain"
-        role="status"
-        style="padding: 8px; background: #edf5f5; border-radius: 10px"
-      >
-        <div id="recovery" role="status"></div>
-        <small id="impact"></small><br />
-        <b id="sumRain"></b><div id="rainTrend"></div><div id="wetRun"></div><small id="rainSlots"></small>
-      </div>
-      <div id="controls">
-        <div style="display: flex; gap: 6px">
-          <button
-            style="flex: 1; font-size: 14px; padding: 6px"
-            id="stationPeak"
-          ></button>
-          <button
-            style="flex: 1; font-size: 14px; padding: 6px"
-            id="wetPeak"
-          ></button>
-        </div>
-        <div id="peakCoverage" style="font-size: 14px; font-weight: 600"></div>
-        <small id="peakTime" role="status"></small>
-        <input id="slider" type="range" min="0" aria-label="기록 시각" />
-        <nav>
-          <button id="prev">이전</button><button id="play">기록 재생</button
-          ><button id="next">다음</button>
-          <button id="pinTime" aria-pressed="false">시각 고정</button>
-        </nav>
-        <button id="nextChange" style="width:100%;margin-top:6px"></button>
-        <div id="interval" role="status"></div>
-        <div id="gapDelta" role="status"></div>
-        <div id="gapChanges" style="max-height:180px;overflow:auto"></div>
-      </div>
-      <details id="gapReview">
-        <summary style="cursor:pointer;padding:12px 0;font-weight:650;color:#00665e"></summary>
-        <small>최근 6회 중 다른 지점에 유효값이 있는 시각만 비교합니다. 재누락은 미확인 이후 수신이 확인되고 다시 빠진 경우만 셉니다. 장비 장애 여부는 별도 확인이 필요합니다.</small>
-        <label>점검 순서 <select id="gapOrder">
-          <option value="current">현재 연속 누락 우선</option>
-          <option value="repeat">수신 후 재누락 우선</option>
-        </select></label>
-        <div id="gapRows" style="max-height:210px;overflow:auto"></div>
-      </details>
-      <details id="gains">
-        <summary style="cursor:pointer;padding:12px 0;font-weight:650;color:#00665e"></summary>
-        <small>이전 15분 → 최근 15분 · 증가량순 · 6회 모두 수신한 지점만 비교합니다. 지점을 누르면 지도에 표시됩니다.</small>
-        <div id="gainList" style="max-height:210px;overflow:auto"></div>
-      </details>
-      <div id="notice"></div>
-      <b id="pattern" role="status"></b>
-      <div id="wetBounds" role="status" style="margin:6px 0;padding:8px;background:#edf5f5;border-radius:10px"></div>
-      <details id="nearby">
-        <summary style="cursor:pointer;padding:12px 0;color:#00665e;font-weight:650"></summary>
-        <small>선택 지점에서 가까운 순 · 직선거리 근사 · 같은 시각의 5분 강수량</small>
-        <div id="neighbors"></div>
-      </details>
-    </section>
-  </main>
-  <small
-    >관측소의 5분 누적 강수량입니다. 지도 중심의 강수량이나 침수 예측을 의미하지
-    않습니다. 최신 조회는 직접 누를 때만 실행합니다.</small
-  >
-  <footer>
-    NEA ·
-    <a
-      href="https://data.gov.sg/datasets/d_6580738cdd7db79374ed3152159fbd69/view"
-      >Rainfall across Singapore</a
-    >
-    · <span id="access"></span> ·
-    <a href="https://developers.data.gov.sg/open-data-licence"
-      >Singapore Open Data Licence 1.0</a
-    >
-    ·
-    <a href="https://www.openstreetmap.org/copyright"
-      >© OpenStreetMap contributors · ODbL</a
-    >
-  </footer>
-  <script>
-    /*DATA*/
-    const $ = (id) => document.getElementById(id)
-    const endpoint = 'https://api-open.data.gov.sg/v2/real-time/api/rainfall'
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const fmt = (d) =>
-      new Date(+new Date(d) + 28800000)
-        .toISOString()
-        .slice(0, 16)
-        .replace('T', ' ')
-    let failed = false,
-      rows,
-      stations,
-      index,
-      timer,
-      online = false,
-      received
-    const liveSlots = new Map()
-    function totals15(slots) {
-      const tenths = (start) =>
-        Math.round(10 * (slots[start] + slots[start + 1] + slots[start + 2]))
-      const earlier = tenths(0)
-      const recent = tenths(3)
-      const delta = recent - earlier
-      return { earlier, recent, delta }
-    }
-    $('gains').ontoggle = () => { if ($('gains').open) stop() }
-    $('gapReview').ontoggle = () => { if ($('gapReview').open) stop() }
-    $('gapOrder').onchange = () => {
-      stop()
-      draw()
-      $('gapRows').scrollTop = 0
-    }
-    function showGaps(records, selected) {
-      const gaps = []
-      for (const station of stations) {
-        let current = 0, missed = 0, compared = 0
-        let repeats = 0, recovered = false
-        const intervals = []
-        for (const row of records) {
-          if (!row?.values.size || !row.ids.has(station.id)) {
-            current = 0
-            recovered = false
-            continue
-          }
-          compared++
-          if (row.values.has(station.id)) {
-            if (current) recovered = true
-            current = 0
-          } else {
-            if (recovered) repeats++
-            recovered = false
-            const clock = fmt(row.time).slice(-5)
-            if (!current) intervals.push([clock])
-            else intervals.at(-1)[1] = clock
-            current++
-            missed++
-          }
-        }
-        if (missed) gaps.push({station, current, missed, compared, repeats, intervals})
-      }
-      const repeatFirst = $('gapOrder').value === 'repeat'
-      gaps.sort((a,b) => (repeatFirst ? b.repeats - a.repeats : 0) ||
-        b.current - a.current || b.missed - a.missed ||
-        a.station.id.localeCompare(b.station.id))
-      const absent = records.filter(row => !row?.values.size).length
-      const message = records.at(-1)?.values.size
-        ? '개별 미확인 이력 ' + gaps.length + '곳'
-        : '최신 전체 자료 부족 · 현재 비교 보류'
-      $('gapReview').querySelector('summary').textContent =
-        message + ' · 비교 제외 ' + absent + '/6시점'
-      const list = $('gapRows')
-      list.replaceChildren(...gaps.map(({station,current,missed,compared,repeats,intervals}) => {
-        const button = document.createElement('button')
-        button.style.cssText = 'width:100%;margin:3px 0;text-align:left;font-size:14px'
-        const state = !records.at(-1)?.values.size ? '현재 미확인'
-          : current ? '연속 미확인 ' + current + '회' : '현재 수신'
-        button.textContent = station.id + ' · ' + state + ' · 누락 ' + missed + '/' + compared
-        const detail = document.createElement('small')
-        detail.style.display = 'block'
-        detail.textContent = '재누락 ' + repeats + '회 · ' +
-          intervals.map(pair => pair.join('–')).join(', ') + ' SGT'
-        button.append(detail)
-        button.setAttribute('aria-pressed', String(station.id === selected))
-        button.onclick = () => {
-          stop()
-          $('station').value = station.id
-          draw()
-          list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
-        }
-        return button
-      }))
-    }
-    function updateWindow(id, time) {
-      const records = Array.from({ length: 6 }, (_, i) => {
-        const t = time - (5 - i) * 300000
-        if (online) return liveSlots.get(t)
-        const matches = rows.filter((r) => r.time === t)
-        return matches.length === 1 ? matches[0] : undefined
-      })
-      showGaps(records, id)
-      const frames = records.map(row => row?.values)
-      const samples = key => frames.map(frame => frame?.get(key))
-      const slots = samples(id)
-      const gains = []
-      let eligible = 0
-      let unavailable = 0
-      const lastGap = slots.findLastIndex(value => !Number.isFinite(value))
-      const needed = lastGap + 1
-      const resumed = frames[lastGap]?.size > 0 && slots.slice(0, lastGap).some(Number.isFinite)
-      const recovery = $('recovery')
-      if (!needed) {
-        recovery.textContent = '30분 비교 가능 · 6회 연속 유효'
-      } else if (needed === 6) {
-        recovery.textContent = '최신값 미확인 · 연속 6회 수신 필요'
-      } else {
-        const state = resumed ? '수신 재개' : '기록 보충 중'
-        recovery.textContent = state + ' · 연속 ' + (6 - needed) + '/6회 · 앞으로 ' +
-          needed + '회 연속 수신 시 ' + (needed * 5) + '분 뒤 비교 가능'
-      }
-      for (const station of stations) {
-        const series = samples(station.id)
-        if (!Number.isFinite(series.at(-1))) unavailable++
-        if (!series.every(Number.isFinite)) continue
-        eligible++
-        const totals = totals15(series)
-        if (totals.delta > 0) gains.push({ ...totals, station })
-      }
-      $('impact').textContent = '전체 ' + stations.length + '곳 · 최신값 미확인 ' +
-        unavailable + ' · 기록 부족 ' + (stations.length - eligible - unavailable) +
-        ' · 비교 가능 ' + eligible
-      gains.sort((a, b) => b.delta - a.delta || a.station.id.localeCompare(b.station.id))
-      $('gains').querySelector('summary').textContent = eligible
-        ? '15분 강수 증가 ' + gains.length + '곳 · 비교 가능 ' + eligible + '/' + stations.length
-        : '15분 강수 비교 보류 · 완전한 기록 없음'
-      const list = $('gainList')
-      const mm = n => (n / 10).toFixed(1)
-      list.replaceChildren(...gains.map(({ station, earlier, recent, delta }) => {
-        const button = document.createElement('button')
-        button.style.cssText = 'width:100%;margin:3px 0;text-align:left;font-size:14px'
-        button.textContent = station.id + ' · +' + mm(delta) + ' mm · ' +
-          mm(earlier) + ' → ' + mm(recent) + ' · ' + station.name
-        button.setAttribute('aria-pressed', String(station.id === id))
-        button.onclick = () => {
-          stop()
-          $('station').value = station.id
-          draw()
-          list.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true })
-        }
-        return button
-      }))
-      // Count adjacent wet samples, not minutes of uninterrupted rain.
-      let wet = 0
-      while (wet < slots.length && slots[slots.length - 1 - wet] > 0) wet++
-      const previous = slots[slots.length - 1 - wet]
-      const run = $('wetRun')
-      if (!wet) {
-        run.textContent = previous === 0
-          ? '최근 5분 강수 없음'
-          : '최근 5분 미확인 · 연속 여부 보류'
-      } else {
-        const prefix = previous === 0 ? '' : '최소 '
-        const suffix = previous === 0 ? '' : ' · 시작 미확인'
-        run.textContent = '5분 강수 기록 · ' + prefix + wet + '회 연속' + suffix
-      }
-      const valid = slots.filter(Number.isFinite)
-      const sum = valid.reduce((a, b) => a + b, 0).toFixed(1)
-      $('sumRain').textContent =
-        valid.length === 6
-          ? '최근 30분 누적 ' + sum + ' mm'
-          : '30분 합계 보류 · ' + valid.length + '/6 수신'
-      const trend = $('rainTrend')
-      if (valid.length !== 6) {
-        trend.textContent = '15분 비교 보류 · 관측 누락'
-      } else {
-        const { earlier, recent, delta } = totals15(slots)
-        const direction = delta > 0 ? '증가' : delta < 0 ? '감소' : '동일'
-        const mm = (n) => (n / 10).toFixed(1)
-        trend.textContent =
-          '이전 15분 ' + mm(earlier) + ' → 최근 15분 ' + mm(recent) +
-          ' mm · ' + (delta ? mm(Math.abs(delta)) + ' mm ' : '') + direction
-      }
-      $('rainSlots').textContent =
-        '5분별 mm · ' +
-        slots.map((v) => (v === undefined ? '—' : v.toFixed(1))).join(' / ') +
-        (valid.length < 6 ? ' · — 미확인' : '')
-    }
-    let previousLive
-    function explain(current, previous) {
-      const box = $('traceRows')
-      const detail = $('trace')
-      box.replaceChildren()
-      if (!previous || current.time - previous.time !== 300000) {
-        detail.hidden = true
-        detail.open = false
-        return
-      }
-      function reading(row, id) {
-        if (!row.ids.has(id)) return '목록 제외'
-        if (row.values.has(id)) return row.values.get(id).toFixed(1)
-        return row.reported.has(id) ? '값 오류' : '미수신'
-      }
-      const changes = []
-      for (const id of new Set([...previous.ids, ...current.ids])) {
-        const a = previous.values.get(id),
-          b = current.values.get(id)
-        const reason =
-          a === undefined && b !== undefined
-            ? '유효 진입'
-            : a !== undefined && b === undefined
-              ? '유효 이탈'
-              : a === 0 && b > 0
-                ? '강수 시작'
-                : a > 0 && b === 0
-                  ? '강수 종료'
-                  : ''
-        if (reason) changes.push({ id, reason })
-      }
-      detail.hidden = !changes.length
-      if (!changes.length) detail.open = false
-      $('traceTitle').textContent =
-        '수신·강수 상태가 바뀐 지점 ' + changes.length + '곳'
-      for (const { id, reason } of changes) {
-        const button = document.createElement('button')
-        button.textContent =
-          id +
-          ' · ' +
-          reason +
-          '　' +
-          reading(previous, id) +
-          ' → ' +
-          reading(current, id)
-        button.disabled = !current.ids.has(id)
-        button.setAttribute('aria-pressed', String($('station').value === id))
-        button.onclick = () => {
-          stop()
-          $('station').value = id
-          draw()
-          box
-            .querySelector('[aria-pressed=true]')
-            ?.focus({ preventScroll: true })
-        }
-        box.append(button)
-      }
-    }
-    $('trace').ontoggle = () => {
-      if ($('trace').open) stop()
-    }
-    function compareRain(current, previous) {
-      explain(current, previous)
-      $('network').textContent = ''
-      $('peaks').textContent = ''
-      $('change').textContent = ''
-      const selected = $('station').value
-      function jump(key, id, label) {
-        const button = $(key)
-        button.hidden = !id
-        if (!id) {
-          button.onclick = null
-          return
-        }
-        button.textContent = label + ' · ' + id
-        button.setAttribute('aria-pressed', String(selected === id))
-        button.onclick = () => {
-          stop()
-          $('station').value = id
-          draw()
-        }
-      }
-      if (!previous || current.time - previous.time !== 300000) {
-        jump('rise')
-        jump('fall')
-        $('common').textContent = '5분 전 기록 없음 · 변화 비교 보류'
-        return
-      }
-      const a = previous.values,
-        b = current.values
-      let n = 0,
-        wetBefore = 0,
-        wetNow = 0,
-        rise = 0,
-        fall = 0,
-        high,
-        low
-      for (const [id, value] of b) {
-        if (!a.has(id)) continue
-        n++
-        wetBefore += Number(a.get(id) > 0)
-        wetNow += Number(value > 0)
-        const delta = value - a.get(id)
-        if (delta > rise) {
-          rise = delta
-          high = id
-        }
-        if (delta < fall) {
-          fall = delta
-          low = id
-        }
-      }
-      const sign = (x) => (x > 0 ? '+' + x : String(x))
-      const effect = current.wet - wetNow - (previous.wet - wetBefore)
-      $('network').textContent =
-        '유효 진입 ' +
-        (b.size - n) +
-        ' · 이탈 ' +
-        (a.size - n) +
-        ' · 구성 변화로 강수 지점 ' +
-        sign(effect) +
-        '곳'
-      $('common').textContent = n
-        ? '5분 전 대비 · 공통 ' +
-          n +
-          '곳 중 강수 ' +
-          wetBefore +
-          ' → ' +
-          wetNow +
-          '곳'
-        : '공통 관측소 없음 · 강수 변화 비교 보류'
-      jump('rise', high, '최대 증가')
-      jump('fall', low, '최대 감소')
-      if (high || low) {
-        $('change').textContent =
-          selected +
-          ' · ' +
-          (a.has(selected) && b.has(selected)
-            ? a.get(selected).toFixed(1) +
-              ' → ' +
-              b.get(selected).toFixed(1) +
-              ' mm / 5분'
-            : '두 시점 비교 불가')
-      }
-      const peaks = []
-      if (high) peaks.push(high + ' +' + rise.toFixed(1) + ' mm')
-      if (low) peaks.push(low + ' ' + fall.toFixed(1) + ' mm')
-      $('peaks').textContent = !n
-        ? ''
-        : peaks.length
-          ? '최대 증감 · ' + peaks.join(' / ')
-          : '공통 지점 강수량 변화 없음'
-    }
-    function load(data, live) {
-      if (
-        data?.readingUnit !== 'mm' ||
-        !data.stations?.length ||
-        !data.readings?.length
-      )
-        throw Error()
-      const ss = data.stations.map((s) => ({
-        id: s.id,
-        name: s.name,
-        x: s.location.longitude,
-        y: s.location.latitude,
-      }))
-      if (
-        ss.some((s) => !Number.isFinite(s.x) || !Number.isFinite(s.y) || !s.id)
-      )
-        throw Error()
-      const ids = new Set(ss.map((s) => s.id))
-      if (ids.size !== ss.length) throw Error()
-      const list = data.readings
-        .map((r) => {
-          const values = new Map(
-            r.data
-              .filter(
-                (p) =>
-                  ids.has(p.stationId) &&
-                  Number.isFinite(p.value) &&
-                  p.value >= 0,
-              )
-              .map((p) => [p.stationId, p.value]),
-          )
-          const time = Date.parse(r.timestamp)
-          if (!Number.isFinite(time)) throw Error()
-          return {
-            time,
-            ids,
-            reported: new Set(r.data.map((p) => p.stationId)),
-            values,
-            wet: ss.filter((s) => values.get(s.id) > 0).length,
-          }
-        })
-        .sort((a, b) => a.time - b.time)
-      const last = $('station').value || 'S108'
-      if (!live || !online) liveSlots.clear()
-      if (live) {
-        const seen = new Set()
-        for (const r of list) {
-          liveSlots.set(r.time, seen.has(r.time) ? null : r)
-          seen.add(r.time)
-        }
-        for (const t of liveSlots.keys())
-          if (t < list.at(-1).time - 1500000 || t > list.at(-1).time)
-            liveSlots.delete(t)
-      }
-      if (!live || !online) previousLive = undefined
-      else if (rows.at(-1).time !== list.at(-1).time) previousLive = rows.at(-1)
-      failed = false
-      stations = ss
-      pinned = null
-      rows = list
-      online = live
-      received = Date.now()
-      $('station').replaceChildren(
-        ...ss.map((s) => new Option(s.id + ' · ' + s.name, s.id)),
-      )
-      $('station').value = ss.some((s) => s.id === last) ? last : ss[0].id
-      $('slider').max = rows.length - 1
-      index = live
-        ? rows.length - 1
-        : Math.max(0, rows.findIndex((r) => r.wet) - 1)
-      $('controls').hidden = live
-      $('caption').hidden = $('chart').hidden = live
-      $('bars').replaceChildren(
-        ...rows.map((r) => {
-          const bar = document.createElement('span')
-          const pct = (100 * r.values.size) / stations.length
-          bar.style.cssText =
-            'flex:1;background:linear-gradient(to top,#08796d ' +
-            pct +
-            '%,#e1e9ed ' +
-            pct +
-            '%)'
-          bar.title = fmt(r.time) + ' · ' + pct.toFixed(1) + '%'
-          return bar
-        }),
-      )
-      $('startTime').textContent = fmt(rows[0].time).slice(-5)
-      $('endTime').textContent =
-        rows.length > 1 ? fmt(rows.at(-1).time).slice(-5) : '단일 시각'
-      draw()
-    }
-    function peakJump(id, label, series, unit, partial) {
-      const button = $(id)
-      const peak = Math.max(-1, ...series.filter(Number.isFinite))
-      const hits = series.flatMap((v, i) => (v === peak ? [i] : []))
-      const target = hits.find((i) => i > index) ?? hits[0]
-      const here = hits.includes(index)
-      button.disabled = peak <= 0 || (here && hits.length === 1)
-      button.textContent =
-        label +
-        ' · ' +
-        (peak < 0
-          ? '미수신'
-          : peak === 0
-            ? partial
-              ? '수신값만 0'
-              : '강수 없음'
-            : peak +
-              unit +
-              ' ' +
-              (button.disabled
-                ? '현재'
-                : fmt(rows[target].time).slice(-5) + ' ↗'))
-      button.onclick = () => {
-        stop()
-        index = target
-        draw()
-        if (button.disabled) $('slider').focus({ preventScroll: true })
-      }
-    }
-    function showNeighbors(selected, values) {
-      const nearest = stations
-        .filter((p) => p.id !== selected.id)
-        .map((p) => ({
-          p,
-          km: 111.2 * Math.hypot(
-            p.y - selected.y,
-            (p.x - selected.x) * Math.cos((p.y + selected.y) * Math.PI / 360),
-          ),
-        }))
-        .sort((a, b) => a.km - b.km || a.p.id.localeCompare(b.p.id))
-        .slice(0, 3)
-      const valid = nearest.filter(({ p }) => values.has(p.id))
-      const wet = valid.filter(({ p }) => values.get(p.id) > 0)
-      const local = values.get(selected.id)
-      const complete = valid.length === 3
-      let pattern
-      if (local === undefined) {
-        pattern = '선택 지점 미수신 · 비교 보류'
-      } else if (wet.length) {
-        pattern = local > 0 ? '선택 지점과 인근 ' + wet.length + '곳에 강수 기록' : '선택 지점 0 mm · 인근 강수 기록'
-        if (!complete) pattern += ' · 일부 자료 부족'
-      } else if (!complete) {
-        pattern = '인근 자료 부족 · 비교 보류'
-      } else {
-        pattern = local > 0 ? '4곳 중 선택 지점만 강수 기록' : '4곳 모두 0 mm'
-      }
-      $('pattern').textContent = pattern
-      const bounds = $('wetBounds')
-      if (nearest.length < 3) {
-        bounds.textContent = '4곳 비교 불가 · 관측소 목록 부족'
-      } else {
-        const lower = wet.length + Number(local > 0)
-        const missing = 4 - valid.length - Number(local !== undefined)
-        const upper = lower + missing
-        const range = missing ? lower + '–' + upper : String(lower)
-        const verdict = lower >= 2 ? '2곳 이상 강수 확인'
-          : upper < 2 ? '2곳 미만 확정' : '2곳 이상 여부 미확정'
-        const note = missing
-          ? ' · 미확인 ' + missing + '곳을 모두 무강수 또는 모두 강수로 가정'
-          : ''
-        bounds.textContent = '4곳 중 강수 ' + range + '곳 · ' + verdict + note
-      }
-      $('nearby').querySelector('summary').textContent = !nearest.length
-        ? '비교할 다른 관측소 없음'
-        : '인근 ' + nearest.length + '곳 · ' + (valid.length
-          ? '유효 ' + valid.length + '곳 중 강수 ' + wet.length + '곳'
-          : '전체 미수신 · 비교 보류')
-      $('neighbors').replaceChildren(...nearest.map(({ p, km }) => {
-        const line = document.createElement('div')
-        const amount = values.get(p.id)
-        line.textContent = p.id + ' · ' + p.name + ' · ' + km.toFixed(1) +
-          ' km · ' + (amount === undefined ? '미수신' : amount.toFixed(1) + ' mm')
-        return line
-      }))
-    }
-    let ageTimer
-    function refreshAge() {
-      clearTimeout(ageTimer)
-      if (!online) {
-        $('status').textContent = '저장된 실측 기록'
-        $('fresh').textContent = '저장 기록 · 수신 지연 판정 제외'
-        return
-      }
-      const age = Date.now() - rows[index].time
-      const stale = age > 900000
-      const source = failed ? '이전 API 응답' : 'API'
-      const label = age < 0 ? source + ' · 미래 시각 확인 필요'
-        : stale ? source + ' · 지연 · 현재 상태 미확인'
-        : failed ? source : '실시간 API · 조회 시점'
-      if ($('status').textContent !== label) $('status').textContent = label
-      $('fresh').textContent = age < 0
-        ? '기기 시계와 관측 시각을 확인하세요'
-        : '관측 후 ' + Math.floor(age / 60000) + '분 경과 · ' +
-          (stale ? '과거 관측값 표시 중 · 최신 관측을 다시 조회하세요' : '15분 초과 시 지연')
-      const delay = age < 0 ? -age : Math.min(60000 - age % 60000,
-        stale ? 60000 : 900001 - age)
-      ageTimer = setTimeout(refreshAge, Math.min(delay, 60000))
-    }
-    document.addEventListener('visibilitychange', () => {
-      if (online && !document.hidden) refreshAge()
-    })
-    window.addEventListener('pageshow', () => { if (online) refreshAge() })
-    let pinned = null
-    $('pinTime').onclick = () => {
-      stop()
-      pinned = pinned === null ? index : null
-      draw()
-    }
-    function previewChange(id) {
-      const button = $('nextChange')
-      button.disabled = true
-      button.onclick = null
-      button.textContent = '이후 상태 변화 없음'
-      for (let i = index + 1; i < rows.length; i++) {
-        const a = rows[i - 1], b = rows[i]
-        const before = a.values.get(id), after = b.values.get(id)
-        let reason
-        if (b.time - a.time !== 300000) reason = '시각 불연속'
-        else if (before === undefined && after !== undefined) reason = '수신 재개'
-        else if (before !== undefined && after === undefined) reason = '미수신'
-        else if (before === 0 && after > 0) reason = '강수 시작'
-        else if (before > 0 && after === 0) reason = '강수 종료'
-        else continue
-        button.disabled = false
-        button.textContent = '다음 변화 · ' + fmt(b.time).slice(-5) + ' ' + reason + ' →'
-        button.onclick = () => {
-          stop()
-          index = i
-          draw()
-          if (button.disabled) $('slider').focus({ preventScroll: true })
-        }
-        break
-      }
-    }
-    function compareReports(span, selected) {
-      const summary = $('gapDelta')
-      const list = $('gapChanges')
-      if (span.some((r, i) => !r.values.size ||
-          (i && r.time - span[i - 1].time !== 300000))) {
-        summary.textContent = '전체 수신 공백 또는 시각 불일치 · 관측망 비교 보류'
-        return
-      }
-      const groups = ['새 누락', '양끝 누락', '수신 재개', '중간 누락']
-      const counts = [0, 0, 0, 0]
-      const changes = []
-      for (const { id } of stations) {
-        const before = span[0].values.has(id)
-        const after = span.at(-1).values.has(id)
-        if (before && after && span.every(r => r.values.has(id))) continue
-        const group = after ? (before ? 3 : 2) : (before ? 0 : 1)
-        counts[group]++
-        changes.push({ id, group })
-      }
-      const [added, both, resumed] = counts
-      summary.textContent = '시간순 미수신 ' + (both + resumed) + ' → ' +
-        (both + added) + '곳 · ' + groups.map((g,i) => g + ' ' + counts[i]).join(' · ')
-      changes.sort((a,b) => a.group - b.group || a.id.localeCompare(b.id))
-      for (const {id, group} of changes) {
-        const button = document.createElement('button')
-        button.textContent = groups[group] + ' · ' + id
-        button.setAttribute('aria-pressed', String(id === selected))
-        button.onclick = () => {
-          stop()
-          $('station').value = id
-          draw()
-          list.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
-        }
-        list.append(button)
-      }
-    }
-    function drawInterval(id) {
-      $('gapDelta').textContent = ''
-      $('gapChanges').replaceChildren()
-      const active = pinned !== null
-      const output = $('interval')
-      $('pinTime').textContent = active ? '고정 해제' : '시각 고정'
-      $('pinTime').setAttribute('aria-pressed', String(active))
-      output.textContent = ''
-      if (!active) return
-      const clock = (row) => fmt(row.time).slice(-5)
-      const start = '기준 ' + clock(rows[pinned]) + ' · '
-      if (pinned === index) {
-        output.textContent = start + '다른 시각으로 이동하세요'
-        return
-      }
-      const span = rows.slice(Math.min(pinned, index), Math.max(pinned, index) + 1)
-      compareReports(span, id)
-      const prefix = start + id + ' · ' + clock(span[0]) + ' → ' + clock(span.at(-1))
-      const events = []
-      for (const [i, row] of span.entries()) {
-        if (!row.values.has(id) || (i && row.time - span[i - 1].time !== 300000)) {
-          output.textContent = prefix + ' · 누락 또는 시각 불일치로 비교 보류'
-          return
-        }
-        if (!i) continue
-        const wet = row.values.get(id) > 0
-        if (wet !== (span[i - 1].values.get(id) > 0))
-          events.push(clock(row) + (wet ? ' 강수' : ' 무강수'))
-      }
-      const amount = (row) => row.values.get(id).toFixed(1)
-      output.textContent = prefix + ' · ' + amount(span[0]) + ' → ' +
-        amount(span.at(-1)) + ' mm/5분 · 상태 전환 ' + events.length + '회' +
-        (events.length ? ' · ' + events.join(' / ') : '')
-    }
-    function draw() {
-      const { time, values, wet } = rows[index],
-        s = stations[$('station').selectedIndex]
-      if (!online) {
-        previewChange(s.id)
-        drawInterval(s.id)
-        const series = rows.map((r) => r.values.get(s.id))
-        const regular = rows.every(
-          (r, i) =>
-            !i ||
-            (r.time > rows[i - 1].time &&
-              (r.time - rows[0].time) % 300000 === 0),
-        )
-        const slots = regular
-          ? 1 + (rows.at(-1).time - rows[0].time) / 300000
-          : null
-        const valid = series.filter(Number.isFinite).length
-        const complete = rows.filter(
-          (r) => r.values.size === stations.length,
-        ).length
-        const note = $('peakCoverage')
-        note.textContent = regular
-          ? s.id +
-            ' 유효 ' +
-            valid +
-            '/' +
-            slots +
-            ' · 전 지점 수신 ' +
-            complete +
-            '/' +
-            slots +
-            ' 시점' +
-            (complete < slots ? ' · 누락 구간의 피크는 알 수 없음' : '')
-          : '시각 중복 또는 불규칙 · 기간 전체 비교 불가'
-        note.style.color = complete === slots ? '#00685d' : '#984405'
-        peakJump(
-          'stationPeak',
-          s.id + (valid === slots ? ' 최대' : ' 관측 최대'),
-          series,
-          'mm',
-          valid !== slots,
-        )
-        peakJump(
-          'wetPeak',
-          complete === slots ? '강수 지점 최다' : '수신 중 최다',
-          rows.map((r) => (r.values.size ? r.wet : undefined)),
-          '곳',
-          complete !== slots,
-        )
-        $('peakTime').textContent =
-          '선택 ' + fmt(time).slice(-5) + ' SGT · 저장본 기준 · 동률은 순환'
-      }
-      showNeighbors(s, values)
-      updateWindow(s.id, time)
-      compareRain(
-        rows[index],
-        rows[index - 1] ?? (online ? previousLive : undefined),
-      )
-      refreshAge()
-      $('quality').textContent =
-        '유효 ' +
-        values.size +
-        '/' +
-        stations.length +
-        ' · ' +
-        ((100 * values.size) / stations.length).toFixed(1) +
-        '%'
-      $('missing').textContent =
-        '미수신 ' + (stations.length - values.size) + '곳'
-      Array.from($('bars').children).forEach(
-        (bar, i) =>
-          (bar.style.boxShadow =
-            i === index ? 'inset 0 0 0 3px #ffad42' : 'none'),
-      )
-      $('stamp').textContent = fmt(time) + ' SGT'
-      $('access').textContent =
-        '조회 ' + (online ? fmt(received) + ' SGT' : archive.accessed)
-      $('count').textContent = '강수 ' + wet + ' / 유효 ' + values.size + '곳'
-      $('amount').textContent = values.has(s.id)
-        ? values.get(s.id).toFixed(1) + ' mm / 5분'
-        : '미수신'
-      const dx = (s.x - bay.lon) * 111.29,
-        dy = (bay.lat - s.y) * 111.32
-      $('distance').textContent =
-        '중심에서 약 ' + Math.hypot(dx, dy).toFixed(1) + ' km'
-      $('slider').value = index
-      $('slider').setAttribute('aria-valuetext', fmt(time) + ' SGT')
-      $('prev').disabled = !index
-      $('next').disabled = index === rows.length - 1
-      const wetNames = stations
-        .filter((p) => values.get(p.id) > 0)
-        .map((p) => p.name)
-      $('notice').textContent = wetNames.length
-        ? '강수 지점 · ' +
-          wetNames.slice(0, 2).join(', ') +
-          (wetNames.length > 2 ? ' 외 ' + (wetNames.length - 2) + '곳' : '')
-        : values.size
-          ? '유효 관측소 모두 0 mm'
-          : '전체 미수신 · 강수 여부 판단 불가'
-      const c = $('map').getContext('2d')
-      c.clearRect(0, 0, 960, 510)
-      c.fillStyle = '#24495c'
-      for (let x = 0; x < 960; x += 80) c.fillRect(x, 0, 1, 510)
-      for (let y = 0; y < 510; y += 80) c.fillRect(0, y, 960, 1)
-      const X = (x) => (x - 103.58) * 1980,
-        Y = (y) => (1.49 - y) * 1980
-      c.font = '22px system-ui'
-      c.fillStyle = '#fff'
-      c.fillText('Marina Bay', X(bay.lon) - 96, Y(bay.lat) + 53)
-      for (const p of [...stations].sort(
-        (a, b) => (values.get(a.id) || 0) - (values.get(b.id) || 0),
-      )) {
-        const x = X(p.x),
-          y = Y(p.y),
-          v = values.get(p.id)
-        c.fillStyle = v > 0 ? '#54f2cd' : '#9cb5c0'
-        if (v === undefined) c.fillText('×', x - 5, y + 5)
-        else {
-          c.beginPath()
-          c.arc(x, y, v ? 12 + Math.min(v, 10) : 6, 0, 7)
-          c.fill()
-        }
-      }
-      c.strokeStyle = '#ffb457'
-      c.lineWidth = 4
-      c.beginPath()
-      c.arc(X(s.x), Y(s.y), 21, 0, 7)
-      c.stroke()
-      const l = $('local').getContext('2d')
-      l.clearRect(0, 0, 220, 220)
-      l.fillStyle = '#86acbc'
-      for (const f of bay.footprints) {
-        l.beginPath()
-        for (let i = 0; i < f.length; i += 2)
-          l.lineTo(110 + f[i] * 0.2, 110 + f[i + 1] * 0.2)
-        l.fill()
-      }
-      l.save()
-      l.translate(110, 110)
-      l.rotate(Math.atan2(dy, dx))
-      l.fillStyle = '#ffb457'
-      l.fillRect(0, -4, 76, 8)
-      l.beginPath()
-      l.lineTo(97, 0)
-      l.lineTo(70, 15)
-      l.lineTo(70, -15)
-      l.fill()
-      l.restore()
-      const g = $('chart').getContext('2d'),
-        w = 600 / rows.length,
-        max = Math.max(1, ...rows.map((r) => r.wet))
-      g.clearRect(0, 0, 600, 90)
-      rows.forEach((r, i) => {
-        g.fillStyle = i === index ? '#ffb457' : '#5adac5'
-        g.fillRect(i * w, 90, w - 3, -(5 + (74 * r.wet) / max))
-      })
-    }
-    function stop() {
-      clearInterval(timer)
-      timer = null
-      $('play').textContent = '기록 재생'
-    }
-    $('play').onclick = () => {
-      if (timer) return stop()
-      if (index === rows.length - 1) index = 0
-      draw()
-      timer = setInterval(() => {
-        index++
-        draw()
-        if (index === rows.length - 1) stop()
-      }, 1100)
-      $('play').textContent = '일시 정지'
-    }
-    function reduce() {
-      stop()
-      $('play').hidden = motion.matches
-    }
-    motion.onchange = reduce
-    reduce()
-    $('station').onchange = draw
-    $('slider').oninput = (e) => {
-      stop()
-      index = +e.target.value
-      draw()
-    }
-    $('prev').onclick = () => {
-      stop()
-      index--
-      draw()
-    }
-    $('next').onclick = () => {
-      stop()
-      index++
-      draw()
-    }
-    $('back').onclick = () => {
-      stop()
-      $('error').textContent = ''
-      load(archive.data, false)
-    }
-    $('live').onclick = async () => {
-      stop()
-      $('live').disabled = $('back').disabled = true
-      $('error').textContent = '관측 자료 요청 중…'
-      const controller = new AbortController(),
-        timeout = setTimeout(() => controller.abort(), 12000)
-      try {
-        const res = await fetch(endpoint, {
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer',
-          cache: 'no-store',
-          signal: controller.signal,
-        })
-        if (!res.ok) throw Error(res.status)
-        const payload = await res.json()
-        if (payload.code !== 0) throw Error()
-        stop()
-        load(payload.data, true)
-        $('error').textContent = ''
-      } catch (e) {
-        $('error').textContent =
-          (e.message === '429'
-            ? '요청 한도 초과'
-            : '연결 또는 자료 확인 실패') + ' · 기존 표시 유지'
-        failed = true
-        draw()
-      } finally {
-        clearTimeout(timeout)
-        $('live').disabled = $('back').disabled = false
-      }
-    }
-    load(archive.data, false)
-  </script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>가장 가까운 관측소만 보면 될까요? · 싱가포르 강수 관측</title>
+<style>
+/* Rules carry two ids so that the theme of an embedding site cannot repaint them. */
+#rain{
+ --bg:#f1f5f8;--card:#fff;--soft:#edf3f7;--line:#d5e1ea;--ink:#13293d;--sub:#4d6478;--on:#fff;--ring:#1f63d6;
+ --a:#bd4e10;--b:#00836b;--sea:#dce7ef;--land:#fbfcfa;--coast:#aabecb;
+ --r1:#a3c9f4;--r2:#6fa8ea;--r3:#3a80da;--r4:#1a57b0;--r5:#082f70;
+ margin:0;padding:0;max-width:none;background:var(--bg);color:var(--ink)
+}
+:root[data-theme=dark] #rain{
+ color-scheme:dark;
+ --bg:#0b1723;--card:#142639;--soft:#1c3249;--line:#334f68;--ink:#eff6ff;--sub:#b3c8dc;--on:#0b1723;--ring:#90c7ff;
+ --a:#f0894a;--b:#1fbd9c;--sea:#0d1e2e;--land:#24394d;--coast:#4b6a85;
+ --r1:#356597;--r2:#4283c6;--r3:#62a5ee;--r4:#9accfc;--r5:#e0f0ff
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #rain{
+ color-scheme:dark;
+ --bg:#0b1723;--card:#142639;--soft:#1c3249;--line:#334f68;--ink:#eff6ff;--sub:#b3c8dc;--on:#0b1723;--ring:#90c7ff;
+ --a:#f0894a;--b:#1fbd9c;--sea:#0d1e2e;--land:#24394d;--coast:#4b6a85;
+ --r1:#356597;--r2:#4283c6;--r3:#62a5ee;--r4:#9accfc;--r5:#e0f0ff
+}}
+#rain #app{max-width:1240px;margin:0 auto;padding:14px 12px 32px;background:none;border:0;color:var(--ink);font:500 15px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+#rain #app *{box-sizing:border-box}
+#rain #app [hidden]{display:none!important}
+#rain #app :is(button,select,input,summary,a,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+#rain #question{margin:0;font-size:22px;line-height:1.28;font-weight:740;letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
+#rain #question span{display:inline-block}
+#rain #lead{margin:6px 0 12px;color:var(--sub);font-size:15px;line-height:1.5}
+#rain #lead b{color:var(--ink);font-weight:720}
+#rain #app .panel{display:block;margin:0;padding:12px;min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+#rain #board{display:grid;gap:10px;scroll-margin-top:var(--labs-clearance,0px)}
+
+/* Answer and the two gauges */
+#rain #answer{display:flex;align-items:center;min-height:46px;margin:0 0 8px;font-size:17px;line-height:1.35;font-weight:720;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+#rain #app .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rain #app .gauge{--c:var(--a);position:relative;padding:8px 10px;border-radius:12px;background:var(--soft);border-top:4px solid var(--c);min-width:0}
+#rain #app .gauge.is-b{--c:var(--b)}
+#rain #app .why{display:flex;align-items:center;gap:6px;height:22px;color:var(--sub);font-size:13px;white-space:nowrap}
+#rain #app .why i{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--c);color:var(--on);font:800 13px/1 system-ui}
+#rain #app .why span{overflow:hidden;text-overflow:ellipsis}
+#rain #app .pick{position:relative;display:flex;align-items:center;gap:6px;height:44px;margin:2px -4px 0;padding:0 4px;border-radius:9px}
+#rain #app .pick b{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25;font-weight:680}
+#rain #app .pick:after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#rain #app .pick select{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;min-height:44px;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;color:#13293d;background:#fff}
+#rain #app .gauge{overflow:hidden}
+#rain #app .pick:focus-within{outline:3px solid var(--ring);outline-offset:1px}
+#rain #app .pick:hover{background:color-mix(in srgb,var(--line) 55%,transparent)}
+#rain #app .fell{display:grid;white-space:nowrap}
+#rain #app .fell strong{display:inline;margin:0;font-size:24px;line-height:30px;font-weight:760;letter-spacing:-.03em;color:var(--ink)}
+#rain #app .fell small{font-size:14px;font-weight:600;letter-spacing:0;color:var(--ink)}
+#rain #app .fell span{color:var(--sub);font-size:13px;line-height:18px}
+
+/* Map */
+#rain #station{position:relative;border-radius:11px;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;background:var(--sea)}
+#rain #map{display:block;width:100%;aspect-ratio:1.607;background:var(--sea);font:700 13px system-ui,-apple-system,sans-serif}
+#map .edge{fill:none;stroke:var(--coast);stroke-width:2.5;stroke-linejoin:round}
+#map .land{fill:var(--land);stroke:var(--land);stroke-width:1;stroke-linejoin:round}
+#map .dot circle{stroke:var(--land);stroke-width:1}
+#map .dot.dry circle{fill:var(--land);stroke:var(--sub);stroke-width:1.4}
+#map .r1 circle{fill:var(--r1)}#map .r2 circle{fill:var(--r2)}#map .r3 circle{fill:var(--r3)}#map .r4 circle{fill:var(--r4)}#map .r5 circle{fill:var(--r5)}
+#map .dot.now circle{stroke:var(--ink);stroke-width:1.8}
+#map .dot path{display:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+#map .dot.gone circle{fill:none;stroke:none}
+#map .dot.gone path{display:block}
+#map.marked .dot:not(.twice){opacity:.28}
+#map .links{display:none;stroke:var(--ink);stroke-width:2;fill:none}
+#map.marked .links{display:block}
+#map .tie{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3;fill:none}
+#map .halo{fill:none;stroke:var(--land);stroke-width:6}
+#map .ringed{fill:none;stroke:var(--c);stroke-width:3}
+#map .badge{fill:var(--c);stroke:var(--land);stroke-width:2}
+#map .is-a{--c:var(--a)}#map .is-b{--c:var(--b)}
+#map .letter{fill:var(--on);text-anchor:middle;font-weight:800}
+/* The preview picture of this map has no cards beside it, so only there the two totals stand on the map. */
+#map .sum{display:none;fill:var(--ink);font-weight:760;paint-order:stroke;stroke:var(--sea);stroke-width:.3em;stroke-linejoin:round}
+#map[data-tile] .sum{display:block}
+#rain #legend{position:absolute;right:8px;bottom:6px;display:grid;gap:1px;color:var(--sub);font-size:13px;line-height:18px;pointer-events:none}
+#rain #legend div{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+#rain #legend svg{flex:none;overflow:visible}
+#rain #legend span+svg{margin-left:6px}
+#rain #tip{position:absolute;left:0;top:0;z-index:2;max-width:230px;padding:5px 9px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;pointer-events:none}
+#rain #app .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#rain #app .btn{min-height:44px;margin:0;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:620 14px/1.25 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:none}
+#rain #app .btn:hover:enabled{border-color:var(--sub);filter:none}
+#rain #app .btn:disabled{opacity:.55;cursor:default}
+#rain #app .btn.main{background:var(--ink);border-color:var(--ink);color:var(--card)}
+#rain #app .chips .btn{display:flex;align-items:center;justify-content:center;gap:8px;text-align:left;text-wrap:balance}
+#rain #app .chips .btn:before{content:"";flex:none;width:16px;height:16px;border-radius:5px;border:2px solid var(--sub)}
+#rain #app .chips .btn[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+#rain #app .chips .btn[aria-pressed=true]:before{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Cpath d='m2 6.200 2.800 2.800L10 3.300'/%3E%3C/svg%3E") center/12px no-repeat}
+:root[data-theme=dark] #rain #app .chips .btn[aria-pressed=true]:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230b1723' stroke-width='2.4'%3E%3Cpath d='m2 6.200 2.800 2.800L10 3.300'/%3E%3C/svg%3E")}
+
+/* Time */
+#rain #app .bar{display:flex;align-items:center;gap:12px}
+#rain #app #play{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:100px;min-height:44px;font-size:15px;white-space:nowrap}
+#rain #app #play svg{flex:none;fill:currentColor}
+#rain #until{font-size:16px;font-weight:700;letter-spacing:-.015em;white-space:nowrap}
+#rain #curves{display:block;width:100%;height:132px;margin-top:4px;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:ew-resize;font:600 13px system-ui,-apple-system,sans-serif}
+#curves .grid{stroke:var(--line);stroke-width:1}
+#curves .base{stroke:var(--sub);stroke-width:1}
+#curves .late{fill:var(--soft)}
+#curves text{fill:var(--sub)}
+#curves .plan{fill:none;stroke:var(--c);stroke-width:2;opacity:.3;stroke-linejoin:round}
+#curves .done{fill:none;stroke:var(--c);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+#curves .is-a{--c:var(--a)}#curves .is-b{--c:var(--b)}
+#curves .at{stroke:var(--ink);stroke-width:1.5}
+#curves .point{fill:var(--c);stroke:var(--card);stroke-width:2}
+#curves .name{fill:var(--ink);font-weight:720;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+#rain #app #time{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;min-height:44px;margin:0;padding:0;background:none;cursor:ew-resize}
+#rain #time::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+#rain #time::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+#rain #time::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:3px solid var(--card);box-shadow:0 0 0 1px var(--ink)}
+#rain #time::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--card);box-shadow:0 0 0 1px var(--ink)}
+#rain #app .source{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;min-height:44px}
+#rain #state{color:var(--sub);font-size:13px;line-height:1.35}
+#rain #state.bad{color:var(--a);font-weight:650}
+
+/* Distance, notes and folds */
+#rain #app .rest{display:grid;gap:10px;margin-top:10px}
+#rain #app h2:not(#answer){margin:0;font-size:17px;line-height:1.35;font-weight:720;letter-spacing:-.02em;color:var(--ink)}
+#rain #app .say{margin:4px 0 0;color:var(--sub);font-size:14px}
+#rain #bands{display:grid;gap:10px;margin:12px 0 14px;padding:0;list-style:none}
+#rain #bands li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}
+#rain #bands b{font-weight:680}
+#rain #bands i{grid-column:1/-1;height:14px;border-radius:4px;background:var(--soft);overflow:hidden}
+#rain #bands i:before{content:"";display:block;width:var(--part);height:100%;border-radius:0 4px 4px 0;background:var(--r4)}
+#rain #limits{margin:6px 0 12px;padding-left:18px;color:var(--ink);font-size:15px;line-height:1.55}
+#rain #limits li+li{margin-top:3px}
+#rain #app details{margin:0;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink)}
+#rain #app summary{display:flex;align-items:center;gap:10px;min-height:46px;list-style:none;cursor:pointer;color:var(--ink)!important;background:none!important;font-size:15px;font-weight:640}
+#rain #app summary::-webkit-details-marker{display:none}
+#rain #app summary:before{content:"";flex:none;width:8px;height:8px;margin:0 2px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#rain #app details[open]>summary:before{transform:rotate(45deg)}
+#rain #app .inside{padding:0 0 12px;color:var(--sub);font-size:14px;line-height:1.55}
+#rain #app .inside p{margin:0 0 8px;color:inherit}
+#rain #app .inside ul{margin:0;padding-left:18px}
+#rain #app .inside li+li{margin-top:5px}
+#rain #app .scroll{max-height:min(60vh,460px);overflow:auto;border:1px solid var(--line);border-radius:10px}
+#rain #app table{display:table;width:100%;border-collapse:collapse;font-size:14px;line-height:1.35;color:var(--ink);background:none}
+#rain #app :is(thead,tbody,tr){background:none}
+#rain #app :is(th,td){padding:4px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:14px;font-weight:500;text-align:right;white-space:nowrap}
+#rain #app :is(th,td):first-child{text-align:left;white-space:normal}
+#rain #app thead th{position:sticky;top:0;z-index:1;border-top:0;padding-block:8px;background:var(--soft);color:var(--sub);font-weight:640}
+#rain #app .go{display:block;width:100%;min-height:44px;margin:0;padding:3px 0;border:0;background:none!important;color:var(--ink)!important;font:620 14px/1.35 system-ui,-apple-system,sans-serif;text-align:left;cursor:pointer}
+#rain #app .go span{display:block;color:var(--sub)!important;font-weight:500}
+#rain #app .go:hover b{text-decoration:underline;text-underline-offset:3px}
+#rain #credit{margin:12px 4px 0;padding:0;border:0;background:none;color:var(--sub);font-size:13px;line-height:1.6}
+#rain #credit a{color:inherit;text-underline-offset:3px}
+html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase}
+
+@media(min-width:680px){
+ #rain #app{padding:16px clamp(16px,3vw,36px) 40px}
+ #rain #question{font-size:28px}
+ #rain #lead{font-size:16px;margin:6px 0 16px}
+ #rain #app .panel{padding:16px}
+ #rain #answer{font-size:20px;min-height:0;margin-bottom:10px}
+ #rain #app .gauge{padding:10px 14px}
+ #rain #app .pick b{font-size:16px}
+ #rain #app .fell{display:flex;align-items:baseline;justify-content:space-between;gap:8px;height:34px}
+ #rain #app .fell strong{font-size:28px}
+ #rain #curves{height:168px}
+ #rain #app .rest{grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+ #rain #board{gap:14px}
+}
+@media(min-width:960px){
+ #rain #board{grid-template:"where pair" auto "where when" 1fr/minmax(0,1.42fr) minmax(0,1fr)}
+ #rain #board .pair{grid-area:pair}
+ #rain #board .where{grid-area:where}
+ #rain #board .when{grid-area:when;display:flex;flex-direction:column}
+ #rain #curves{flex:1;min-height:150px}
+ #rain #answer{min-height:54px;margin-bottom:8px}
+ #rain #app .chips{display:flex}
+ #rain #board .where{display:flex;flex-direction:column}
+ #rain #station{flex:1;min-height:400px}
+ #rain #map{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+}
+@media(max-width:340px){#rain #app .gauge{padding-inline:8px}#rain #app .why{gap:4px}#rain #app .fell strong{font-size:21px}#rain #app .chips .btn{padding-inline:8px;font-size:13px}}
+</style>
+<body id="rain"><main id="app" translate="no">
+<h1 id="question"></h1>
+<p id="lead"></p>
+<div id="board">
+<section class="panel pair">
+<h2 id="answer" role="status"></h2>
+<div class="two">
+<div class="gauge"><div class="why"><i>A</i><span id="whyA"></span></div><div class="pick"><b id="nameA"></b><select id="a"></select></div><div class="fell"><strong id="mmA"></strong><span id="fromA"></span></div></div>
+<div class="gauge is-b"><div class="why"><i>B</i><span id="whyB"></span></div><div class="pick"><b id="nameB"></b><select id="b"></select></div><div class="fell"><strong id="mmB"></strong><span id="fromB"></span></div></div>
+</div>
+</section>
+<section class="panel where">
+<div id="station" tabindex="0" role="group"><svg id="map" role="img"></svg><div id="legend" aria-hidden="true"></div><div id="tip" hidden></div></div>
+<div class="chips"><button class="btn" id="nearest" type="button"></button><button class="btn" id="mark" type="button" aria-pressed="false"></button></div>
+</section>
+<section class="panel when">
+<div class="bar"><button class="btn main" id="play" type="button"></button><b id="until"></b></div>
+<svg id="curves" role="img"></svg>
+<input id="time" type="range" min="0" step="1">
+<div class="source"><button class="btn" id="live" type="button"></button><span id="state" role="status"></span></div>
+</section>
+</div>
+<div class="rest">
+<section class="panel"><h2 id="bandsTitle"></h2><p class="say" id="bandsSay"></p><ul id="bands"></ul>
+<details id="all"><summary></summary><div class="inside"><p></p><div class="scroll"><table><thead></thead><tbody></tbody></table></div></div></details>
+</section>
+<section class="panel"><h2 id="limitsTitle"></h2><ul id="limits"></ul>
+<details id="gaps"><summary></summary><div class="inside"><p></p><ul></ul></div></details>
+<details id="method"><summary></summary><div class="inside"><ul></ul></div></details>
+</section>
+</div>
+<p id="credit"></p>
+</main>
+<script>
+/*MODEL*/
+/*DATA*/
+/*VIEW*/
+</script>
+</body>
 </html>

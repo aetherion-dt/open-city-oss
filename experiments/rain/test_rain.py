@@ -1,457 +1,327 @@
-"""Offline rainfall replay and optional public API check."""
+"""Checks the archived day, the calculation and the page built by build_rain.mjs.
 
+    node experiments/rain/build_rain.mjs && python3 experiments/rain/test_rain.py [chromium|webkit]
+
+No request leaves this machine: the public service is answered by a stub.
+Set CHECK_PUBLIC=1 to ask it once for the latest readings as well.
+"""
+import json
+import math
 import os
+import re
+import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
 
-with sync_playwright() as p:
-    exe = os.getenv("CHROMIUM_SHELL") or next(
-        (Path.home() / "Library/Caches/ms-playwright").glob(
-            "chromium_headless_shell-*/*/chrome-headless-shell"
-        ),
-        None,
-    )
-    browser = p.chromium.launch(
-        executable_path=exe,
-        args=["--use-angle=metal"] if os.uname().sysname == "Darwin" else [],
-    )
-    page = browser.new_page(viewport={"width":390,"height":844})
-    errors=[]
-    page.on("pageerror",lambda e:errors.append(str(e)))
-    page.goto(Path("output/Rain/index.html").resolve().as_uri())
-    page.click("#next")
-    print(page.inner_text("#count"))
-    assert "강수 1 /" in page.inner_text("#count")
-    page.select_option("#station",page.evaluate("stations.find(s=>rows[index].values.get(s.id)>0).id"))
-    expect(page.locator("#amount")).to_contain_text("0.2 mm")
-    expect(page.locator('#common')).to_contain_text('공통 92곳 중 강수 0 → 1곳')
-    expect(page.locator('#peaks')).to_contain_text('S81 +0.2 mm')
-    page.screenshot(path="output/Rain/replay.jpg",full_page=True)
-    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    page.click("#play")
-    page.wait_for_function("index>10")
-    page.emulate_media(reduced_motion="reduce")
-    expect(page.locator("#play")).to_be_hidden()
-    page.set_viewport_size({"width":1440,"height":900})
-    page.select_option("#station","S108")
-    if os.getenv("CHECK_PUBLIC")=="1":
-        page.click("#live")
-        expect(page.locator("#live")).to_be_enabled(timeout=15000)
-        print(page.inner_text("#error"),page.inner_text("#status"),page.inner_text("#stamp"),page.inner_text("#amount"))
-        assert page.evaluate("online")
-        page.screenshot(path="output/Rain/api.jpg")
-    page.route("https://api-open.data.gov.sg/**",lambda r:r.fulfill(status=429,headers={"Access-Control-Allow-Origin":"*"}))
-    previous=page.inner_text("#stamp")
-    page.click("#live")
-    expect(page.locator("#error")).to_contain_text("한도")
-    assert page.inner_text("#stamp")==previous
-    page.click("#back")
-    expect(page.locator("#status")).to_contain_text("저장")
-    assert page.evaluate("rows.length===25 && rows.every(r=>r.values.size===92)")
-    assert page.locator('#bars span').count()==25
-    page.evaluate("""()=>{
-      const data=structuredClone(archive.data)
-      const r=data.readings[0]
-      data.readings=[r]
-      r.data=[{stationId:'S108',value:0},{stationId:'S108',value:0},
-        {stationId:'S119',value:null},{stationId:'S234',value:-1},{stationId:'unknown',value:3}]
-      window.fixture=data
-      window.fakeTime=Date.now()
-      Date.now=()=>fakeTime
-      r.timestamp=new Date(fakeTime-900000).toISOString()
-      load(data,true)
-    }""")
-    expect(page.locator('#amount')).to_contain_text('0.0 mm')
-    expect(page.locator('#quality')).to_contain_text('1/92 · 1.1%')
-    expect(page.locator('#missing')).to_contain_text('91곳')
-    expect(page.locator('#status')).to_contain_text('실시간')
-    page.select_option('#station','S119')
-    expect(page.locator('#amount')).to_have_text('미수신')
-    # Age the displayed observation without loading another response.
-    page.evaluate("fakeTime+=1000")
-    expect(page.locator('#status')).to_contain_text('현재 상태 미확인')
-    expect(page.locator('#fresh')).to_contain_text('과거 관측값')
-    page.evaluate("fakeTime+=600000;window.dispatchEvent(new Event('pageshow'))")
-    expect(page.locator('#fresh')).to_contain_text('25분')
-    page.evaluate("fakeTime-=600000;load(fixture,true)")
-    expect(page.locator('#status')).to_contain_text('지연')
-    page.evaluate("fixture.readings[0].data=[];load(fixture,true)")
-    expect(page.locator('#notice')).to_contain_text('판단 불가')
-    expect(page.locator('#quality')).to_contain_text('0/92 · 0.0%')
-    page.evaluate("fakeTime-=1000000;load(fixture,true)")
-    expect(page.locator('#status')).to_contain_text('미래')
-    page.click('#back')
-    expect(page.locator('#quality')).to_contain_text('92/92 · 100.0%')
-    print("Network coverage, missing values, zero and timestamp boundaries passed")
-    page.evaluate("""()=>{
-      window.feed=(minute,values)=>{
-        fixture.readings=[{timestamp:new Date(fakeTime+minute*60000).toISOString(),
-          data:Object.entries(values).map(([stationId,value])=>({stationId,value}))}]
-        load(fixture,true)
-      }
-      feed(-15,{S108:0,S119:12})
-    }""")
-    expect(page.locator('#common')).to_contain_text('기록 없음')
-    page.evaluate('feed(-10,{S108:0,S234:0})')
-    expect(page.locator('#network')).to_contain_text('진입 1 · 이탈 1 · 구성 변화로 강수 지점 -1곳')
-    expect(page.locator('#peaks')).to_contain_text('변화 없음')
-    page.evaluate('feed(-5,{S108:8,S234:0})')
-    page.evaluate('feed(-5,{S108:8,S234:0})')
-    expect(page.locator('#peaks')).to_contain_text('S108 +8.0 mm')
-    page.evaluate('feed(0,{S108:0,S234:6})')
-    expect(page.locator('#peaks')).to_contain_text('S234 +6.0 mm / S108 -8.0 mm')
-    page.evaluate('feed(5,{S119:2})')
-    expect(page.locator('#common')).to_contain_text('공통 관측소 없음')
-    page.evaluate('feed(15,{S119:4})')
-    expect(page.locator('#common')).to_contain_text('기록 없음')
-    page.click('#back')
-    page.set_viewport_size({"width":1440,"height":900})
-    page.click('#next')
-    page.click('#next')
-    expect(page.locator('#peaks')).to_contain_text('S907 +0.2 mm / S81 -0.2 mm')
-    for width, height in [(1440, 900), (390, 844)]:
-        page.set_viewport_size({"width":width,"height":height})
-        page.click("#rise")
-        expect(page.locator("#station")).to_have_value("S907")
-        expect(page.locator("#change")).to_contain_text("0.0 → 0.2 mm")
-        first = page.evaluate("document.querySelector('#map').toDataURL()")
-        page.focus("#fall")
-        page.keyboard.press("Enter")
-        expect(page.locator("#station")).to_have_value("S81")
-        expect(page.locator("#fall")).to_have_attribute("aria-pressed","true")
-        expect(page.locator("#change")).to_contain_text("0.2 → 0.0 mm")
-        assert page.evaluate("document.querySelector('#map').toDataURL()") != first
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth && ['rise','fall'].every(id=>document.getElementById(id).getBoundingClientRect().height>=44)")
-        page.screenshot(path=f"output/Rain/peak-{width}.jpg",full_page=True)
-    page.click("#prev")
-    expect(page.locator("#fall")).to_be_hidden()
-    page.click("#prev")
-    expect(page.locator("#rise")).to_be_hidden()
-    expect(page.locator("#change")).to_be_empty()
-    print("Common stations, network changes and time gaps passed")
-    for width, height in [(1440,900),(390,844)]:
-        page.set_viewport_size({"width":width,"height":height})
-        page.click("#back")
-        page.select_option("#station","S108")
-        expect(page.locator("#stationPeak")).to_contain_text("강수 없음")
-        expect(page.locator("#stationPeak")).to_be_disabled()
-        page.click("#wetPeak")
-        expect(page.locator("#count")).to_contain_text("강수 2 /")
-        expect(page.locator("#station")).to_have_value("S108")
-        page.select_option("#station","S81")
-        page.focus("#stationPeak")
-        page.keyboard.press("Enter")
-        expect(page.locator("#stamp")).to_contain_text("22:30")
-        expect(page.locator("#amount")).to_contain_text("0.2 mm")
-        assert page.evaluate("!timer && index===7 && slider.value==='7' && document.documentElement.scrollWidth<=innerWidth")
-        page.screenshot(path=f"output/Rain/time-{width}.jpg",full_page=True)
-    page.evaluate("""()=>{
-      const data=structuredClone(archive.data)
-      data.readings.forEach(r=>r.data=[])
-      load(data,false)
-    }""")
-    expect(page.locator("#stationPeak")).to_contain_text("미수신")
-    expect(page.locator("#wetPeak")).to_be_disabled()
-    page.evaluate("""()=>{
-      const data=structuredClone(archive.data)
-      data.readings.reverse().forEach((r,i)=>r.data=[{stationId:'S81',value:[1,3].includes(i)?2:0}])
-      load(data,false)
-    }""")
-    for expected in [1,3,1]:
-        page.click("#stationPeak")
-        assert page.evaluate("index")==expected
-    for width,height in [(390,844),(1440,900)]:
-        page.set_viewport_size({"width":width,"height":height})
-        page.click("#back")
-        page.select_option("#station","S108")
-        expect(page.locator("#peakCoverage")).to_contain_text("25/25")
-        page.evaluate("""()=>{
-          const data=structuredClone(archive.data)
-          data.readings.splice(2,1)
-          data.readings[0].data=data.readings[0].data.filter(p=>p.stationId!=='S108')
-          window.incomplete=data
-          load(data,false)
-        }""")
-        expect(page.locator("#peakCoverage")).to_contain_text("S108 유효 23/25 · 전 지점 수신 23/25")
-        expect(page.locator("#stationPeak")).to_contain_text("수신값만 0")
-        page.select_option("#station","S81")
-        expect(page.locator("#peakCoverage")).to_contain_text("S81 유효 24/25")
-        expect(page.locator("#stationPeak")).to_contain_text("관측 최대")
-        page.click("#stationPeak")
-        expect(page.locator("#stamp")).to_contain_text("22:30")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.evaluate("incomplete.readings.push(incomplete.readings[0]);load(incomplete,false)")
-        expect(page.locator("#peakCoverage")).to_contain_text("시각 중복")
-    print("Peak coverage and incomplete archives passed")
-    for w,h in [(390,844),(1440,900)]:
-        page.set_viewport_size({"width":w,"height":h})
-        page.click("#back")
-        page.click("#next")
-        page.click("#next")
-        page.locator("#trace").evaluate("el=>el.open=true")
-        expect(page.locator("#traceRows button")).to_have_count(2)
-        expect(page.locator("#traceRows")).to_contain_text("강수 종료")
-        page.get_by_role("button",name="S907 · 강수 시작").press("Enter")
-        expect(page.locator("#station")).to_have_value("S907")
-        assert page.evaluate("!timer && document.documentElement.scrollWidth<=innerWidth")
-        page.screenshot(path=f"output/Rain/trace-{w}.jpg",full_page=True)
-    page.evaluate("""()=>{
-        feed(-10,{S108:0,S119:0})
-        feed(-5,{S108:-1,S234:0})
-    }""")
-    expect(page.locator("#traceRows")).to_contain_text("0.0 → 값 오류")
-    expect(page.locator("#traceRows")).to_contain_text("0.0 → 미수신")
-    expect(page.locator("#traceRows")).to_contain_text("미수신 → 0.0")
-    page.evaluate("fixture.stations=fixture.stations.filter(s=>s.id!=='S234');feed(0,{S108:1})")
-    expect(page.locator("#traceRows button:disabled")).to_contain_text("목록 제외")
-    page.evaluate("feed(10,{S108:0})")
-    expect(page.locator("#trace")).to_be_hidden()
-    print("Station transition drill-down passed")
-    for width,height in [(390,844),(1440,900)]:
-        page.set_viewport_size({"width":width,"height":height})
-        page.click("#back")
-        page.select_option("#station","S81")
-        page.click("#next")
-        expect(page.locator("#sumRain")).to_contain_text("누적 0.2 mm")
-        expect(page.locator("#rainTrend")).to_contain_text("0.2 mm 증가")
-        expect(page.locator("#wetRun")).to_have_text("5분 강수 기록 · 1회 연속")
-        for _ in range(3):
-            page.click("#next")
-        expect(page.locator("#rainTrend")).to_contain_text("0.2 mm 감소")
-        page.select_option("#station","S108")
-        expect(page.locator("#rainTrend")).to_contain_text("동일")
-        page.screenshot(path=f"output/Rain/trend-{width}.jpg",full_page=True)
-        expect(page.locator("#sumRain")).to_contain_text("누적 0.0 mm")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.evaluate("feed(-25,{S108:1})")
-        expect(page.locator("#sumRain")).to_contain_text("1/6")
-        page.evaluate("for(let i=-20;i<=0;i+=5)feed(i,{S108:1})")
-        expect(page.locator("#sumRain")).to_contain_text("누적 6.0 mm")
-        expect(page.locator("#wetRun")).to_contain_text("최소 6회 연속")
-        page.evaluate("feed(0,{S108:2})")
-        expect(page.locator("#sumRain")).to_contain_text("누적 7.0 mm")
-        expect(page.locator("#rainTrend")).to_contain_text("1.0 mm 증가")
-        page.evaluate("feed(10,{S108:0})")
-        expect(page.locator("#rainTrend")).to_contain_text("비교 보류")
-        expect(page.locator("#sumRain")).to_contain_text("보류 · 5/6")
-        run = page.locator("#wetRun")
-        expect(run).to_have_text("최근 5분 강수 없음")
-        page.evaluate("feed(15,{S108:1});feed(20,{S108:2})")
-        expect(run).to_have_text("5분 강수 기록 · 2회 연속")
-        page.evaluate("feed(25,{S108:null})")
-        expect(run).to_contain_text("연속 여부 보류")
-        page.evaluate("feed(30,{S108:1})")
-        expect(run).to_contain_text("최소 1회 연속 · 시작 미확인")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.click("#back")
-        page.evaluate("slider.value=0;slider.dispatchEvent(new Event('input'))")
-        expect(page.locator("#sumRain")).to_contain_text("1/6")
-    print("Rolling rainfall checks passed")
-    for width, height in [(390, 844), (1440, 900)]:
-        page.set_viewport_size({"width": width, "height": height})
-        page.click("#back")
-        page.select_option("#station", "S108")
-        page.locator("#nearby").evaluate("el => el.open = true")
-        lines = page.locator("#neighbors div")
-        assert [x.split()[0] for x in lines.all_text_contents()] == ["S119", "S214", "S234"]
-        expect(lines.first).to_contain_text("1.9 km")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.evaluate("fixture.stations=archive.data.stations;feed(0,{S108:3,S119:0,S214:2,S127:8})")
-        expect(page.locator("#nearby summary")).to_contain_text("유효 2곳 중 강수 1곳")
-        pattern = page.locator("#pattern")
-        expect(pattern).to_contain_text("인근 1곳에 강수 기록 · 일부 자료 부족")
-        expect(lines.last).to_contain_text("미수신")
-        page.evaluate("feed(5,{S108:1})")
-        expect(page.locator("#nearby summary")).to_contain_text("비교 보류")
-        expect(pattern).to_contain_text("비교 보류")
-        for values, label in [
-            ([2,0,0,0], "4곳 중 선택 지점만 강수 기록"),
-            ([2,0,0,None], "인근 자료 부족 · 비교 보류"),
-            ([0,0,0,0], "4곳 모두 0 mm"),
-            ([0,1,0,0], "선택 지점 0 mm · 인근 강수 기록"),
-            ([1,1,0,1], "선택 지점과 인근 2곳에 강수 기록"),
-            ([None,1,1,1], "선택 지점 미수신 · 비교 보류"),
-        ]:
-            page.evaluate("v=>feed(10,{S108:v[0],S119:v[1],S214:v[2],S234:v[3]})", values)
-            expect(pattern).to_have_text(label)
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        from itertools import product
-        for values in product((0, 1, None), repeat=4):
-            totals = set()
-            for assignment in product((0, 1), repeat=values.count(None)):
-                replacements = iter(assignment)
-                totals.add(sum(next(replacements) if v is None else v for v in values))
-            low, high = min(totals), max(totals)
-            expected = str(low) if low == high else f"{low}–{high}"
-            outcomes = {n >= 2 for n in totals}
-            verdict = ("2곳 이상 여부 미확정" if len(outcomes) > 1 else
-                       "2곳 이상 강수 확인" if True in outcomes else "2곳 미만 확정")
-            text = page.evaluate("""v=>{
-              feed(10,{S108:v[0],S119:v[1],S214:v[2],S234:v[3]})
-              return document.getElementById('wetBounds').textContent
-            }""", values)
-            assert text.startswith(f"4곳 중 강수 {expected}곳 · {verdict}"), (values, text)
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    page.evaluate("fixture.stations=fixture.stations.filter(s=>s.id==='S108');feed(15,{S108:1})")
-    expect(page.locator("#wetBounds")).to_contain_text("목록 부족")
-    print("All 81 reporting combinations passed at both widths")
-    for width, height in [(390, 844), (1440, 900)]:
-        page.set_viewport_size({"width": width, "height": height})
-        page.click("#back")
-        page.select_option("#station", "S81")
-        page.focus("#pinTime")
-        page.keyboard.press("Enter")
-        page.click("#next")
-        page.click("#next")
-        interval = page.locator("#interval")
-        expect(interval).to_contain_text("0.0 → 0.0 mm/5분 · 상태 전환 2회 · 22:30 강수 / 22:35 무강수")
-        page.select_option("#station", "S108")
-        expect(interval).to_contain_text("상태 전환 0회")
-        page.select_option("#station", "S81")
-        page.click("#pinTime")
-        expect(interval).to_be_empty()
-        page.click("#pinTime")
-        page.click("#prev")
-        page.click("#prev")
-        expect(interval).to_contain_text("기준 22:35 · S81 · 22:25 → 22:35")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.evaluate("rows[7].values.delete('S81');draw()")
-        expect(interval).to_contain_text("비교 보류")
-        page.evaluate("rows[7].values.set('S81',0.2);rows[7].time+=1000;draw()")
-        expect(interval).to_contain_text("비교 보류")
-        page.click("#back")
-        expect(interval).to_be_empty()
-        jump = page.locator("#nextChange")
-        page.select_option("#station", "S108")
-        expect(jump).to_be_disabled()
-        page.select_option("#station", "S81")
-        page.click("#pinTime")
-        expect(jump).to_contain_text("22:30 강수 시작")
-        jump.press("Enter")
-        expect(jump).to_contain_text("22:35 강수 종료")
-        jump.click()
-        expect(jump).to_be_disabled()
-        expect(interval).to_contain_text("상태 전환 2회")
-        assert page.evaluate("!timer && index===8 && document.documentElement.scrollWidth<=innerWidth")
-        page.evaluate("rows[11].values.delete('S81');rows[12].values.set('S81',2);draw()")
-        expect(jump).to_contain_text("22:50 미수신")
-        jump.click()
-        expect(jump).to_contain_text("22:55 수신 재개")
-        jump.click()
-        expect(interval).to_contain_text("비교 보류")
-        page.evaluate("rows.splice(13,1);draw()")
-        expect(jump).to_contain_text("23:05 시각 불연속")
-        jump.click()
-        expect(page.locator("#stamp")).to_contain_text("23:05")
-    print("Pinned interval and next transition checks passed")
-    for width, height in [(390,844),(1440,900)]:
-        page.set_viewport_size({"width":width,"height":height})
-        page.click("#back")
-        page.click("#next")
-        page.locator("#gains").evaluate("el=>el.open=true")
-        choices = page.locator("#gainList button")
-        expect(choices.first).to_contain_text("S81 · +0.2 mm")
-        choices.first.press("Enter")
-        expect(page.locator("#station")).to_have_value("S81")
-        expect(page.locator("#stamp")).to_contain_text("22:30")
-        page.evaluate("""()=>{
-          fixture.stations=archive.data.stations
-          for(let i=0;i<6;i++)feed(i*5,{S108:i<3?0:1,S119:i<3?0:2,
-            S234:i===1?null:99,S81:0,S214:i<3?0:1})
-        }""")
-        expect(choices).to_have_count(3)
-        assert [x.split()[0] for x in choices.all_text_contents()]==["S119","S108","S214"]
-        expect(page.locator("#gains summary")).to_contain_text("4/92")
-        choices.first.click()
-        expect(page.locator("#rainTrend")).to_contain_text("6.0 mm 증가")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.evaluate("feed(35,{S119:1})")
-        expect(choices).to_have_count(0)
-        expect(page.locator("#gains summary")).to_contain_text("비교 보류")
-        page.select_option("#station", "S119")
-        recovery = page.locator("#recovery")
-        expect(recovery).to_contain_text("기록 보충 중")
-        page.evaluate("feed(40,{S108:0})")
-        expect(recovery).to_contain_text("최신값 미확인")
-        page.evaluate("feed(45,{S108:0,S119:0})")
-        expect(recovery).to_contain_text("수신 재개 · 연속 1/6회")
-        expect(recovery).to_contain_text("25분 뒤")
-        expect(page.locator("#impact")).to_contain_text("최신값 미확인 90 · 기록 부족 2 · 비교 가능 0")
-        page.evaluate("feed(45,{S108:0,S119:1});feed(50,{S119:0})")
-        expect(recovery).to_contain_text("연속 2/6회")
-        page.evaluate("feed(55,{});feed(60,{S119:0})")
-        expect(recovery).to_contain_text("연속 1/6회")
-        page.evaluate("for(let m=65;m<=80;m+=5)feed(m,{S119:0})")
-        expect(recovery).to_contain_text("5분 뒤")
-        page.evaluate("feed(85,{S119:0})")
-        expect(recovery).to_contain_text("6회 연속 유효")
-        expect(page.locator("#impact")).to_contain_text("최신값 미확인 91 · 기록 부족 0 · 비교 가능 1")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.click("#back")
-        page.evaluate("""()=>{
-          fixture.stations=archive.data.stations.filter(s=>['S108','S119','S214'].includes(s.id))
-          feed(0,{S108:0})
-          feed(5,{S108:0,S119:0})
-          feed(15,{S108:0})
-          feed(20,{S108:0,S119:0})
-        }""")
-        page.locator("#gapReview").evaluate("el=>el.open=true")
-        gaps = page.locator("#gapRows button")
-        expect(gaps).to_have_count(2)
-        expect(gaps.first).to_contain_text("S214 · 연속 미확인 2회 · 누락 4/4")
-        expect(gaps.last).to_contain_text("S119 · 현재 수신 · 누락 2/4")
-        gaps.first.press("Enter")
-        expect(page.locator("#station")).to_have_value("S214")
-        page.evaluate("feed(25,{})")
-        expect(page.locator("#gapReview summary")).to_contain_text("현재 비교 보류")
-        page.evaluate("feed(30,{S108:0,S119:0})")
-        expect(gaps.first).to_contain_text("연속 미확인 1회")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.click("#back")
-        page.evaluate("""()=>{
-          for(let i=0;i<6;i++)feed(5*i,{
-            S108:0,S119:i>=4?null:0,S214:[1,3].includes(i)?null:0})
-        }""")
-        expect(gaps.first).to_contain_text("S119 · 연속 미확인 2회")
-        expect(gaps.first.locator("small")).to_contain_text("재누락 0회")
-        page.select_option("#gapOrder","repeat")
-        expect(gaps.first).to_contain_text("S214 · 현재 수신")
-        expect(gaps.first.locator("small")).to_contain_text("재누락 1회")
-        assert ", " in gaps.first.locator("small").inner_text()
-        assert "–" in gaps.last.locator("small").inner_text()
-        gaps.first.press("Enter")
-        expect(page.locator("#station")).to_have_value("S214")
-        page.evaluate("feed(30,{});feed(35,{S108:0})")
-        expect(page.locator("#gapRows")).not_to_contain_text("재누락 1회")
-        page.select_option("#gapOrder","current")
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.click("#back")
-        page.evaluate("""()=>{
-          rows[6].values.delete("S119")
-          rows[6].values.delete("S214")
-          rows[7].values.delete("S81")
-          rows[8].values.delete("S214")
-          rows[8].values.delete("S108")
-        }""")
-        page.click("#pinTime")
-        page.click("#next")
-        page.click("#next")
-        delta = page.locator("#gapDelta")
-        expected = "시간순 미수신 2 → 2곳 · 새 누락 1 · 양끝 누락 1 · 수신 재개 1 · 중간 누락 1"
-        expect(delta).to_have_text(expected)
-        page.locator("#gapChanges button").first.press("Enter")
-        expect(page.locator("#station")).to_have_value("S108")
-        expect(page.locator("#amount")).to_have_text("미수신")
-        page.click("#pinTime")
-        expect(delta).to_be_empty()
-        page.click("#pinTime")
-        page.click("#prev")
-        page.click("#prev")
-        expect(delta).to_have_text(expected)
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        page.evaluate("rows[7].values.clear();draw()")
-        expect(delta).to_contain_text("관측망 비교 보류")
-        expect(page.locator("#gapChanges button")).to_have_count(0)
-    print("Gap recurrence and pinned network comparisons passed")
+from playwright.sync_api import expect, sync_playwright
+
+here = Path(__file__).resolve().parent
+page_file = here.parents[1] / 'output/Rain/index.html'
+archive = json.loads((here / 'nea-rain.json').read_text())
+land = json.loads((here / 'land.json').read_text())
+stations = {s['id']: s for s in archive['stations']}
+API = 'https://api-open.data.gov.sg/'
+
+# 1. The archived day, read here without the page's own code.
+assert archive['date'] == '2026-12-10' and archive['minutes'] == 5 and len(stations) == 91
+assert {len(s['mm']) for s in stations.values()} == {288}
+values = [v for s in stations.values() for v in s['mm'] if v is not None]
+assert min(values) == 0 and max(values) == 15 and all(abs(v * 10 - round(v * 10)) < 1e-9 for v in values)
+gaps = {k: [i for i, v in enumerate(s['mm']) if v is None] for k, s in stations.items()}
+gaps = {k: v for k, v in gaps.items() if v}
+assert {stations[k]['name']: len(v) for k, v in gaps.items()} == {'Bedok Stadium': 1, 'Sunset Way': 7, 'Airport Boulevard': 9}
+total = {k: round(sum(v or 0 for v in s['mm']), 1) for k, s in stations.items()}
+assert round(sum(total.values()), 1) == 2064.2
+assert (total['S902'], total['S227'], total['S66'], total['S211']) == (79.4, 11, 30.2, 5.6)
+
+
+def km(a, b):
+    """Spherical law of cosines, a different formula from the one the page uses."""
+    p, q = math.radians(stations[a]['latitude']), math.radians(stations[b]['latitude'])
+    turn = math.radians(stations[b]['longitude'] - stations[a]['longitude'])
+    return 6371.0088 * math.acos(min(1, math.sin(p) * math.sin(q) + math.cos(p) * math.cos(q) * math.cos(turn)))
+
+
+def nearest(keys):
+    return [(k, *min((km(k, o), o) for o in keys if o != k)) for k in keys]
+
+
+def differ(pairs, limit):
+    return sum(max(total[k], total[o]) / min(total[k], total[o]) >= limit for k, _, o in pairs)
+
+
+complete = [k for k in stations if k not in gaps]
+pairs = nearest(complete)
+assert len(pairs) == 88 and differ(pairs, 2) == 24 and differ(pairs, 1.5) == 46
+bands = [[p for p in pairs if low <= p[1] < high] for low, high in ((0, 2), (2, 3), (3, 99))]
+assert [(len(b), differ(b, 2)) for b in bands] == [(54, 6), (24, 10), (10, 8)]
+without = nearest([k for k in complete if k != 'S907'])
+assert (len(without), differ(without, 2)) == (87, 22)
+assert abs(km('S902', 'S227') - 4.095) < .001 and abs(km('S66', 'S211') - 2.57) < .01
+print('archive: 91 gauges, 288 readings, 24 of 88 differ by a factor of two')
+
+
+def on_land(x, y):
+    """Even-odd rule over the outlines, with about 150 m of tolerance for gauges on a quay."""
+    def inside(px, py):
+        for ring in land['rings']:
+            points = list(zip(ring[::2], ring[1::2]))
+            hit = False
+            for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1]):
+                if (ay > py) != (by > py) and px < (bx - ax) * (py - ay) / (by - ay) + ax:
+                    hit = not hit
+            if hit:
+                return True
+        return False
+    return any(inside(x + dx, y + dy) for dx in (0, -.0014, .0014) for dy in (0, -.0014, .0014))
+
+
+at_sea = [s['name'] for s in stations.values() if not on_land(s['longitude'], s['latitude'])]
+assert not at_sea, at_sea
+
+requests = []
+answer = {'status': 200, 'json': None}
+
+
+def service(route):
+    requests.append(route.request)
+    head = {'access-control-allow-origin': '*'}
+    if answer['status'] == 'offline':
+        return route.abort()
+    route.fulfill(status=answer['status'], headers=head, json=answer['json'] or {})
+
+
+def window(first, last, change=None):
+    """The service's answer for part of the archived day, newest first."""
+    rows = [{'timestamp': f'2026-12-10T{i // 12:02}:{i % 12 * 5:02}:00+08:00',
+             'data': [{'stationId': k, 'value': s['mm'][i]} for k, s in stations.items() if s['mm'][i] is not None]}
+            for i in range(last, first - 1, -1)]
+    if change:
+        change(rows)
+    return {'code': 0, 'data': {'readings': rows, 'stations': [
+        {'id': k, 'deviceId': k, 'name': s['name'], 'location': {'latitude': s['latitude'], 'longitude': s['longitude']}} for k, s in stations.items()]}}
+
+
+def clean(text):
+    return text.replace('\u00a0', ' ')
+
+
+with sync_playwright() as play:
+    kind = sys.argv[1] if len(sys.argv) > 1 else 'chromium'
+    executable = os.getenv('CHROMIUM_SHELL') if kind == 'chromium' else None
+    browser = getattr(play, kind).launch(executable_path=executable)
+    errors = []
+
+    def open_page(lang='ko', width=390, height=844, **options):
+        context = browser.new_context(viewport={'width': width, 'height': height}, locale='ko-KR', has_touch=width < 500, **options)
+        page = context.new_page()
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.route(API + '**', service)
+        page.goto(page_file.as_uri() + '?lang=' + lang)
+        return page
+
+    def read(page, key):
+        return clean(page.inner_text('#' + key))
+
+    def seek(page, clock):
+        page.evaluate('''(clock) => { const t = document.getElementById('time')
+          for (let i = 0; i <= +t.max; i++) { t.value = i; t.dispatchEvent(new Event('input'))
+            if (t.getAttribute('aria-valuetext') === clock) return } throw Error('No step at ' + clock) }''', clock)
+
+    # 2. The page calculates the same numbers.
+    page = open_page()
+    result = page.evaluate('''() => { const g = rainModel.read(archive.stations), n = rainModel.neighbours(g)
+      return {count: rainModel.count(n), rows: n.map(r => [r.gauge.id, r.other.id, r.km]), totals: Object.fromEntries(g.map(x => [x.id, x.total / 10])),
+        start: Object.fromEntries(g.map(x => [x.id, x.start]))} }''')
+    assert result['count'] == {'complete': 88, 'compared': 88, 'twice': 24, 'half': 46}
+    assert result['totals'] == total
+    for (k, distance, other), row in zip(sorted(pairs), sorted(result['rows'])):
+        assert (k, other) == (row[0], row[1]) and abs(distance - row[2]) < 1e-3, (k, other, row)
+    assert result['start']['S66'] == 13 * 12 + 2 and result['start']['S211'] == 13 * 12 + 9
+    odd = page.evaluate('''() => [rainModel.factor(9, 0), rainModel.factor(0, 0), rainModel.factor(10, 0) === Infinity, rainModel.factor(30, 10)]''')
+    assert odd == [None, None, True, 3]
+
+    # 3. First view: the question, the result of the day and the strongest pair of neighbours on this side of the island.
+    assert '가장 가까운 관측소만 보면 될까요?' in read(page, 'question')
+    assert '관측소 88곳 중 24곳이' in read(page, 'lead')
+    assert read(page, 'answer') == '가장 가까운 관측소인데 강수량이 5.4배 달랐습니다.'
+    assert [read(page, k) for k in ('nameA', 'mmA', 'fromA', 'nameB', 'mmB', 'fromB', 'whyB')] == [
+        'Kranji Reservoir', '30.2 mm', '13:10부터', 'Kranji Road', '5.6 mm', '13:45부터', '2.6 km 떨어진 곳']
+    assert read(page, 'until') == '하루 동안 내린 비'
+    assert [clean(t) for t in page.locator('#bands li span').all_inner_texts()] == ['54곳 중 6곳', '24곳 중 10곳', '10곳 중 8곳']
+    assert page.locator('#map .dot').count() == 91 and not requests
+
+    # 4. Tapping the map moves A, and B follows as the nearest gauge.
+    def tap(page, gauge):
+        spot = page.evaluate('''(id) => { const g = document.querySelector(`#map [data-id=${id}]`).getScreenCTM(); return [g.e, g.f] }''', gauge)
+        page.mouse.click(*spot)
+
+    page.locator('#station').scroll_into_view_if_needed()
+    tap(page, 'S109')
+    assert (read(page, 'nameA'), read(page, 'nameB'), read(page, 'answer')) == (
+        'Ang Mo Kio Avenue 5', 'Ang Mo Kio Avenue 10', '가장 가까운 관측소인데 강수량이 2.2배 달랐습니다.')
+    # Any two gauges from the lists. A choice of B stays until the nearest gauge is asked for again.
+    page.select_option('#a', 'S902')
+    assert read(page, 'nameB') == 'Sembawang Met Station'
+    page.select_option('#b', 'S227')
+    assert read(page, 'answer') == '4.1 km 떨어진 두 곳의 강수량이 7.2배 달랐습니다.'
+    expect(page.locator('#nearest')).to_have_attribute('aria-pressed', 'false')
+    tap(page, 'S115')
+    assert read(page, 'nameB') == 'Woodlands Drive 62' and read(page, 'nameA') == 'Tuas South Avenue 3'
+    page.click('#nearest')
+    assert read(page, 'nameB') == 'Tengeh Reservoir'
+    expect(page.locator('#nearest')).to_have_attribute('aria-pressed', 'true')
+    first = page.locator('#b option').all_inner_texts()[1:4]
+    assert [float(re.search(r'([\d.]+)\skm', t)[1]) for t in first] == sorted(float(re.search(r'([\d.]+)\skm', t)[1]) for t in first)
+    # 1.95 is not shown as 2.0, because the text and the count treat two as a limit.
+    page.select_option('#a', 'S910')
+    assert '1.95배' in read(page, 'answer'), read(page, 'answer')
+    page.select_option('#a', 'S66')
+    # Arrow keys move A to a neighbouring gauge.
+    page.focus('#station')
+    page.keyboard.press('ArrowRight')
+    assert read(page, 'nameA') != 'Kranji Reservoir'
+    page.select_option('#a', 'S66')
+    page.click('#mark')
+    assert page.locator('#map.marked .dot.twice').count() == 24
+    page.click('#mark')
+
+    # 5. No reading is not a dry gauge.
+    def look(gauge):
+        return page.locator(f'#map [data-id={gauge}]').get_attribute('class').split()
+    seek(page, '12:05')
+    assert 'gone' in look('S224') and 'dry' not in look('S224') and 'dry' in look('S66')
+    page.select_option('#a', 'S224')
+    assert read(page, 'fromA') == '지금 값 없음' and '배수를 계산하지 않습니다' in read(page, 'answer')
+    seek(page, '15:00')
+    assert 'gone' not in look('S224') and read(page, 'fromA') == '빠진 값 있음' and read(page, 'mmA').endswith('+ mm')
+    page.select_option('#a', 'S66')
+    assert [clean(t) for t in page.locator('#gaps li').all_text_contents()] == [
+        'Bedok Stadium: 288회 중 1회, 07:05', 'Sunset Way: 288회 중 7회, 23:25~23:55', 'Airport Boulevard: 288회 중 9회, 11:30~12:10']
+
+    # 6. The slider, the map, the cards and the curves show the same moment.
+    for clock in ('13:30', '14:20', '17:00', '20:00', '21:15'):
+        seek(page, clock)
+        i = int(clock[:2]) * 12 + int(clock[3:]) // 5
+        for gauge, letter in (('S66', 'A'), ('S211', 'B')):
+            assert read(page, 'mm' + letter) == f'{sum(v or 0 for v in stations[gauge]["mm"][:i + 1]):.1f} mm', (clock, letter)
+        wet = {k for k, s in stations.items() if (s['mm'][i] or 0) > 0}
+        assert page.locator('#map .dot.now').count() == len(wet)
+        gap = page.evaluate('''() => { const t = document.getElementById('time'), b = t.getBoundingClientRect(), p = document.querySelector('.point.is-a').getBoundingClientRect()
+          return p.x + p.width / 2 - (b.x + 12 + (b.width - 24) * t.value / t.max) }''')
+        assert abs(gap) < 1.5, gap
+    seek(page, '하루 전체')
+    assert read(page, 'mmA') == '30.2 mm'
+    seek(page, '20:00')
+    box = page.locator('#curves').bounding_box()
+    page.mouse.click(box['x'] + 12, box['y'] + 40)
+    assert read(page, 'until') == '12:00까지 내린 비'
+
+    # 7. Nothing moves or changes size while it plays, and playing ends by itself.
+    places = '''() => [...document.querySelectorAll('#app, #app h1, #app h2, #app p, #app b, #app span, #app strong, #app button, #app select, #app input, #app section, #station, #map, #curves, #legend')]
+      .map(e => { const b = e.getBoundingClientRect(); return [e.id || e.className || e.tagName, Math.round(b.y + scrollY), Math.round(b.height), e.closest('#until, .fell, #play') ? 0 : Math.round(b.width)] })'''
+    for width, lang in ((360, 'en'), (390, 'ko'), (390, 'ja'), (1440, 'ko')):
+        view = open_page(lang, width, 900)
+        view.evaluate('scrollTo(0, 300)')
+        still = view.evaluate(places)
+        together = view.evaluate("document.getElementById('time').getBoundingClientRect().bottom - document.getElementById('map').getBoundingClientRect().top")
+        assert together < 610, (width, together)
+        top = view.evaluate('scrollY')
+        view.click('#play')
+        seen = set()
+        for _ in range(6):
+            view.wait_for_timeout(180)
+            assert view.evaluate(places) == still, [x for x in zip(still, view.evaluate(places)) if x[0] != x[1]][:3]
+            seen.add(view.inner_text('#until'))
+        assert len(seen) >= 4 and view.evaluate('scrollY') == top, (seen, top)
+        view.context.close()
+    page.evaluate('''() => { const t = document.getElementById('time'); t.value = t.max - 4; t.dispatchEvent(new Event('input')) }''')
+    page.click('#play')
+    page.wait_for_function("document.getElementById('time').value === document.getElementById('time').max")
+    page.wait_for_function("document.getElementById('play').textContent === '재생'")
+    calm = open_page('en', 390, 844, reduced_motion='reduce')
+    calm.click('#play')
+    calm.wait_for_function("document.getElementById('until').textContent === 'Rain until 13:00'")
+    calm.click('#play')
+
+    # 8. The latest readings are fetched only on request, without personal data, and shown in the same view.
+    assert not requests
+
+    def spoil(rows):
+        newest = rows[0]['data']
+        by = {e['stationId']: e for e in newest}
+        by['S66']['value'] = None
+        by['S109']['value'] = -1
+        newest.remove(by['S108'])
+        newest.append({'stationId': 'S222', 'value': 99})
+        newest.append({'stationId': 'unknown', 'value': 3})
+
+    page.select_option('#a', 'S66')
+    answer.update(status=200, json=window(156, 180, spoil))
+    height = page.evaluate('document.documentElement.scrollHeight')
+    page.click('#live')
+    expect(page.locator('#live')).to_have_text('12월 10일로 돌아가기')
+    assert len(requests) == 1 and requests[0].url == API + 'v2/real-time/api/rainfall' and requests[0].method == 'GET'
+    assert 'referer' not in requests[0].headers and 'cookie' not in requests[0].headers
+    assert read(page, 'state') == '2026-12-10 13:00~15:00. 빠진 값이 있는 곳 4곳', read(page, 'state')
+    assert read(page, 'until') == '최근 2시간 동안 내린 비' and '최근 2시간' in read(page, 'answer')
+    assert all('gone' in look(k) for k in ('S66', 'S109', 'S108', 'S222')) and page.locator('#map .dot.gone').count() == 4
+    page.select_option('#a', 'S902')
+    recent = sum(stations['S902']['mm'][156:181])
+    assert read(page, 'mmA') == f'{recent:.1f} mm'
+    assert abs(page.evaluate('document.documentElement.scrollHeight') - height) <= 20
+    page.click('#live')
+    assert read(page, 'mmA') == '79.4 mm' and read(page, 'until') == '하루 동안 내린 비'
+    # Dry weather is a result too.
+    answer.update(json=window(0, 24, lambda rows: [e.update(value=0) for r in rows for e in r['data']]))
+    page.click('#live')
+    expect(page.locator('#answer')).to_contain_text('두 곳 모두 1 mm가 안 돼')
+    assert page.locator('#map .dot.dry').count() == 91 and page.locator('#mark').is_disabled()
+    page.click('#live')
+    # A failed request leaves the view as it was.
+    before = read(page, 'answer')
+    for status, body, words in ((429, None, '요청이 많아'), (500, None, '값을 받지 못했습니다'), (200, {'code': 4}, '값을 받지 못했습니다'),
+                                (200, {'code': 0, 'data': {'stations': [], 'readings': []}}, '값을 받지 못했습니다'), ('offline', None, '값을 받지 못했습니다')):
+        answer.update(status=status, json=body)
+        page.click('#live')
+        expect(page.locator('#state')).to_contain_text(words)
+        expect(page.locator('#live')).to_be_enabled()
+        assert read(page, 'answer') == before and page.locator('#map .dot').count() == 91
+    page.context.close()
+
+    # 9. Three languages, four widths, light and dark.
+    titles = {}
+    for lang in ('ko', 'en', 'ja'):
+        for width in (320, 360, 390, 820, 1440):
+            view = open_page(lang, width, 900, color_scheme='dark' if width == 390 else 'light')
+            view.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+            text = view.inner_text('body')
+            assert view.evaluate('document.documentElement.lang') == lang
+            assert view.evaluate('document.documentElement.scrollWidth <= innerWidth'), (lang, width)
+            if lang != 'ko':
+                assert not re.search('[가-힣]', text), re.findall('.*[가-힣].*', text)[:3]
+            if lang == 'en':
+                assert not re.search('[ぁ-んァ-ヶ一-龯]', text)
+            assert 'undefined' not in text and 'NaN' not in text
+            low = view.evaluate('''() => [...document.querySelectorAll('#app button, #app select, #app input, #app summary')].filter(e => e.offsetWidth)
+              .map(e => [e.id || e.textContent.slice(0, 20), e.getBoundingClientRect().height]).filter(([, h]) => h < 43.9)''')
+            assert not low, (lang, width, low)
+            small = view.evaluate('''() => { const out = new Set(), walk = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT)
+              while (walk.nextNode()) { const e = walk.currentNode.parentElement; if (walk.currentNode.nodeValue.trim() && e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 13) out.add(e.id || e.className.baseVal || e.className || e.tagName) }
+              return [...out] }''')
+            assert not small, (lang, width, small)
+            assert view.evaluate("[...document.querySelectorAll('#app select')].every(e => parseFloat(getComputedStyle(e).fontSize) >= 16)")
+            cut = view.evaluate("[...document.querySelectorAll('.fell strong, .fell span, #until, #answer')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('.gauge, .panel').getBoundingClientRect().right).map(e => e.id)")
+            assert not cut, (lang, width, cut)
+            titles[lang] = view.title()
+            view.context.close()
+    assert len(set(titles.values())) == 3
+
+    if os.getenv('CHECK_PUBLIC') == '1':
+        page = open_page()
+        page.unroute(API + '**')
+        page.click('#live')
+        expect(page.locator('#live')).to_have_text('12월 10일로 돌아가기', timeout=15000)
+        print('latest readings:', read(page, 'state'))
     assert not errors, errors
     browser.close()
+print('page: ' + kind + ' passed')

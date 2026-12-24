@@ -1,17 +1,11 @@
+// Puts the calculation, the view and both open datasets into one page: output/Rain/index.html
 import fs from 'node:fs'
-const read = (p) => fs.readFileSync(p, 'utf8')
-const { lat, lon, width, map } = JSON.parse(read('data/sin.json'))
-const footprints = map.b.map((b) => b[7])
+const read = (name) => fs.readFileSync('experiments/rain/' + name, 'utf8')
+const data = (name) => read(name).trim().replaceAll('<', '\\u003c')
+const parts = {
+  MODEL: read('model.js'),
+  DATA: `const archive=${data('nea-rain.json')};\nconst land=${data('land.json')};`,
+  VIEW: read('view.js'),
+}
 fs.mkdirSync('output/Rain', { recursive: true })
-fs.writeFileSync(
-  'output/Rain/index.html',
-  read('experiments/rain/rain.html').replace(
-    '/*DATA*/',
-    () =>
-      'const archive=' +
-      read('experiments/rain/nea-rain.json').replaceAll('<', '\\u003c') +
-      ';const bay=' +
-      JSON.stringify({ lat, lon, width, footprints }) +
-      ';',
-  ),
-)
+fs.writeFileSync('output/Rain/index.html', read('rain.html').replace(/\/\*(MODEL|DATA|VIEW)\*\//g, (_, part) => parts[part]))

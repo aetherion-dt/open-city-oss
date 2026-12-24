@@ -1,30 +1,36 @@
+import { guideFrame } from './guideFrame.js'
+import { places } from './homeCopy.js'
 import { residentStreet } from './residentStreet.js'
 import { fieldModel } from './fieldModel.js'
 import { profiles, traffic } from './streetProfile.js'
 
-export function citizenMission(ui, renderer, t, paint, finish) {
-  const root = document.createElement('section')
-  root.className = 'resident mission'
-  root.hidden = true
-  ui.append(root)
-  root.innerHTML = `<div class="resRow"><b id="msScore"></b><button id="msPlay"></button></div>
-<h2>${t('축제 가는 길을 바꿔요', 'Plan a festival day')}</h2>
-<p id="msHint" aria-live="polite"></p>
-<div class="resRow"><select id="msCity" aria-label="${t('지역', 'District')}"></select><select id="msLight" aria-label="${t('거리 연출', 'Lighting')}"><option value="day">${t('낮', 'Day')}</option><option value="wet">${t('비 온 뒤', 'After rain')}</option><option value="night">${t('밤', 'Night')}</option></select></div>
-<div class="resRow msRoad"><button id="msRoad"></button><span id="msPhase"></span></div>
-<div class="msTask"><button id="msShade">${t('그늘막 설치', 'Add canopy')}</button><span id="msSun"></span></div>
-<div class="msTask"><button id="msSpread">${t('입장 분산', 'Stagger entry')}</button><span id="msRate"></span></div>
-<div class="resRow"><button id="msBase">${t('변경 전', 'Before')}</button><button id="msPlan">${t('내 계획', 'My plan')}</button></div>
-<small>${t('지역 내 서로 다른 지점의 14시 그늘과 3천 명 도착 모형을 합친 예시 거리입니다. 조명은 연출입니다.', 'Illustration combining 14:00 shade and 3,000 arrivals at separate sites. Lighting is decorative.')}</small>
-<div class="resRow"><button id="msReset">${t('초기화', 'Reset')}</button><button id="msFinish">${t('정책 추천안 비교 →', 'Compare plans →')}</button></div>`
+export function citizenMission(ui, renderer, t, paint, finish, place) {
+  const before = t('변경 전', 'Before', '変更前'),
+    mine = t('내 계획', 'My plan', '自分の計画')
+  const root = guideFrame(
+    ui,
+    'mission',
+    ['msTitle', 'msHint', 'msScore'],
+    `<b>${t('축제 미션', 'Festival mission', '祭りのミッション')}</b> ${place}`,
+    `<div class="gdRow"><button id="msShade">${t('그늘막 설치', 'Add a canopy', '日よけを設置')}</button><span id="msSun"></span></div>
+<div class="gdRow"><button id="msSpread">${t('입장 60분으로 나누기', 'Arrive over 60 min', '入場を60分に分ける')}</button><span id="msRate"></span></div>
+<div class="gdRow"><button id="msBase">${before}</button><button id="msPlan">${mine}</button></div>
+<div class="gdRow"><select id="msCity" aria-label="${t('지역', 'District', '地域')}"></select><select id="msLight" aria-label="${t('거리 연출', 'Lighting', '通りの見せ方')}"><option value="day">${t('낮', 'Day', '昼')}</option><option value="wet">${t('비 온 뒤', 'After rain', '雨上がり')}</option><option value="night">${t('밤', 'Night', '夜')}</option></select></div>
+<div class="gdRow"><button id="msRoad"></button><span id="msPhase"></span></div>
+<small>${t('같은 지역의 서로 다른 지점에서 계산한 14시 그늘과 3,000명 도착 모형을 한 거리에 합쳐 보여 주는 예시입니다. 낮과 밤, 비는 보기용 연출입니다.', 'An illustration that joins the 14:00 shade model and the 3,000-arrival model from two spots in the district. Day, night and rain only change the look.', '同じ地域の別々の地点で計算した14時の日陰と3,000人の到着モデルを、1つの通りにまとめた例です。昼夜と雨は見た目だけの演出です。')}</small>`,
+    `<button id="msReset" class="gdBack">${t('초기화', 'Reset', '初期化')}</button><button id="msPlay" class="gdPlay"></button><button id="msFinish" class="fgMain">${t('추천안 비교 →', 'Compare plans →', 'おすすめ案へ →')}</button>`,
+  )
   const $ = (k) => root.querySelector('#ms' + k)
+  const bar = root.querySelector('progress')
+  bar.max = 2
   const locator = document.createElement('div')
   locator.className = 'missionMap'
   locator.hidden = true
   locator.innerHTML = '<canvas width="210" height="160"></canvas><span></span>'
   ui.append(locator)
-  for (const [id, p] of Object.entries(profiles))
-    $('City').add(new Option(t(p.name, p.en), id))
+  const names = places[document.documentElement.lang] || places.en
+  for (const id of Object.keys(profiles))
+    $('City').add(new Option(names[id], id))
   let crossing = false,
     city,
     scene,
@@ -72,42 +78,56 @@ export function citizenMission(ui, renderer, t, paint, finish) {
     c.fill()
     c.restore()
     locator.querySelector('span').textContent =
-      t('참고 교차로', 'Junction') + ' · ' + j.width + ' m'
+      t('기준 교차로', 'Junction used', '基準の交差点') +
+      ' · ' +
+      t('폭 ', '', '幅 ') +
+      j.width +
+      t(' m', ' m wide', ' m')
   }
   function update() {
-    $('Road').textContent = crossing
-      ? t('상점가로', 'Shopfronts')
-      : t('교차로 보기', 'Crossing')
-    $('Road').setAttribute('aria-pressed', crossing)
     const count = +shade + +spread
-    $('Score').textContent = t('시민 미션 ', 'Mission ') + count + ' / 2'
+    $('Road').textContent = crossing
+      ? t('상점가로 돌아가기', 'Back to the shops', '商店街に戻る')
+      : t('교차로 보기', 'See the crossing', '交差点を見る')
+    $('Score').textContent = count + ' / 2'
+    bar.value = count
     $('Play').textContent = playing
-      ? t('Ⅱ 멈춤', 'Ⅱ Pause')
-      : t('▶ 재생', '▶ Play')
-    $('Hint').textContent = !after
+      ? t('Ⅱ 멈춤', 'Ⅱ Pause', 'Ⅱ 停止')
+      : t('▶ 재생', '▶ Play', '▶ 再生')
+    $('Title').textContent = !after
       ? t(
-          '변경 전입니다. 내 계획을 눌러 비교하세요.',
-          'Baseline. Select My plan to compare.',
+          '‘내 계획’을 눌러 바뀐 거리와 비교하세요',
+          'Press My plan to see your changes',
+          '「自分の計画」と比べてください',
         )
       : count === 2
         ? t(
-            '두 목표 달성! 변경 전과 비교해 보세요.',
-            'Both goals met. Compare with Before.',
+            '목표 달성. 변경 전과 비교해 보세요',
+            'Both goals met. Compare with Before',
+            '目標達成。変更前と比べてください',
           )
         : !count
           ? t(
-              '두 정책을 눌러 그늘을 늘리고 분당 인원을 절반으로 줄이세요.',
-              'Try both policies to add shade and halve arrivals per minute.',
+              '그늘막을 설치하고 입장 시간을 나눠 보세요',
+              'Add a canopy, then spread arrivals',
+              '日よけと入場時間を変えてください',
             )
           : shade
             ? t(
-                '남은 목표 · 도착 시간을 30분에서 60분으로 나누세요.',
-                'Next, spread arrivals over 60 minutes.',
+                '이제 입장 시간을 60분으로 나눠 보세요',
+                'Now spread the arrivals over 60 min',
+                '次は入場時間を60分に分けてください',
               )
             : t(
-                '남은 목표 · 그늘막으로 그늘길을 늘리세요.',
-                'Next, add shaded paths with a canopy.',
+                '이제 그늘막을 설치해 그늘을 늘려 보세요',
+                'Now add a canopy for more shade',
+                '次は日よけを設置してください',
               )
+    $('Hint').textContent = t(
+      '목표는 두 가지입니다. 그늘을 늘리고, 가장 붐비는 길의 인원을 절반으로 줄입니다.',
+      'Two goals: more shade, and half as many people on the busiest path.',
+      '目標は2つです。日陰を増やし、最も混む道の人数を半分にします。',
+    )
     for (const [id, value] of Object.entries({
       Shade: shade,
       Spread: spread,
@@ -115,17 +135,19 @@ export function citizenMission(ui, renderer, t, paint, finish) {
       Plan: after,
     }))
       $(id).setAttribute('aria-pressed', value)
+    const done = (ok) => (after && ok ? '✓ ' : '')
     $('Sun').textContent =
-      (after && shade ? '✓ +' + Math.round(heat.plus) : '+0') +
-      ' m ' +
-      t('그늘', 'shade')
+      done(shade) +
+      t('그늘 +', 'Shade +', '日陰 +') +
+      (after && shade ? Math.round(heat.plus) : 0) +
+      ' m'
     $('Rate').textContent =
-      (after && spread ? '✓ ' : '') +
-      crowd.rates[0] +
-      ' → ' +
-      crowd.rates[+(after && spread)] +
-      t('명/분', ' /min')
-    $('Finish').hidden = count !== 2
+      done(spread) +
+      (after && spread
+        ? crowd.rates[0] + ' → ' + crowd.rates[1]
+        : crowd.rates[0]) +
+      t('명/분', ' people/min', '人/分')
+    $('Finish').disabled = count !== 2
     paint()
   }
   function tick(now) {
@@ -220,8 +242,8 @@ export function citizenMission(ui, renderer, t, paint, finish) {
     },
     render() {
       const phase = traffic(clock).walk
-        ? t('● 보행 신호', '● Walk')
-        : t('● 차량 신호', '● Traffic')
+        ? t('● 보행 신호', '● Walk signal', '● 歩行者信号')
+        : t('● 차량 신호', '● Traffic signal', '● 車両信号')
       if ($('Phase').textContent !== phase) $('Phase').textContent = phase
       scene.draw(
         1.55,

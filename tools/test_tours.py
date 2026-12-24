@@ -39,7 +39,7 @@ with sync_playwright() as p:
     page.click("#fieldLinks a:first-child")
     path = page.locator("#fgPath button")
     expect(page.locator("#fgNext")).to_have_attribute("data-guide", "", timeout=40000)
-    panel = page.locator(".resident.field")
+    panel = page.locator(".resident:not(.gd)")
     place = panel.bounding_box()
     for i, name in enumerate(("street", "canopy", "result"), 1):
         page.click("#fgNext")

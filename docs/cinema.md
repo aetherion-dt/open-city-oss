@@ -178,7 +178,7 @@ In paired views, mint shows gains exclusive to the left plan, blue to the right 
 
 ## City walk
 
-Choose **Follow a resident** on the home screen. The five steps run automatically unless reduced motion is preferred. Pause, pick a profile or switch street views to take control. Changing trips starts at the map. Press Play to resume. The last step opens district recommendations as a separate exercise. The guide leaves existing plans intact.
+Choose **Shade walk** on the home screen. Each of the five steps says what to do and waits for **Next**. A step on the street plays its walk once, unless reduced motion is preferred. **Play** runs through all steps. Picking a profile or a trip keeps the current step, so that results can be compared. The last step opens district recommendations as a separate exercise. The guide leaves existing plans intact.
 
 The guide samples starting nodes near residential buildings and transit stops, plus a subset of network nodes. Each trip ends within 100 m of a mapped education, transit, retail or health facility. Connecting paths to entrances are excluded. Among connected shortest walks of 60–850 m with at least 8 m of continuous sun, it favors lengths near 300 m. Unavailable trip types are disabled. These examples do not establish actual journeys or wheelchair access.
 
@@ -208,7 +208,7 @@ The four guides share stylized street geometry. Only the map, model outputs and 
 
 Open a festival mission from the home page. The district selector loads a fresh mission. Day, After rain and Night change lighting and reflections only. Use Play if reduced motion is enabled. Before and My plan freeze the clock for a matched comparison.
 
-The mission combines two independent district exercises in a single street illustration. Add canopy uses the recommended 12 m radius at 14:00 and reports newly shaded path length. Stagger entry distributes the same 3,000 arrivals over 60 minutes instead of 30. The busiest segment's average rate is rounded up to whole people per minute. The two sites can differ. No interaction between weather and crowd behavior is modeled. Compare plans starts a separate district exercise.
+The mission combines two independent district exercises in a single street illustration. **Add a canopy** uses the recommended 12 m radius at 14:00 and reports newly shaded path length. **Arrive over 60 min** distributes the same 3,000 arrivals over 60 minutes instead of 30. The busiest segment's average rate is rounded up to whole people per minute. The two sites can differ. No interaction between weather and crowd behavior is modeled. Compare plans starts a separate district exercise.
 
 The inset displays district road polylines and estimated width in metres. The renderer selects the nearest shared vertex to the event flow peak with a through road at least 7 m wide and a transverse branch. It uses their widths and relative angle in a straightened, schematic street. If no suitable junction exists it uses a generic 7 m road without an inset. Junction distances, sidewalks, buildings, shops, signal phases, people and vehicles are illustrative. The crossing uses a repeating 16-second animation with an eight-second pedestrian phase. It is not a traffic or safety simulation.
 
@@ -216,7 +216,7 @@ Use `.venv/bin/python tools/test_mission.py` to check all four districts, lighti
 
 ## Resident day
 
-The illustrated itinerary joins three independent examples. Choose a fictional resident, jump to a time or use the slider. Before and After pause playback and hold the same point in the scene. Replay runs six short sequences. Reduced motion starts paused.
+The illustrated itinerary joins three independent examples. Choose a fictional resident, jump to a time or use the slider. Before and After pause playback and hold the same point in the scene. Each scene plays once and waits for the next choice. **Play** runs through the six short sequences. With reduced motion nothing plays until Play is pressed.
 
 - Morning assumes buses depart from 08:00 every 12 minutes or every six minutes. Jiwoo, Minseo and Jeonghui reach the stop at 08:02, 08:04 and 08:01 respectively. Waiting time is the difference to the next departure. Boarding is compressed into seconds. No live timetable is used.
 - Afternoon uses the district shopping walk from City walk. Illustrative speeds are 1.30, 1.08 and 0.75 m/s. Divide exposed metres by speed and round each duration to the nearest second. The rendered walk shows only part of the path.

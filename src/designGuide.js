@@ -1,7 +1,7 @@
 import homes from '../data/residences.json'
 import { residentRoutes } from './residentRoutes.js'
 import { residentStreet } from './residentStreet.js'
-import { profiles } from './streetProfile.js'
+import { guideFrame } from './guideFrame.js'
 import { prices, spent, placeStreet, streetOutcome } from './streetPlan.js'
 import { formatFor, encodeTake } from './record.js'
 
@@ -14,54 +14,64 @@ function save(file, blob) {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 60000)
 }
-export function designGuide(ui, renderer, t, paint) {
+export function designGuide(ui, renderer, t, paint, city) {
   const badge = document.createElement('div')
   badge.id = 'dsBadge'
   badge.hidden = true
   ui.append(badge)
-  const root = document.createElement('section'),
-    pins = document.createElement('div')
-  root.className = 'resident design'
-  pins.id = 'streetPins'
-  root.hidden = pins.hidden = true
-  ui.append(root, pins)
+  const before = t('변경 전', 'Before', '変更前'),
+    mine = t('내 계획', 'My plan', '自分の計画'),
+    movieLabel = t('전후 영상 ↓', 'Movie ↓', '動画 ↓')
   const people = t(
     ['어린이', '고령자', '휠체어 이용자'],
     ['Child', 'Older adult', 'Wheelchair user'],
+    ['子ども', '高齢者', '車いす利用者'],
   )
   const names = t(
     ['지우기', '나무', '그늘막', '벤치', '정류장', '의견'],
     ['Erase', 'Tree', 'Canopy', 'Bench', 'Bus stop', 'Note'],
+    ['消す', '木', '日よけ', 'ベンチ', 'バス停', '意見'],
   )
-  const stages = t(['아침', '오후', '저녁'], ['AM', 'PM', 'Dusk'])
+  const stages = t(
+    ['아침', '오후', '저녁'],
+    ['Morning', 'Afternoon', 'Evening'],
+    ['朝', '午後', '夕方'],
+  )
   const labels = t(
-    ['정류장까지 도보', '직사광 노출', '최장 무휴식 구간'],
-    ['Walk to stop', 'Direct sun', 'Longest rest gap'],
+    ['정류장까지 걷는 거리', '햇볕을 받는 시간', '쉬지 않고 걷는 거리'],
+    ['Walk to the bus stop', 'Time in direct sun', 'Walk without a seat'],
+    ['バス停まで歩く距離', '日なたにいる時間', '休まずに歩く距離'],
   )
   const issues = t(
-    ['햇볕이 강해요', '쉴 곳이 없어요', '정류장이 멀어요', '통행이 불편해요'],
-    ['Too sunny', 'No rest area', 'Distant stop', 'Narrow passage'],
+    ['햇볕이 강해요', '쉴 곳이 없어요', '정류장이 멀어요', '지나가기 불편해요'],
+    ['Too sunny', 'No place to rest', 'Bus stop is far', 'Hard to pass'],
+    ['日ざしが強い', '休む所がない', 'バス停が遠い', '通りにくい'],
   )
   const assumptions = t(
-    '예시 거리 · 나무 4m, 그늘막 한 구역 차광. 정류장은 추가 승차 지점입니다. B·D는 좁은 구역이며 통행 폭은 가정값입니다.',
-    'Illustration · 4 m tree shade, one bay per canopy. Added boarding point. B/D have narrower assumed paths.',
+    '예시 거리입니다. 나무 한 그루는 4 m, 그늘막은 한 구역을 가린다고 계산합니다. 정류장은 버스를 탈 수 있는 지점을 하나 더 두는 것이고, B와 D는 보도가 좁다고 가정했습니다.',
+    'An illustration. One tree shades 4 m and one canopy a whole bay. A bus stop adds one more place to board. B and D are assumed to have a narrower pavement.',
+    '例の通りです。木1本は4 m、日よけは1区画を覆うと計算します。バス停は乗れる場所を1つ増やすもので、BとDは歩道が狭いと仮定しています。',
   )
   const options = (list) =>
     list.map((s, i) => '<option value="' + i + '">' + s + '</option>').join('')
-  root.innerHTML = `<div class="resHead"><h2 id="dsTitle"></h2><b id="dsCity"></b></div>
-<div class="resRow"><select id="dsPerson" aria-label="${t('시민', 'Resident')}">${options(people)}</select><select id="dsBudget" aria-label="${t('예산', 'Budget')}">${[40, 25, 60].map((x) => '<option value="' + x + '">' + t('예산 ', 'Budget ') + x + ' pt</option>').join('')}</select></div>
-<div id="dsEdit">
-<div id="dsTools"></div>
-<select id="dsIssue" aria-label="${t('불편 유형', 'Concern')}">${options(issues)}<option value="4">${t('의견 삭제', 'Remove note')}</option></select>
-<div class="resRow"><strong id="dsCost"></strong><button id="dsMove">${t('이동', 'Move')}</button><button id="dsUndo">${t('한 단계 취소', 'Undo')}</button><button id="dsClear">${t('초기화', 'Reset')}</button></div>
-</div>
-<div id="dsWatch"><div class="resRow" id="dsStages"></div>
-<div class="resRow"><button id="dsBefore">${t('변경 전', 'Before')}</button><button id="dsAfter">${t('내 계획', 'My plan')}</button><button id="dsPlay"></button></div>
-<input type="range" min="0" max="100" id="dsTime" aria-label="${t('이동', 'Walk')}"></div>
-<p role="status" id="dsHint"></p><div id="dsResults"></div>
-<small id="dsWarning"></small>
-<div class="resRow"><button id="dsNext"></button><button id="dsCompare">${t('시민별 비교', 'Compare')}</button></div>
-<div class="resRow"><button id="dsReport">${t('보고서 ↓', 'Report ↓')}</button><button id="dsFilm">${t('전후 영상 ↓', 'Movie ↓')}</button></div>`
+  const root = guideFrame(
+    ui,
+    'design',
+    ['dsTitle', 'dsHint', 'dsCost'],
+    `<b>${t('우리 거리 바꾸기', 'Redesign a street', '通りを変えてみる')}</b> ${city}`,
+    `<div class="gdSwap"><div id="dsEdit"><div id="dsTools" class="gdTools"></div></div>
+<div id="dsWatch"><div class="gdRow" id="dsStages"></div><div class="gdRow"><button id="dsBefore">${before}</button><button id="dsAfter">${mine}</button></div></div></div>
+<div class="gdBox gdSwap"><div id="dsResults"></div><div id="dsTable" hidden></div></div>
+<div class="gdRow"><select id="dsPerson" aria-label="${t('시민', 'Resident', '歩く人')}">${options(people)}</select><div class="gdSwap"><select id="dsBudget" aria-label="${t('예산', 'Budget', '予算')}">${[40, 25, 60].map((x) => '<option value="' + x + '">' + t('예산 ', 'Budget ', '予算 ') + x + ' pt</option>').join('')}</select><select id="dsIssue" aria-label="${t('불편 유형', 'Concern', '困りごと')}">${options(issues)}<option value="4">${t('의견 삭제', 'Remove the note', '意見を消す')}</option></select><input type="range" min="0" max="100" id="dsTime" aria-label="${t('걷는 위치', 'Position on the walk', '歩く位置')}"></div></div>
+<div class="gdRow"><button id="dsCompare">${t('시민별 비교', 'All residents', '人ごとに比較')}</button><button id="dsReport">${t('보고서 ↓', 'Report ↓', '報告書 ↓')}</button><button id="dsFilm">${movieLabel}</button></div>
+<small id="dsWarning"></small>`,
+    `<div class="gdSwap gdBack"><button id="dsClear">${t('초기화', 'Reset', '初期化')}</button><button id="dsBack">${t('← 이전', '← Back', '← 戻る')}</button></div><button id="dsPlay" class="gdPlay"></button><button id="dsNext" class="fgMain"></button>`,
+  )
+  const bar = root.querySelector('progress')
+  const pins = document.createElement('div')
+  pins.id = 'streetPins'
+  pins.hidden = true
+  ui.append(pins)
   const $ = (key) => root.querySelector('#ds' + key)
   const button = (parent, text, fn) => {
     const b = document.createElement('button')
@@ -76,7 +86,6 @@ export function designGuide(ui, renderer, t, paint) {
     history,
     scene,
     length,
-    city,
     tool,
     watch,
     after,
@@ -93,18 +102,29 @@ export function designGuide(ui, renderer, t, paint) {
     streetOutcome(length, on ? plan : empty(), i)
   const metrics = (r) => [
     Math.round(r.walk * 10) / 10 + ' m',
-    r.sun + t('초', ' s'),
+    r.sun + t('초', ' s', '秒'),
     Math.round(r.gap * 10) / 10 + ' m',
   ]
   const pair = (i, k) =>
     metrics(outcome(false, i))[k] + ' → ' + metrics(outcome(true, i))[k]
   const tools = [1, 2, 3, 4, 5, 0].map((k) =>
-    button($('Tools'), names[k] + (prices[k] ? ' · ' + prices[k] : ''), () => {
+    button($('Tools'), names[k] + (prices[k] ? ' ' + prices[k] : ''), () => {
       moving = -1
       tool = k
       update()
     }),
   )
+  const move = button($('Tools'), t('이동', 'Move', '移動'), () => {
+    moving = -1
+    tool = tool === 6 ? 1 : 6
+    update()
+  })
+  move.id = 'dsMove'
+  const undo = button($('Tools'), t('취소', 'Undo', '元に戻す'), () => {
+    ;({ plan, notes } = history.pop())
+    update()
+  })
+  undo.id = 'dsUndo'
   const spots = Array.from(letters, (_, i) => button(pins, '', () => change(i)))
   const steps = stages.map((v, i) =>
     button($('Stages'), v, () => {
@@ -121,17 +141,13 @@ export function designGuide(ui, renderer, t, paint) {
         if (!plan[i])
           return update(
             t(
-              '먼저 시설이 있는 지점을 누르세요.',
-              'Select an occupied bay first.',
+              '이 지점에는 옮길 시설이 없습니다.',
+              'There is nothing to move here.',
+              'この地点には移動できる施設がありません。',
             ),
           )
         moving = i
-        return update(
-          t(
-            '옮길 곳을 누르세요. 기존 시설과 자리가 바뀝니다.',
-            'Pick a destination to swap places.',
-          ),
-        )
+        return update()
       }
       history.push({ plan, notes })
       const swap = plan.slice()
@@ -140,7 +156,13 @@ export function designGuide(ui, renderer, t, paint) {
       plan = swap
       moving = -1
       tool = 1
-      return update(t('배치를 변경했습니다.', 'Layout updated.'))
+      return update(
+        t(
+          '자리를 바꿨습니다.',
+          'The two spots were swapped.',
+          '場所を入れ替えました。',
+        ),
+      )
     }
     const next =
       tool === 5 ? plan : placeStreet(plan, i, tool, +$('Budget').value)
@@ -148,14 +170,17 @@ export function designGuide(ui, renderer, t, paint) {
       return update(
         next === 'budget'
           ? t(
-              '예산이 부족합니다. 기존 시설을 지우거나 예산을 바꾸세요.',
-              'Over budget. Erase a facility or increase the budget.',
+              '예산이 모자랍니다. 놓은 시설을 지우거나 예산을 늘리세요.',
+              'Over budget. Erase an item or raise the budget.',
+              '予算が足りません。施設を消すか予算を増やしてください。',
             )
           : t(
-              '정류장은 한 곳만 가능합니다. 기존 정류장을 먼저 지우세요.',
-              'Erase the existing stop before moving it.',
+              '정류장은 한 곳만 놓을 수 있습니다. 먼저 놓은 곳을 지우세요.',
+              'Only one bus stop fits. Erase the first one.',
+              'バス停は1か所だけです。先に置いた方を消してください。',
             ),
       )
+    const { narrow } = outcome(true)
     history.push({ plan, notes })
     if (tool === 5) {
       notes = notes.slice()
@@ -165,17 +190,27 @@ export function designGuide(ui, renderer, t, paint) {
       letters[i] +
         ' · ' +
         (tool === 5
-          ? issues[notes[i]] || t('의견 삭제', 'Note removed')
-          : names[tool]),
+          ? issues[notes[i]] ||
+            t('의견을 지웠습니다', 'Note removed', '意見を消しました')
+          : tool
+            ? names[tool]
+            : t('비웠습니다', 'Cleared', '空にしました')) +
+        (outcome(true).narrow > narrow
+          ? t(
+              ' · 보도가 너무 좁아집니다',
+              ' · leaves too little room to pass',
+              ' ・ 歩道が狭くなりすぎます',
+            )
+          : ''),
     )
   }
   function table() {
     const data = [
       [
-        t('시민', 'Resident'),
-        t('직사광', 'Sun'),
-        t('정류장', 'Stop'),
-        t('좁은 곳', 'Narrow'),
+        t('시민', 'Resident', '歩く人'),
+        t('햇볕', 'Sun', '日なた'),
+        t('정류장', 'Stop', 'バス停'),
+        t('좁은 곳', 'Narrow', '狭い所'),
       ],
       ...people.map((name, i) => [
         name,
@@ -183,7 +218,7 @@ export function designGuide(ui, renderer, t, paint) {
         outcome(false, i).seconds +
           ' → ' +
           outcome(true, i).seconds +
-          t('초', 's'),
+          t('초', ' s', '秒'),
         outcome(true, i).narrow,
       ]),
     ]
@@ -199,18 +234,21 @@ export function designGuide(ui, renderer, t, paint) {
   }
   function update(message = '') {
     const r = outcome(true),
-      cost = spent(plan)
-    $('Title').textContent = watch
-      ? t('내가 바꾼 하루', 'My new day')
-      : t('우리 거리 바꾸기', 'Design a street')
-    $('Cost').textContent = cost + ' / ' + $('Budget').value + ' pt'
-    $('Edit').hidden = watch
-    $('Watch').hidden = !watch
+      budget = +$('Budget').value,
+      cost = spent(plan),
+      noting = !watch && tool === 5
+    $('Cost').textContent = cost + ' / ' + budget + ' pt'
+    bar.max = budget
+    bar.value = cost
+    $('Edit').hidden = $('Clear').hidden = watch
+    $('Watch').hidden = $('Time').hidden = $('Back').hidden = !watch
     pins.hidden = watch
     badge.hidden = !watch
-    $('Issue').hidden = tool !== 5
-    $('Move').setAttribute('aria-pressed', tool === 6)
-    $('Undo').disabled = !history.length
+    $('Issue').hidden = !noting
+    $('Budget').hidden = watch || noting
+    move.setAttribute('aria-pressed', tool === 6)
+    undo.disabled = !history.length
+    $('Clear').disabled = !cost && notes.every((v) => v > 3)
     tools.forEach((b, i) =>
       b.setAttribute('aria-pressed', [1, 2, 3, 4, 5, 0][i] === tool),
     )
@@ -227,58 +265,117 @@ export function designGuide(ui, renderer, t, paint) {
     $('Before').setAttribute('aria-pressed', !after)
     $('After').setAttribute('aria-pressed', after)
     $('Time').value = progress * 100
-    $('Play').textContent = playing ? t('멈춤', 'Pause') : t('재생', 'Play')
-    $('Next').textContent = watch
-      ? t('다시 배치', 'Edit plan')
-      : t('하루 체험 →', 'Walk it →')
+    $('Play').disabled = !watch
+    $('Play').textContent = playing
+      ? t('Ⅱ 멈춤', 'Ⅱ Pause', 'Ⅱ 停止')
+      : t('▶ 재생', '▶ Play', '▶ 再生')
+    $('Next').textContent = !watch
+      ? t('하루 걸어 보기 →', 'Walk the day →', '一日歩いてみる →')
+      : [
+          t('오후 보기 →', 'See afternoon →', '午後を見る →'),
+          t('저녁 보기 →', 'See evening →', '夕方を見る →'),
+          t('다시 배치하기', 'Edit the plan', '配置を直す'),
+        ][stage]
     $('Compare').setAttribute('aria-pressed', compare)
+    $('Title').textContent = watch
+      ? [
+          t(
+            '정류장까지 걷는 거리를 비교하세요',
+            'Compare the walk to the bus stop',
+            'バス停まで歩く距離を比べてください',
+          ),
+          t(
+            '보도에 드리운 그늘을 비교하세요',
+            'Compare the shade on the pavement',
+            '歩道の日陰を比べてください',
+          ),
+          t(
+            '쉬지 않고 걷는 거리를 비교하세요',
+            'Compare the walk without a seat',
+            '休まずに歩く距離を比べてください',
+          ),
+        ][stage]
+      : tool === 6
+        ? moving < 0
+          ? t(
+              '거리에서 옮길 시설을 누르세요',
+              'Tap the item to move',
+              '通りで移動する施設を押してください',
+            )
+          : t(
+              '옮길 곳을 누르세요. 두 지점이 서로 바뀝니다',
+              'Tap where it goes; the two swap',
+              '入れ替える地点を押してください',
+            )
+        : tool === 5
+          ? t(
+              '불편을 고르고 거리의 A~D를 누르세요',
+              'Choose a concern, then tap A to D',
+              '困りごとを選びA～Dを押してください',
+            )
+          : tool
+            ? t(
+                '시설을 고르고 거리의 A~D를 누르세요',
+                'Choose an item, then tap A to D',
+                '施設を選んでA～Dを押してください',
+              )
+            : t(
+                '거리에서 지울 시설을 누르세요',
+                'Tap the item to remove',
+                '通りで消す施設を押してください',
+              )
     $('Hint').textContent =
       message ||
       (watch
         ? [
             t(
-              '정류장까지 걷는 거리를 비교하세요.',
-              'Compare walks to the stop.',
+              '정류장을 놓은 지점이 가까울수록 짧아집니다.',
+              'It gets shorter when the stop you placed is closer.',
+              '置いたバス停が近いほど短くなります。',
             ),
-            t('보도에 드리운 그늘을 비교하세요.', 'Compare sun and shade.'),
-            t('벤치가 있으면 잠시 쉽니다.', 'Pause at each bench.'),
+            t(
+              '나무와 그늘막 아래에서는 햇볕을 받지 않습니다.',
+              'Trees and canopies keep the walker out of the sun.',
+              '木と日よけの下では日ざしを受けません。',
+            ),
+            t(
+              '벤치가 있으면 잠시 쉬었다가 갑니다.',
+              'The walker pauses at each bench.',
+              'ベンチがあると少し休んでから進みます。',
+            ),
           ][stage]
-        : tool === 6
-          ? t('옮길 시설을 누르세요.', 'Pick a facility to move.')
-          : tool === 5
-            ? t(
-                '불편 유형을 고르고 거리의 지점을 누르세요.',
-                'Choose a concern and tap a bay.',
-              )
-            : t(
-                '시설을 고르고 거리 위 A~D를 누르세요.',
-                'Choose a tool and tap A–D on the street.',
-              ))
-    $('Results').innerHTML = compare
-      ? table()
-      : labels
-          .map(
-            (s, k) =>
-              '<div><span>' +
-              s +
-              '</span><b>' +
-              pair(person(), k) +
-              '</b></div>',
-          )
-          .join('')
-    $('Warning').textContent = r.narrow
-      ? t('통행 폭 주의 · ', 'Narrow bays · ') +
-        r.narrow +
-        t('곳 · 이동으로 위치를 바꿔보세요', ' · try moving a facility')
-      : t('모형 구간 ', 'Model segment ') +
-        length.toFixed(1) +
-        t('m · B와 D는 좁은 구역', ' m · B and D are narrow')
-    if (!watch && tool === 5) {
-      const list = notes.flatMap((v, i) =>
-        v < 4 ? [letters[i] + ' ' + issues[v]] : [],
+        : t(
+            '한 지점에 하나씩 놓습니다. B와 D는 보도가 좁습니다.',
+            'One item per spot. The pavement is narrower at B and D.',
+            '1つの地点に1つ置けます。BとDは歩道が狭い所です。',
+          ))
+    if (message) root.firstChild.scrollTop = 0
+    $('Results').hidden = compare
+    $('Table').hidden = !compare
+    $('Results').innerHTML = labels
+      .map(
+        (s, k) =>
+          `<div${watch && k === stage ? ' data-now' : ''}><span>${s}</span><b>${pair(person(), k)}</b></div>`,
       )
-      if (list.length) $('Warning').textContent = list.join(' · ')
-    }
+      .join('')
+    $('Table').innerHTML = table()
+    const said = notes.flatMap((v, i) =>
+      v < 4 ? [letters[i] + ' ' + issues[v]] : [],
+    )
+    $('Warning').textContent =
+      noting && said.length
+        ? said.join(' · ')
+        : r.narrow
+          ? t(
+              `통행 폭이 좁아지는 곳이 ${r.narrow}곳 있습니다. ‘이동’으로 자리를 바꿔 보세요.`,
+              `Too little room to pass at ${r.narrow} of 4 spots. Try Move.`,
+              `歩道が狭くなる所が${r.narrow}か所あります。「移動」で場所を変えてください。`,
+            )
+          : t(
+              `모형 거리 ${length.toFixed(1)} m를 네 구역으로 나눈 예시입니다.`,
+              `An illustration of a ${length.toFixed(1)} m street in four bays.`,
+              `${length.toFixed(1)} mの通りを4つに分けた例です。`,
+            )
     paint()
   }
   function draw(
@@ -292,7 +389,7 @@ export function designGuide(ui, renderer, t, paint) {
       endpoint = k === 0 ? r.walk : length
     if (!film && watch) {
       const title =
-        (on ? t('내 계획', 'My plan') : t('변경 전', 'Before')) +
+        (on ? mine : before) +
         ' · ' +
         stages[k] +
         ' · ' +
@@ -359,8 +456,9 @@ export function designGuide(ui, renderer, t, paint) {
         playing = false
         update(
           t(
-            '하루를 마쳤습니다. 시민별 결과도 확인하세요.',
-            'Day complete. Compare residents.',
+            '하루가 끝났습니다. 시민별 결과도 비교해 보세요.',
+            'The day is over. Compare all residents too.',
+            '一日が終わりました。人ごとの結果も比べてください。',
           ),
         )
       } else {
@@ -373,19 +471,15 @@ export function designGuide(ui, renderer, t, paint) {
       paint()
     }
   }
-  $('Move').onclick = () => {
-    moving = -1
-    tool = tool === 6 ? 1 : 6
-    update()
-  }
   $('Person').onchange = () => update()
   $('Budget').onchange = () => {
     if (spent(plan) > +$('Budget').value) {
       $('Budget').value = [25, 40, 60].find((n) => n >= spent(plan))
       return update(
         t(
-          '현재 비용보다 낮은 예산은 선택할 수 없습니다.',
-          'Budget must cover current spending.',
+          '이미 쓴 비용보다 낮은 예산은 고를 수 없습니다.',
+          'The budget cannot be lower than what is spent.',
+          'すでに使った費用より低い予算は選べません。',
         ),
       )
     }
@@ -398,22 +492,23 @@ export function designGuide(ui, renderer, t, paint) {
     notes = empty().fill(4)
     update()
   }
-  $('Undo').onclick = () => {
-    ;({ plan, notes } = history.pop())
-    update()
-  }
   $('Compare').onclick = () => {
     compare = !compare
     update()
   }
-  $('Next').onclick = () => {
-    watch = !watch
+  function show(k) {
+    watch = k >= 0
     playing = watch && !reduced()
-    after = true
-    stage = 0
+    stage = Math.max(0, k)
     progress = 0
+    root.firstChild.scrollTop = 0
     update()
   }
+  $('Next').onclick = () => {
+    if (!watch) after = true
+    show(!watch ? 0 : stage < 2 ? stage + 1 : -1)
+  }
+  $('Back').onclick = () => show(stage - 1)
   $('Play').onclick = () => {
     if (progress >= 1) {
       stage = 0
@@ -502,7 +597,11 @@ export function designGuide(ui, renderer, t, paint) {
       ' m<p>' +
       details +
       '</p>' +
-      t('왼쪽 변경 전 · 오른쪽 내 계획', 'Left baseline · right proposal') +
+      t(
+        '왼쪽 변경 전 · 오른쪽 내 계획',
+        'Left: before · right: my plan',
+        '左：変更前 ・ 右：自分の計画',
+      ) +
       '<br>' +
       images +
       '<p>' +
@@ -527,7 +626,7 @@ export function designGuide(ui, renderer, t, paint) {
       ...spots,
     ].filter((b) => b !== $('Film') && !b.disabled)
     controls.forEach((b) => (b.disabled = true))
-    $('Film').textContent = t('취소', 'Cancel')
+    $('Film').textContent = t('취소', 'Cancel', 'キャンセル')
     let msg = ''
     try {
       const canvas = document.createElement('canvas')
@@ -554,7 +653,7 @@ export function designGuide(ui, renderer, t, paint) {
             ctx.fillStyle = i ? '#8cebd0' : 'white'
             ctx.font = 'bold 24px system-ui'
             ctx.fillText(
-              i ? t('내 계획', 'My plan') : t('변경 전', 'Before'),
+              i ? mine : before,
               i * 640 + 480,
               55,
             )
@@ -570,25 +669,32 @@ export function designGuide(ui, renderer, t, paint) {
         },
         (p) => {
           $('Hint').textContent =
-            t('영상 제작 ', 'Encoding ') + Math.round(p * 100) + '%'
+            t('영상 만드는 중 ', 'Making the movie ', '動画を作成中 ') +
+            Math.round(p * 100) +
+            '%'
         },
         task.signal,
         { title: city + ' · ' + people[person()] },
       )
       save('Street.' + format.extension, movie)
-      msg = t('영상 저장 완료', 'Movie ready')
+      msg = t(
+        '영상을 저장했습니다.',
+        'The movie was saved.',
+        '動画を保存しました。',
+      )
     } catch {
       msg = task.signal.aborted
-        ? t('제작 취소', 'Cancelled')
+        ? t('취소했습니다.', 'Cancelled.', 'キャンセルしました。')
         : t(
-            '영상 제작을 지원하는 브라우저가 필요합니다.',
-            'Video export unavailable in this browser.',
+            '이 브라우저에서는 영상을 만들 수 없습니다.',
+            'This browser cannot make the movie.',
+            'このブラウザーでは動画を作成できません。',
           )
     } finally {
       if (controller === task) {
         controls.forEach((b) => (b.disabled = false))
         controller = null
-        $('Film').textContent = t('전후 영상 ↓', 'Movie ↓')
+        $('Film').textContent = movieLabel
         if (!root.hidden) update(msg)
       }
     }
@@ -601,7 +707,7 @@ export function designGuide(ui, renderer, t, paint) {
       .querySelectorAll('button,select,input')
       .forEach((b) => (b.disabled = false))
     spots.forEach((b) => (b.disabled = false))
-    $('Film').textContent = t('전후 영상 ↓', 'Movie ↓')
+    $('Film').textContent = movieLabel
     cancelAnimationFrame(frame)
     badge.hidden = root.hidden = pins.hidden = true
     ui.classList.remove('tourMode', 'streetMode')
@@ -613,7 +719,6 @@ export function designGuide(ui, renderer, t, paint) {
     open(input) {
       const route = residentRoutes(input, homes[input.id])[2]
       length = route.saved
-      city = t(profiles[input.id].name, profiles[input.id].en)
       scene = residentStreet(renderer, 'build', input, route.site)
       moving = -1
       plan = empty()
@@ -624,7 +729,6 @@ export function designGuide(ui, renderer, t, paint) {
       progress = 0
       playing = watch = compare = false
       after = true
-      $('City').textContent = city
       root.hidden = false
       ui.classList.add('tourMode', 'streetMode')
       last = performance.now()

@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import { fieldModel } from './fieldModel.js'
 import { action, names, stages, story, tones, topics } from './fieldStory.js'
 import { waterHeight } from './policyMetrics.js'
+import { foldHint } from './guideFrame.js'
 import { formatFor, encodeTake } from './record.js'
 import { residentStreet } from './residentStreet.js'
 
@@ -324,14 +325,7 @@ export function fieldGuide(
     more()
   }
   const body = root.querySelector('.fgBody')
-  // Show that the panel continues below its fold.
-  const more = () =>
-    body.toggleAttribute(
-      'data-more',
-      body.scrollHeight - body.scrollTop - body.clientHeight > 8,
-    )
-  body.addEventListener('scroll', more, { passive: true })
-  new ResizeObserver(more).observe(body)
+  const more = foldHint(body)
   // Keep the slider, its line and its spoken value on the same number.
   function mark() {
     const v = Math.round(share * 100)

@@ -1,0 +1,158 @@
+"""Use the five guides and check that the panel stays where it is.
+
+The sentence that says what to do comes first. The panel, the way home and the
+buttons at the bottom may not move by more than 2 px when a step changes, and the
+controls and their result are in view together, on a phone and on a PC.
+
+    python3 tools/test_guides.py 390x844 ja
+"""
+
+import os
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
+out = Path(".cache/guides")
+out.mkdir(exist_ok=True, parents=True)
+sizes = [a for a in sys.argv[1:] if "x" in a] or ["1440x900", "390x844"]
+languages = [a for a in sys.argv[1:] if "x" not in a] or ["ko", "en", "ja"]
+
+
+def tool(n):
+    return f"#dsTools button:nth-child({n})"
+
+
+def spot(n):
+    return f"#streetPins button:nth-child({n})"
+
+
+# Path, buttons that keep their place, controls with their result, steps.
+guides = {
+    "": (
+        ["#resBack", "#resAuto", "#resNext", "#resBefore", "#resAfter"],
+        ["#resBar", "#resBefore", "#resAfter", "#resWho", "#resTrip"],
+        ["#resNext"] * 3 + ["#resBefore", "#resAfter", "#resNext", "#resBack"],
+    ),
+    "/day": (
+        ["#lfBack", "#lfPlay", "#lfNext", "#lfBefore", "#lfAfter", "#lfMetric"],
+        ["#lfSteps", "#lfMetric", "#lfBefore", "#lfAfter", "#lfPerson"],
+        ["#lfNext"] * 3 + ["#lfBefore", "#lfAfter", "#lfBack"],
+    ),
+    "/mission": (
+        ["#msReset", "#msPlay", "#msFinish", "#msShade", "#msSpread", "#msBase"],
+        ["#msShade", "#msSun", "#msSpread", "#msRate", "#msBase", "#msPlan"],
+        ["#msShade", "#msSpread", "#msBase", "#msPlan", "#msRoad", "#msReset"],
+    ),
+    "/build": (
+        [".gdBack", "#dsPlay", "#dsNext", "#dsPerson"],
+        [".gdBox", "#dsPerson"],
+        [tool(5), spot(2), tool(1), spot(2), tool(4), spot(1), "#dsMove", spot(1)]
+        + ["#dsNext"] * 4,
+    ),
+    "/district": (
+        [".gdSide", ".fgFoot .fgMain", "#bgTabs"],
+        ["#bgTabs", ".gdBox"],
+        [
+            "#bgTools button:nth-child(2)",
+            "#bgApply",
+            "#bgWalk",
+            "#bgReturn",
+            "#bgTabs button:nth-child(2)",
+            "#bgVote",
+            "#bgTabs button:nth-child(1)",
+        ],
+    ),
+}
+measure = """([steady, together]) => {
+  const panel = document.querySelector('#wb .gd:not([hidden])')
+  const body = panel.querySelector('.fgBody')
+  const task = body.firstElementChild
+  const box = (e) => {
+    const r = e.getBoundingClientRect()
+    return [r.left, r.top, r.right, r.bottom]
+  }
+  const view = body.getBoundingClientRect()
+  const places = { panel: box(panel), home: box(document.querySelector('#wbHome')) }
+  for (const s of steady) places[s] = box(panel.querySelector(s))
+  return {
+    places,
+    first: task.matches('.gdTask') && task.firstElementChild.tagName === 'H2',
+    task: task.firstElementChild.textContent.trim(),
+    top: box(task.firstElementChild).slice(0, 2),
+    lines: Math.round(
+      task.firstElementChild.offsetHeight /
+        parseFloat(getComputedStyle(task.firstElementChild).lineHeight),
+    ),
+    scrolled: body.scrollTop,
+    hidden: together.filter((s) => {
+      const r = panel.querySelector(s).getBoundingClientRect()
+      return r.top < view.top - 1 || r.bottom > view.bottom + 1
+    }),
+    cut: [...panel.querySelectorAll('button, select, h2')]
+      .filter((e) => e.checkVisibility({ visibilityProperty: true }))
+      .filter((e) => e.scrollWidth > e.clientWidth + 1)
+      .map((e) => e.id + ' ' + e.textContent.trim().slice(0, 24)),
+    page: document.documentElement.scrollWidth - innerWidth,
+  }
+}"""
+
+with sync_playwright() as p:
+    exe = os.getenv("CHROMIUM_SHELL") or next(
+        (Path.home() / "Library/Caches/ms-playwright").glob(
+            "chromium_headless_shell-*/*/chrome-headless-shell"
+        ),
+        None,
+    )
+    browser = p.chromium.launch(
+        executable_path=exe,
+        args=["--use-angle=metal"] if os.uname().sysname == "Darwin" else [],
+    )
+    for size in sizes:
+        width, height = map(int, size.split("x"))
+        page = browser.new_page(
+            viewport=dict(width=width, height=height),
+            has_touch=width < 1000,
+            is_mobile=width < 1000,
+            reduced_motion="reduce",
+        )
+        page.set_default_timeout(20000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)[:200]))
+        for lang in languages:
+            for path, (steady, together, steps) in guides.items():
+                name = f"{path[1:] or 'walk'}-{lang}-{width}"
+                page.goto("about:blank")
+                page.goto(
+                    f"{base}?lang={lang}#lab/7/12/sel/cinema/studio/guide{path}"
+                )
+                page.wait_for_selector("#wbHome", timeout=60000)
+                page.wait_for_selector("#boot", state="hidden", timeout=60000)
+                page.wait_for_timeout(500)
+                start = page.evaluate(measure, [steady, together])
+                page.screenshot(path=out / f"{name}.jpg", quality=88)
+                tasks = [start["task"]]
+                for number, step in enumerate([None, *steps]):
+                    if step:
+                        page.click(step)
+                        page.wait_for_timeout(260)
+                    now = page.evaluate(measure, [steady, together])
+                    at = (name, number, step)
+                    assert now["first"] and now["task"], (at, "no task on top")
+                    assert now["lines"] == 1, (at, now["task"])
+                    assert not now["cut"], (at, now["cut"])
+                    assert not now["hidden"], (at, "out of view", now["hidden"])
+                    assert now["scrolled"] == 0 and now["page"] <= 0, at
+                    assert now["top"] == start["top"], (at, now["top"], start["top"])
+                    for part, box in now["places"].items():
+                        gap = max(
+                            abs(a - b) for a, b in zip(box, start["places"][part])
+                        )
+                        assert gap <= 2, (at, part, start["places"][part], box)
+                    tasks.append(now["task"])
+                page.screenshot(path=out / f"{name}-end.jpg", quality=88)
+                assert len(set(tasks)) > 1, (name, "the task never changes")
+                assert not errors, (name, errors)
+                print("PASS", name, flush=True)
+        page.close()
+    browser.close()

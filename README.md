@@ -10,25 +10,25 @@ Explore public services, compare shade proposals and fly from a photograph into 
 
 [**Start a guided walk ▶**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide/heat/guided) · Choose a district and explore heat, flooding, bus access or event arrivals. **Step by step** waits for your input. **Auto play** runs for about 22 seconds and pauses at the results. **Place things yourself** on the first screen leads to the policy studio. [Tour controls and export](docs/cinema.md#scenario-tours)
 
-[**Design a district ▶**](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/guide/district) · Tap a bright path, choose **Tree** and press **Tree here**. Add a bench on another path to see newly served stretches in gold. Compare the street view or import local ballot files in **Votes & rank** to choose the next site. [Model assumptions](docs/cinema.md#district-planning)
+[**Design a district ▶**](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/guide/district) · Tap a white line on the map, choose **Tree** and press **Place the tree here**. Add a bench on another path to see newly served stretches in gold. Look at the spot in **Street view**, or open **Collect opinions** to import local ballot files and choose the next site. [Model assumptions](docs/cinema.md#district-planning)
 
 ![Selecting a walking path in Midtown](docs/images/district.jpg)
 
-[**Design a street ▶**](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/guide/build) · Mark an issue with **Note**, choose a facility and tap A–D. Select **Walk it** to compare the walk to a stop, time in direct sun and distances between places to rest. **Compare** flags narrower passages for different residents. [Budget and model assumptions](docs/cinema.md#street-design)
+[**Design a street ▶**](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/guide/build) · Mark an issue with **Note**, choose a facility and tap A–D on the street. Select **Walk the day** to compare the walk to a stop, time in direct sun and distances between places to rest. **All residents** flags narrower passages for each of them. [Budget and model assumptions](docs/cinema.md#street-design)
 
 ![Placing shade on a sample Midtown walking segment](docs/images/street-plan.jpg)
 
-[**Follow a resident ▶**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide/day) · Pick a resident and follow the morning bus, afternoon shopping walk and evening festival. Select a time, then switch between **Before** and **After** to compare the same instant. [Itinerary and assumptions](docs/cinema.md#resident-day)
+[**Follow a resident ▶**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide/day) · Pick a resident and change the morning bus, the afternoon shopping walk and the evening festival. Each scene plays once and waits. Select a time, then switch between **Before** and **After** to compare the same instant. [Itinerary and assumptions](docs/cinema.md#resident-day)
 
 ![An afternoon walk to the shops](docs/images/resident-day.jpg)
 
 **Festival mission** — [Jamsil](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide/mission) · [Shinjuku](https://city.atrn.ai/?lang=en#lab/7/12/tyo/cinema/studio/guide/mission) · [Midtown](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/guide/mission) · [Marina Bay](https://city.atrn.ai/?lang=en#lab/7/12/sin/cinema/studio/guide/mission)
 
-Choose **Add canopy** and **Stagger entry** to meet both goals. Toggle **Before** and **My plan** to compare the same view. Open **Crossing** to watch vehicles and pedestrians take turns. Each district has illustrative architecture and shop signs. [Map inputs and assumptions](docs/cinema.md#festival-mission)
+Choose **Add a canopy** and **Arrive over 60 min** to meet both goals. Toggle **Before** and **My plan** to compare the same view. Open **See the crossing** to watch vehicles and pedestrians take turns. Each district has illustrative architecture and shop signs. [Map inputs and assumptions](docs/cinema.md#festival-mission)
 
 [![Festival mission on an illustrative Shinjuku street at night](docs/images/mission.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/tyo/cinema/studio/guide/mission)
 
-[**Shade walk ▶**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide) · Follow a commute in Jamsil. Switch between **Before** and **With canopy** to see how much time in direct sun changes along the same walk. Finish by comparing district proposals within a budget. [Street illustration and assumptions](docs/cinema.md#city-walk)
+[**Shade walk ▶**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide) · Follow a commute in Jamsil. Switch between **Before** and **After** to see how much time in direct sun changes along the same walk. Finish by comparing district proposals within a budget. [Street illustration and assumptions](docs/cinema.md#city-walk)
 
 ![An illustrative street section from a resident’s viewpoint](docs/images/city-walk.jpg)
 
@@ -181,7 +181,7 @@ Each indicator uses the same total sampled path length. They overlap. The highli
 
 ## Compare walks in the sun
 
-[Pick two points in Jamsil](https://city.atrn.ai/?lang=en#lab/7/12/sel/heat) to compare walking distance and direct sunlight. Try adding a canopy in Policy lab, then return to Shade route.
+[Pick two points in Jamsil](https://city.atrn.ai/?lang=en#lab/7/12/sel/heat) to compare walking distance and direct sunlight. Try adding a canopy under **Policy**, then return to **Shade route** under **Heat**.
 
 ![Two walking routes near Lotte World Tower](docs/images/heat-walk.jpg)
 

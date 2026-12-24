@@ -47,32 +47,24 @@ export function junction(roads, site) {
 }
 export const profiles = {
   sel: {
-    name: '서울 · 잠실',
-    en: 'Jamsil · Seoul',
     shops: ['한강문고', '잠실 빵집', '서울약국', '소담 분식', '호수 꽃집'],
     walls: [0xf2e5d2, 0xb5cfd7, 0xa1b4c3, 0xe0cebd],
     bands: [0x165f69, 0x2e5380, 0x128360, 0xc64734, 0x4b617b],
     height: 17,
   },
   tyo: {
-    name: '도쿄 · 신주쿠',
-    en: 'Shinjuku · Tokyo',
     shops: ['新宿珈琲', '花見茶屋', 'ラーメン', '東京書店', '青空食堂'],
     walls: [0xc6b397, 0x9b725b, 0xe2ddd1, 0xaaafa6],
     bands: [0x53302b, 0x932e27, 0xb7351b, 0x203752, 0x265852],
     height: 9,
   },
   nyc: {
-    name: '뉴욕 · 미드타운',
-    en: 'Midtown · NYC',
     shops: ['MIDTOWN', 'DELI & GRILL', 'BAGELS', 'BOOKS', 'FIFTH AVE'],
     walls: [0x944531, 0xb46246, 0x87422e, 0xc98962],
     bands: [0x254b3d, 0x773029, 0x233548, 0x293233, 0x1d5c4b],
     height: 32,
   },
   sin: {
-    name: '싱가포르 · 마리나 베이',
-    en: 'Marina Bay · Singapore',
     shops: ['BAY GARDENS', 'KAYA CLUB', 'MARINA', 'KOPI HOUSE', 'ORCHID'],
     walls: [0xece9db, 0xf6e9d4, 0x8fccc7, 0xcce3dc],
     bands: [0x00675d, 0x0e8277, 0x158786, 0xb85827, 0x376671],

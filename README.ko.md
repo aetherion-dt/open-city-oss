@@ -12,25 +12,25 @@
 
 ![그늘막을 설치하기 전 잠실 거리 체험](docs/images/tour-ko.jpg)
 
-[**지도에서 동네 설계 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/district) · 밝은 보행로를 누르고 **그늘막 → 그늘막 여기 놓기**를 선택하세요. **벤치**를 고르고 다른 길을 누르면 새로 혜택을 받는 구간이 금색으로 보입니다. **거리 보기**에서 전후를 비교하거나 **의견 · 순위**에서 참여자가 저장한 파일을 모아 다음 위치를 고르세요. [계산 방식과 한계](docs/cinema.md#district-planning)
+[**지도에서 동네 설계 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/district) · 지도의 흰 선을 누르고 **그늘막 → 그늘막 여기 놓기**를 선택하세요. **벤치**를 고르고 다른 길을 누르면 새로 혜택을 받는 구간이 금색으로 보입니다. **거리 보기**에서 전후를 비교하거나 **의견 모으기**에서 참여자가 저장한 파일을 모아 다음 위치를 고르세요. [계산 방식과 한계](docs/cinema.md#district-planning)
 
 ![잠실 보행로에 배치한 그늘막과 벤치의 영향 범위](docs/images/district-ko.jpg)
 
-[**우리 거리 바꾸기 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/build) · **의견**으로 불편한 곳을 표시하고 시설을 골라 A~D에 놓으세요. **하루 체험**에서 정류장까지의 거리, 햇볕에 노출되는 시간, 쉴 곳 사이의 거리를 비교하세요. **시민별 비교**는 통행 공간이 좁아지는 구역도 보여줍니다. [예산과 모형의 가정](docs/cinema.md#street-design)
+[**우리 거리 바꾸기 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/build) · **의견**으로 불편한 곳을 표시하고 시설을 골라 거리의 A~D에 놓으세요. **하루 걸어 보기**에서 정류장까지의 거리, 햇볕에 노출되는 시간, 쉴 곳 사이의 거리를 비교하세요. **시민별 비교**는 통행 공간이 좁아지는 구역도 보여줍니다. [예산과 모형의 가정](docs/cinema.md#street-design)
 
 ![잠실 예시 보행로에 정류장과 나무, 벤치를 배치한 화면](docs/images/street-plan-ko.jpg)
 
-[**시민의 하루 따라가기 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/day) · 시민을 고르고 아침 버스, 오후 장보기, 저녁 축제를 따라가세요. 시간 표시를 누르면 장면을 고를 수 있습니다. **변경 전**과 **변경 후**를 누르면 같은 순간에서 비교합니다. [가상 일정과 계산 방식](docs/cinema.md#resident-day)
+[**시민의 하루 따라가기 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/day) · 시민을 고르고 아침 버스, 오후 장보기, 저녁 축제를 하나씩 바꿔 보세요. 장면은 한 번 재생된 뒤 기다립니다. 시간 표시를 누르면 장면을 고를 수 있습니다. **변경 전**과 **변경 후**를 누르면 같은 순간에서 비교합니다. [가상 일정과 계산 방식](docs/cinema.md#resident-day)
 
 ![그늘막 아래 장을 보러 가는 지우](docs/images/resident-day-ko.jpg)
 
 **시민 미션 · 축제 가는 길** — [서울 잠실](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/mission) · [도쿄 신주쿠](https://city.atrn.ai/?lang=ko#lab/7/12/tyo/cinema/studio/guide/mission) · [뉴욕 미드타운](https://city.atrn.ai/?lang=ko#lab/7/12/nyc/cinema/studio/guide/mission) · [싱가포르 마리나 베이](https://city.atrn.ai/?lang=ko#lab/7/12/sin/cinema/studio/guide/mission)
 
-**그늘막 설치**와 **입장 분산**을 각각 눌러 두 목표를 달성하세요. **변경 전**과 **내 계획**을 번갈아 보고, **교차로 보기**에서 신호에 맞춰 움직이는 차량과 보행자를 살펴보세요. 거리와 간판은 도시별로 연출했습니다. [지도 반영 범위와 모형 가정](docs/cinema.md#festival-mission)
+**그늘막 설치**와 **입장 60분으로 나누기**를 각각 눌러 두 목표를 달성하세요. **변경 전**과 **내 계획**을 번갈아 보고, **교차로 보기**에서 신호에 맞춰 움직이는 차량과 보행자를 살펴보세요. 거리와 간판은 도시별로 연출했습니다. [지도 반영 범위와 모형 가정](docs/cinema.md#festival-mission)
 
 [![신주쿠 야간 거리의 시민 미션](docs/images/mission-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/tyo/cinema/studio/guide/mission)
 
-[**그늘길 탐색 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide) · 잠실 출근길을 따라 내려가 **설치 전**과 **그늘막 설치 후**를 번갈아 보세요. 같은 길에서 직사광을 받는 시간이 얼마나 달라질까요? 마지막 단계에서 예산별 추천안을 비교할 수 있습니다. [예시 거리와 계산 가정](docs/cinema.md#city-walk)
+[**그늘길 탐색 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide) · 잠실 출근길을 따라 내려가 **설치 전**과 **설치 후**를 번갈아 보세요. 같은 길에서 직사광을 받는 시간이 얼마나 달라질까요? 마지막 단계에서 예산별 추천안을 비교할 수 있습니다. [예시 거리와 계산 가정](docs/cinema.md#city-walk)
 
 ![시민 눈높이에서 본 그늘막 설치 예시](docs/images/city-walk-ko.jpg)
 

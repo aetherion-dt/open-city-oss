@@ -60,11 +60,14 @@ with sync_playwright() as p:
     page.click("#resNext")
     snap("result-mobile")
     page.click("#resBack")
+    expect(page.locator("#resStep")).to_contain_text("4 / 5")
     for who in ["0", "1", "2", "3"]:
         page.select_option("#resWho", who)
         print(page.inner_text("#resStats"), flush=True)
+    # Another trip keeps the step, so the results can be compared.
     page.select_option("#resTrip", "2")
-    for _ in range(5):
+    expect(page.locator("#resStep")).to_contain_text("4 / 5")
+    for _ in range(2):
         page.click("#resNext")
     expect(page.locator("#pfGoals")).to_be_visible()
     snap("plans-mobile")

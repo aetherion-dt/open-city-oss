@@ -475,48 +475,294 @@
   :is(.field button, .field select, #wbHome):focus-visible {
   outline-color: #b35900;
 }
-/* The other guides use the same place, width and control size. */
-#wb .resident:not(.field) {
-  left: 24px;
-  top: 80px;
-  width: 372px;
-  max-height: calc(100% - 104px);
-  padding: 16px 18px;
+/* The walks, the mission and the two design guides share that frame. The task
+   comes first, and room is kept for its longest text in every language. */
+#wb .gd {
+  --gap: 8px;
 }
-#cc #wb .resident:not(.field) :is(button, select) {
-  min-height: 40px;
+#wb .gd .fgBody {
+  padding-top: 0;
+}
+#wb .gdTask {
+  min-height: 76px;
+}
+#wb .gd h2 {
+  display: block;
+  margin: 0;
+  font: 700 19px/1.35 system-ui;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+#wb .gdTask p {
+  margin: 4px 0 0;
+  font: 15px/1.5 system-ui;
+  color: var(--fg-sub);
+}
+#wb .gd small {
+  margin: 12px 0 0;
+  font: 13px/1.5 system-ui;
+  letter-spacing: 0;
+  color: var(--fg-sub);
+}
+.gdRow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--gap);
+}
+.gdRow:first-child {
+  margin-top: 0;
+}
+.gdTools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+/* Alternatives take turns in one place, which is as large as the largest. */
+#wb .gdSwap {
+  display: grid;
+  align-items: stretch;
+  min-width: 0;
+}
+#wb .gdSwap > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+#wb .gd .gdSwap > [hidden] {
+  display: grid !important;
+  visibility: hidden;
+}
+.fgBody :is(.gdTask, .gdRow, .gdBox, .gdSwap) + .gdSwap {
+  margin-top: var(--gap);
+}
+#cc #wb .gd :is(button, select) {
+  min-height: 44px;
+  padding: 3px 6px;
   font-size: 14px;
 }
 /* Safari ignores min-height on a select. */
-#cc #wb .resident:not(.field) select {
-  height: 40px;
+#cc #wb .gd select {
+  padding-left: 12px;
+  width: 100%;
+  height: 44px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-#wb .resident:not(.field) h2 {
-  display: block;
-  margin: 8px 0 0;
-  font-size: 21px;
-}
-#wb .resident:not(.field) small {
-  font: 13px/1.5 system-ui;
-  letter-spacing: 0;
-}
-#wb .resident:not(.field) :is(#resStep, #dsResults, #bgMetrics) {
+#cc #wb .gd .gdTools button {
+  padding: 2px;
   font-size: 13px;
 }
-#wb .resHead {
+#cc #wb .gd button[aria-pressed] {
+  background: none;
+}
+#cc #wb .gd button[aria-pressed='true'] {
+  border-color: var(--fg-accent);
+  box-shadow: inset 0 0 0 1px var(--fg-accent);
+  background: var(--fg-soft);
+}
+#cc #wb .gd button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#wb .gd input[type='range'] {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--fg-accent);
+}
+.gdBox {
+  margin-top: var(--gap);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--fg-soft);
+}
+.gdBox div:has(> span) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
 }
-#wb .resident:not(.field) .resHead h2 {
+#wb .gdBox :is(span, b) {
+  color: inherit;
+  font: 600 14px/1.75 system-ui;
+}
+#wb .gdBox b {
+  font-weight: 700;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#wb .gdBox [data-now] {
+  color: var(--fg-accent);
+}
+#wb .gd .fgFoot {
+  flex-wrap: wrap;
+  padding: 9px 18px 16px;
+  border-top: 0;
+}
+#wb .gd progress {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  background: var(--fg-line);
+}
+#wb .gd progress::-webkit-progress-bar {
+  background: var(--fg-line);
+}
+#wb .gd progress::-webkit-progress-value {
+  background: var(--fg-accent);
+}
+#wb .gd progress::-moz-progress-bar {
+  background: var(--fg-accent);
+}
+#wb .gdAt {
+  display: flex;
+  flex: 1 0 100%;
+  justify-content: space-between;
+  gap: 10px;
   margin: 0;
+  font: 13px/20px system-ui;
+  white-space: nowrap;
+  color: var(--fg-sub);
 }
-#wb .resHead > :last-child {
+#wb .gdAt span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#wb .gdAt b {
+  color: var(--fg-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#cc #wb .gd .fgFoot button {
+  min-height: 48px;
+}
+#wb .gd .gdBack {
   flex: none;
-  margin: 0;
+  width: 76px;
+}
+#wb .gd :is(.gdBack, .gdPlay, .gdSide) {
+  white-space: nowrap;
+}
+#wb .gd .gdPlay {
+  flex: none;
+  width: 94px;
+}
+#wb .gd .gdSide {
+  flex: none;
+  width: 116px;
+}
+#wb .gd .fgMain {
+  flex: 1;
+}
+#cc #wb .gd :is(button.fgMain, .fgMain button) {
+  border-color: transparent;
+  background: var(--fg-accent);
+  color: var(--fg-on);
+  font-weight: 700;
+  font-size: 15px;
+}
+#wb #resBar {
+  display: flex;
+  overflow: hidden;
+  height: 8px;
+  margin: 4px 0 5px;
+  border-radius: 6px;
+  background: #58afff;
+}
+#resBar i:first-child {
+  background: #ff8a27;
+}
+#resBar i:last-child {
+  background: #56ffd4;
+}
+#resMore {
+  display: flex;
+  gap: 18px;
+  margin-top: 8px;
+}
+#wb #resMore a {
+  font-size: 14px;
+  line-height: 40px;
+  color: var(--fg-accent);
+}
+#wb .mission .gdRow > span {
+  padding-left: 6px;
+  color: inherit;
+  font: 700 15px/1.35 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#lfSteps {
+  grid-auto-columns: auto;
+}
+#cc #wb #lfSteps button {
+  padding: 3px 2px;
   font-size: 13px;
+}
+#cc #wb #lfDesign {
+  width: 100%;
+  margin-top: 12px;
+}
+#wb #dsTable table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  font: 13px/1.4 system-ui;
+}
+#wb #dsTable td {
+  padding: 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+#wb #dsTable tr + tr td {
+  border-top: 1px solid var(--fg-line);
+}
+#wb #dsResults {
+  display: grid;
+  align-content: center;
+}
+#wb #bgMetrics {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1.15fr;
+  gap: 6px;
+  margin-top: 0;
+}
+#wb #bgMetrics div {
+  display: grid;
+  gap: 0;
+  padding-left: 8px;
+  border-left: 4px solid var(--tone);
+}
+#wb #bgMetrics span {
+  font: 13px/1.4 system-ui;
+  white-space: nowrap;
+}
+#wb #bgMetrics b {
+  font: 700 16px/1.4 system-ui;
+}
+#wb #bgCount {
+  color: inherit;
+  font-size: 14px;
+  text-align: center;
+}
+#bgTravel {
+  align-self: center;
+}
+#bgRank {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  color: var(--fg-sub);
+  font-size: 14px;
+}
+#cc #wb #bgRank button {
+  min-height: 40px;
+  text-align: left;
 }
 /* Placing one facility, and one day of movement: task, result, then options. */
 #wb :is(.impactPanel, .dayPanel) {
@@ -779,14 +1025,43 @@
   }
 }
 @media (max-width: 1049px) and (min-height: 521px) {
-  #wb .resident:not(.field) {
-    inset: auto 10px max(10px, env(safe-area-inset-bottom));
-    width: auto;
-    max-width: 660px;
-    max-height: 56%;
-    margin: 0 auto;
-    padding: 12px 14px;
-    border-radius: 20px;
+  #wb .resident.gd {
+    --gap: 6px;
+    height: clamp(300px, 52vh, 420px);
+  }
+  #wb .gdTask {
+    min-height: 68px;
+  }
+  #wb .block .gdTask {
+    min-height: 48px;
+  }
+  #wb .gd h2 {
+    font-size: 18px;
+  }
+  #wb .gdTask p {
+    margin-top: 3px;
+    font: 14px/1.45 system-ui;
+  }
+  #cc #wb .gd .fgBody :is(button, select) {
+    min-height: 40px;
+  }
+  #cc #wb .gd select {
+    height: 40px;
+  }
+  .gdTools {
+    gap: 4px;
+  }
+  .gdBox {
+    padding: 6px 12px;
+  }
+  #wb .gd .fgFoot {
+    padding: 8px 14px 12px;
+  }
+  #wb #bgMetrics span {
+    line-height: 1.3;
+  }
+  #wb #bgMetrics b {
+    line-height: 1.25;
   }
   #wb :is(.impactPanel, .dayPanel) {
     inset: auto 10px max(10px, env(safe-area-inset-bottom));
@@ -799,13 +1074,6 @@
   }
   #wb :is(.impactPanel, .dayPanel) h2 {
     font-size: 19px;
-  }
-  #wb .resident:not(.field) h2 {
-    margin-top: 6px;
-    font-size: 19px;
-  }
-  #wb .resHead {
-    margin-bottom: 6px;
   }
   /* Below the way out, never on top of it. */
   #wb :is(#lfBadge, #dsBadge) {
@@ -828,7 +1096,7 @@
     top: 8px;
     height: 40px;
   }
-  #wb :is(.resident:not(.field), .impactPanel, .dayPanel) {
+  #wb :is(.impactPanel, .dayPanel) {
     left: 8px;
     top: 54px;
     width: 42%;
@@ -853,10 +1121,18 @@
   .fgBody {
     padding-top: 2px;
   }
-  #wb .fgFoot {
+  #wb .fgFoot,
+  #wb .gd .fgFoot {
     padding: 6px 12px 8px;
   }
-  #cc #wb .fgFoot button {
+  #wb .gdTask {
+    min-height: 0;
+  }
+  #wb .gd h2 {
+    font-size: 17px;
+  }
+  #cc #wb .fgFoot button,
+  #cc #wb .gd .fgFoot button {
     min-height: 42px;
   }
   #fgView {

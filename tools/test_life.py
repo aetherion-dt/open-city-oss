@@ -41,6 +41,16 @@ with sync_playwright() as p:
     press(page, "#lifeEntry")
     page.wait_for_timeout(2100)
     snap("first")
+    # The first scene plays once and then waits, with its task still on screen.
+    task = page.inner_text("#lfTitle")
+    expect(page.locator("#lfPlay")).to_contain_text("재생", timeout=20000)
+    expect(page.locator("#lfStep")).to_have_text("1 / 4")
+    assert page.inner_text("#lfTitle") == task
+    # Another resident keeps the scene, so the two can be compared.
+    page.click("#lfNext")
+    page.select_option("#lfPerson", "1")
+    expect(page.locator("#lfAfter")).to_have_attribute("aria-pressed", "true")
+    page.select_option("#lfPerson", "0")
     for city in ["sel", "tyo", "nyc", "sin"]:
         if city != "sel":
             page.goto(

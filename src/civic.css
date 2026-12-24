@@ -57,6 +57,10 @@
   font-weight: 700;
   letter-spacing: 0.06em;
 }
+.cvLangs {
+  flex: none;
+  display: flex;
+}
 .cvHead span,
 .cvLang {
   font-size: 12px;
@@ -2178,162 +2182,33 @@
   position: absolute;
   z-index: 4;
   pointer-events: auto;
-  left: 3%;
-  top: 18%;
-  width: min(340px, 30vw);
-  max-height: 78%;
-  overflow: auto;
   box-sizing: border-box;
-  background: #0b2432f5;
-  color: white;
   border: 1px solid #ffffff42;
   box-shadow: 0 12px 45px #05203940;
   border-radius: 22px;
-  padding: 20px;
-  font: 14px/1.5 system-ui;
-}
-#wb .resident h2 {
-  margin: 8px 0 0;
-  letter-spacing: -0.04em;
-  font: 700 22px/1.3 system-ui;
-  color: white;
-}
-#wb .resident p {
-  margin: 7px 0 12px;
-  color: #d1e5ed;
 }
 #wb .resident small {
   display: block;
-  color: #bccfd8;
-  margin: 10px 0;
-  font-size: 12px;
 }
-#wb .resident progress {
-  accent-color: #79edcc;
-  width: 100%;
-  height: 6px;
-}
-#wb .resRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-#wb .resRow[hidden],
 #wb .resident [hidden] {
   display: none !important;
 }
-#wb #resStep {
-  margin-right: auto;
-  color: #92f4d3;
-  font-size: 12px;
-}
 #cc #wb .resident :is(button, select) {
   min-width: 0;
-  padding: 9px 10px;
-  border-radius: 10px;
-  background: #224555;
-  color: white;
-  border: 1px solid #ffffff30;
-  font: 600 13px system-ui;
   cursor: pointer;
-}
-#cc #wb .resident :is(select, #resNext, #resSwitch button) {
-  flex: 1;
-}
-#cc #wb .resident :is(#resNext, button[aria-pressed='true']) {
-  background: #94f3d5;
-  color: #0b3039;
-}
-#wb #resStats {
-  color: #ffda99;
-  font-weight: 700;
-  margin: 10px 0;
 }
 #cc #wb .resident button:hover {
   filter: brightness(1.12);
 }
-@media (max-width: 1049px) and (min-height: 521px) {
-  #wb .resident {
-    inset: auto 10px max(10px, env(safe-area-inset-bottom));
-    width: auto;
-    padding: 13px;
-    max-height: 53%;
-  }
-  #wb .resident h2 {
-    font-size: 19px;
-  }
-  #wb .resident p,
-  #wb .resident small,
-  #wb #resStats {
-    margin: 5px 0;
-  }
-}
-@media (max-height: 520px) {
-  #wb .resident {
-    top: 3%;
-    max-height: 94%;
-    width: 40%;
-    padding: 10px;
-  }
-}
 #wb.streetMode #wbPins {
   visibility: hidden;
-}
-#wb #resBar {
-  display: flex;
-  overflow: hidden;
-  background: #58afff;
-  height: 6px;
-  border-radius: 6px;
-  margin-bottom: 10px;
-}
-#resBar i:first-child {
-  background: #ff8a27;
-}
-#resBar i:last-child {
-  background: #56ffd4;
-}
-#resMore {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 10px;
-  gap: 8px;
-}
-#wb #resMore a {
-  font-size: 12px;
-  color: #9cf1d9;
-}
-#wb .mission .msTask {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  border-bottom: 1px solid #ffffff26;
-  padding: 10px 0;
-}
-#wb .msTask span {
-  color: #ffda99;
-  font-weight: 700;
-}
-#wb #msScore {
-  margin-right: auto;
-  color: #9af3d6;
-}
-#cc #wb .mission :is(#msFinish, #msBase, #msPlan) {
-  flex: 1;
-}
-#cc #wb .mission #msFinish {
-  background: #ffdb94;
-  color: #153b40;
-}
-#wb .mission .msTask + .resRow {
-  margin-top: 12px;
 }
 #wb .missionMap {
   position: fixed;
   top: 18px;
   right: 18px;
   background: #102734e8;
+  color: #fff;
   padding: 7px;
   border-radius: 14px;
   border: 1px solid #ffffff40;
@@ -2344,79 +2219,16 @@
 #wb .missionMap canvas {
   display: block;
   width: 132px;
+  margin: 0 auto 4px;
   border-radius: 9px;
-  margin-bottom: 4px;
 }
 @media (max-width: 650px) {
   #wb .missionMap {
     top: 9px;
     right: 9px;
-    font-size: 12px;
   }
   #wb .missionMap canvas {
     width: 90px;
-  }
-  #wb .mission {
-    font-size: 13px;
-  }
-  #wb .mission .msTask {
-    padding: 5px 0;
-  }
-}
-#wb .msRoad {
-  margin-top: 7px;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #acf1dd;
-}
-#cc #wb .mission .msRoad button {
-  padding: 7px 10px;
-}
-@media (max-width: 1049px) and (min-height: 521px) {
-  #wb .resident.mission {
-    max-height: 56%;
-  }
-}
-#wb .life #lfCity {
-  margin-right: auto;
-  color: #9df2d9;
-}
-#wb .life .resRow {
-  margin: 6px 0;
-}
-#cc #wb .life :is(#lfSteps button, #lfPair button, #lfNext) {
-  flex: 1;
-}
-#cc #wb .life #lfSteps button {
-  padding: 9px 2px;
-}
-#cc #wb .life #lfNext {
-  color: #102f38;
-  background: #93f4d5;
-}
-#wb .life #lfMetric {
-  color: #ffda98;
-  font-weight: 700;
-  font-size: 16px;
-}
-#wb .life #lfSeek {
-  width: 100%;
-  accent-color: #8bf1d1;
-  margin: 5px 0;
-}
-#wb .life p {
-  margin: 5px 0;
-}
-@media (max-width: 1049px) and (min-height: 521px) {
-  #wb .resident.life {
-    max-height: 56%;
-    padding: 10px;
-  }
-  #wb .life .resRow {
-    margin: 4px 0;
-  }
-  #cc #wb .life :is(button, select) {
-    padding: 7px 9px;
   }
 }
 #wb :is(#lfBadge, #dsBadge) {
@@ -2439,65 +2251,6 @@
     top: 10px;
     font-size: 13px;
   }
-}
-#wb .resident.design {
-  top: 8%;
-  max-height: 86%;
-  width: min(360px, 32vw);
-  padding: 16px;
-}
-#wb .design h2 {
-  font-size: 21px;
-  margin: 6px 0;
-}
-#wb .design .resRow {
-  margin-top: 6px;
-}
-#wb #dsCity,
-#wb #dsCost {
-  margin-right: auto;
-  color: #9cf1d9;
-}
-#wb #dsTools {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-  margin: 7px 0;
-}
-#cc #wb .design :is(button, select) {
-  padding: 9px 5px;
-  font-size: 13px;
-}
-#cc #wb #dsNext {
-  background: #a3f3da;
-  color: #163945;
-}
-#cc
-  #wb
-  .design
-  :is(#dsNext, #dsReport, #dsFilm, #dsStages button, #dsWatch button) {
-  flex: 1;
-}
-#wb #dsTime,
-#wb #dsResults table {
-  width: 100%;
-}
-#wb #dsResults div {
-  display: flex;
-  justify-content: space-between;
-}
-#wb #dsResults {
-  font-size: 13px;
-  line-height: 1.7;
-  background: #183a49;
-  padding: 8px;
-  border-radius: 10px;
-}
-#wb #dsResults b {
-  color: #ffdda4;
-}
-#wb #dsHint {
-  margin: 8px 0;
 }
 #wb #streetPins {
   position: absolute;
@@ -2525,130 +2278,9 @@
   border-color: #ffc976;
 }
 @media (max-width: 1049px) and (min-height: 521px) {
-  #wb .resident.design {
-    inset: auto 10px 8px;
-    width: auto;
-    max-height: 56%;
-    padding: 11px;
-  }
-  #wb .design h2 {
-    display: none;
-  }
-  #cc #wb .design :is(button, select) {
-    padding: 7px 5px;
-  }
-  #wb #dsResults {
-    padding: 4px 8px;
-    line-height: 1.42;
-  }
-  #wb .design small,
-  #wb #dsHint {
-    margin: 5px 0;
-  }
   #cc #streetPins button {
     padding: 7px 9px;
     font-size: 13px;
-  }
-}
-#cc #wb #lfDesign {
-  width: 100%;
-  margin-top: 4px;
-  background: #efddff;
-  color: #32204b;
-}
-#wb #dsResults table {
-  font-size: 12px;
-  border-collapse: collapse;
-}
-#wb #dsResults td {
-  padding: 4px 1px;
-  border-bottom: 1px solid #ffffff20;
-}
-#wb .resident.block {
-  top: 7%;
-  max-height: 87%;
-  padding: 15px;
-  width: min(355px, 32vw);
-}
-#wb .block .resRow {
-  margin: 6px 0;
-}
-#wb #bgCity {
-  margin-right: auto;
-  color: #95f3d3;
-}
-#wb #bgTools {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-}
-#wb #bgTools button:first-child {
-  grid-column: span 3;
-}
-#cc #wb .block :is(button, select) {
-  font-size: 13px;
-  padding: 8px 6px;
-}
-#cc #wb .block .resRow > * {
-  flex: 1;
-}
-#cc #wb .block #bgApply {
-  flex: 2;
-  background: #a7f7d9;
-  color: #102e46;
-}
-#wb #bgMetrics {
-  font-weight: 600;
-  line-height: 1.65;
-  font-size: 13px;
-  background: #112f40;
-  border-radius: 10px;
-  padding: 8px;
-}
-#wb .block :is(p, small) {
-  margin: 6px 0;
-}
-#wb .block h2 {
-  margin: 4px 0;
-  font-size: 20px;
-}
-#wb #bgRank {
-  display: grid;
-  gap: 4px;
-}
-#wb #bgTime {
-  min-width: 0;
-}
-@media (max-width: 1049px) and (min-height: 521px) {
-  #wb .resident.block {
-    inset: auto 8px 6px;
-    max-height: 51%;
-    width: auto;
-    padding: 9px 12px;
-  }
-  #wb .block h2 {
-    display: none;
-  }
-  #cc #wb .block :is(button, select) {
-    font-size: 12px;
-    padding: 7px 4px;
-  }
-  #wb .block .resRow {
-    margin: 3px 0;
-  }
-  #wb #bgMetrics {
-    padding: 4px 8px;
-    line-height: 1.35;
-  }
-  #wb #bgTools {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  #wb #bgTools button:first-child {
-    grid-column: span 2;
-  }
-  #wb .block :is(p, small) {
-    margin: 3px 0;
-    font-size: 12px;
   }
 }
 .brDiagnosis {

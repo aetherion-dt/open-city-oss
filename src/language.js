@@ -1,18 +1,11 @@
 import labels from './en.json'
+import { preferred, remember } from './locale.js'
 
 // Preserve the source strings when switching an open view, including dialogs
 // and components that are mounted after the initial scene has loaded.
-const storageKey = 'open-city.language'
 const attributes = ['title', 'aria-label', 'alt', 'placeholder', 'content']
 const originals = new WeakMap()
 const root = document.documentElement
-const requested = new URL(location.href).searchParams.get('lang')
-let language = requested
-if (!['ko', 'en'].includes(language)) {
-  try {
-    language = localStorage.getItem(storageKey)
-  } catch {}
-}
 const pattern = new RegExp(
   '(?<![가-힣])(' +
     Object.keys(labels)
@@ -23,7 +16,7 @@ const pattern = new RegExp(
   'g',
 )
 export function english(text) {
-  if (root.lang !== 'en' || !/[가-힣]/.test(text)) return text
+  if (root.lang === 'ko' || !/[가-힣]/.test(text)) return text
   return text
     .replace(/(\d+)월\s*(\d+)일/g, '$1/$2')
     .replace(/([북남]?[동서]|[북남])측/g, '$1 측')
@@ -55,7 +48,7 @@ function visit(node) {
   )
     return
   if (node.classList.contains('language')) {
-    const label = root.lang === 'en' ? 'KO' : 'EN'
+    const label = root.lang === 'ko' ? 'EN' : 'KO'
     if (node.textContent !== label) node.textContent = label
     node.setAttribute('aria-label', label === 'KO' ? '한국어' : 'English')
     return
@@ -63,11 +56,12 @@ function visit(node) {
   for (const key of attributes) if (node.hasAttribute(key)) translate(node, key)
   for (const child of node.childNodes) visit(child)
 }
-function select(value) {
-  root.lang = value === 'en' ? 'en' : 'ko'
-  visit(root)
-}
-select(language)
+root.lang = preferred()
+visit(root)
+new MutationObserver(() => visit(root)).observe(root, {
+  attributes: true,
+  attributeFilter: ['lang'],
+})
 new MutationObserver((records) => {
   for (const record of records) {
     if (record.type === 'attributes') {
@@ -85,13 +79,7 @@ new MutationObserver((records) => {
 })
 document.addEventListener('click', (event) => {
   if (!event.target.closest('.language')) return
-  select(root.lang === 'ko' ? 'en' : 'ko')
-  try {
-    localStorage.setItem(storageKey, root.lang)
-  } catch {}
-  const url = new URL(location.href)
-  if (url.protocol !== 'file:') {
-    url.searchParams.set('lang', root.lang)
-    history.replaceState(history.state, '', url)
-  }
+  root.lang = root.lang === 'ko' ? 'en' : 'ko'
+  visit(root)
+  remember(root.lang)
 })

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { action, names, stages, story, topics } from '../src/fieldStory.js'
+import { copy, places } from '../src/homeCopy.js'
 import { pick } from '../src/locale.js'
 
 const languages = ['ko', 'en', 'ja']
@@ -21,6 +22,13 @@ const own = (lang, list, where) => {
   }
 }
 
+// The first screen says the same things in all three languages.
+for (const lang of languages) {
+  assert.deepEqual(Object.keys(copy[lang]).sort(), Object.keys(copy.ko).sort())
+  assert.deepEqual(Object.keys(places[lang]), Object.keys(places.ko))
+  own(lang, texts(copy[lang]), 'home')
+  own(lang, texts(places[lang]), 'place')
+}
 assert.equal(pick([null, 'ja-JP', 'ko-KR']), 'ja')
 assert.equal(pick(['fr-FR', 'ko-KR']), 'ko')
 assert.equal(pick(['fr-FR', '']), 'en')

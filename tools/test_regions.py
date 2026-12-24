@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from steps import press
 import os, json
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/")
@@ -19,7 +20,11 @@ with sync_playwright() as p:
         ),
         args=["--use-angle=metal"],
     )
-    page = b.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    page = b.new_page(
+        viewport={"width": 1440, "height": 900},
+        reduced_motion="reduce",
+        locale="ko-KR",
+    )
     page.set_default_timeout(12000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -134,7 +139,7 @@ with sync_playwright() as p:
     page.wait_for_selector("#savedResults strong")
     page.evaluate("sessionStorage.removeItem('open-city.area')")
     page.goto(base)
-    page.click("#openPlaces")
+    press(page, "#openPlaces")
     page.click("#savedTab")
     page.click("#savedResults strong")
     page.wait_for_selector("#studyHeight")

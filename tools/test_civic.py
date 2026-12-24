@@ -3,6 +3,7 @@
 import os, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v48")
@@ -42,7 +43,7 @@ with sync_playwright() as p:
         return json.loads(file.read_text())
 
     page.goto(base + "?lang=ko")
-    page.click(".civicLinks a:first-child")
+    press(page, ".civicLinks a:first-child")
     page.click("[data-task=transit]")
     page.select_option("#cvMetric", "shade")
     page.click("#cvFit")

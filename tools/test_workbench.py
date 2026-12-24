@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v123")
@@ -33,17 +34,17 @@ with sync_playwright() as p:
         "console", lambda m: errors.append(m.text[:1200]) if m.type == "error" else None
     )
     page.goto(base + "?lang=ko")
-    page.wait_for_selector("#policyEntry")
+    page.wait_for_selector("#fieldLinks")
     page.select_option("#homeDistrict", "nyc")
     expect(page.locator("#policyEntry")).to_have_attribute(
-        "href", base + "?lang=ko#lab/7/12/nyc/cinema/studio"
+        "href", "#lab/7/12/nyc/cinema/studio"
     )
     page.select_option("#homeDistrict", "sel")
     expect(page.locator("#stopCount")).to_have_text("9 / 21")
     snap("home")
     page.set_viewport_size(dict(width=390, height=844))
     snap("home-mobile")
-    page.click("#policyEntry")
+    press(page, "#policyEntry")
     page.set_viewport_size(dict(width=1440, height=900))
     expect(page.locator("#wbSpend")).to_contain_text("60 / 60")
     print(page.inner_text("#wbTable"), flush=True)

@@ -411,12 +411,6 @@
 .fcStrip button {
   flex: none;
 }
-@media (max-width: 630px) {
-  #journey .civicLinks a {
-    padding: 0 9px;
-    font-size: 12px;
-  }
-}
 #civic.rainMode
   :is(
     .cvBar,
@@ -485,16 +479,6 @@
 #floodLab a {
   color: var(--accent);
 }
-@media (max-width: 630px) {
-  #journey .intro .civicLinks {
-    gap: 4px;
-  }
-  #journey .intro .civicLinks a {
-    padding: 0 7px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
-}
 #cvScenario {
   display: none;
 }
@@ -537,22 +521,6 @@
 [data-theme='light'] #cvScenario,
 [data-theme='light'] #civic #flTools button[data-tool='suggest'] {
   color: #006d63;
-}
-#journey .intro .civicLinks a {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  border-radius: 15px;
-  height: 76px;
-  padding: 0 21px;
-  min-width: 137px;
-  font-size: 16px;
-}
-#journey .intro .civicLinks span {
-  font-size: 12px;
-  opacity: 0.88;
-  font-weight: 500;
 }
 #civic.overviewMode #cvPanel > :not(#cvBrief),
 #civic.overviewMode .cvBar,
@@ -700,74 +668,12 @@
     margin: 10px 0 14px;
   }
 }
-@media (max-width: 630px) {
-  #journey .intro .civicLinks a {
-    padding: 0 10px;
-    height: 60px;
-    font-size: 13px;
-    min-width: 0;
-    flex: 1;
-    gap: 4px;
-    border-radius: 12px;
-  }
-  #journey .intro .civicLinks {
-    width: min(90vw, 370px);
-  }
-  #journey .intro .civicLinks span {
-    font-size: 10px;
-  }
-}
-@media (max-height: 700px) {
-  #journey .intro .civicLinks a {
-    height: 48px;
-    gap: 2px;
-  }
-}
-.brStart {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-top: 14px;
-}
-#journey .intro .brStart p {
-  margin: 0;
-  font-size: 15px;
-}
-#homeDistrict {
-  height: 36px;
-  max-width: 185px;
-  background: #102436ce;
-  color: white;
-  border: 1px solid #ffffff60;
-  border-radius: 10px;
-  padding: 0 10px;
-  font: 600 14px system-ui;
-  cursor: pointer;
-}
-#journey .intro .civicLinks {
-  margin-top: 13px;
-}
 .brFinding {
   font-size: 13px;
   line-height: 1.5;
   font-weight: 600;
   color: var(--highlight);
   margin-top: 8px;
-}
-@media (max-width: 630px) {
-  #homeDistrict {
-    max-width: 42vw;
-    font-size: 12px;
-    padding: 0 5px;
-    height: 32px;
-  }
-  #journey .intro .brStart p {
-    font-size: 13px;
-    line-height: 1.3;
-  }
-  .brStart {
-    gap: 9px;
-  }
 }
 .brFinding {
   display: flex;
@@ -798,18 +704,9 @@
 .brChange b {
   color: var(--highlight);
 }
-#cvBrief button:focus-visible,
-#homeDistrict:focus-visible,
-.civicLinks a:focus-visible {
+#cvBrief button:focus-visible {
   outline: 3px solid #f9b65c;
   outline-offset: 2px;
-}
-#nearby {
-  font-size: 14px;
-  font-weight: 650;
-  text-decoration: none;
-  border-bottom: 1px solid currentColor;
-  padding: 6px 0;
 }
 #civic #cvBrief .brLocal {
   width: 100%;
@@ -908,9 +805,6 @@
   color: #006d63;
 }
 @media (max-width: 630px) {
-  #nearby {
-    font-size: 12px;
-  }
   #civic #cvPanel .cvTabs button {
     font-size: 11px;
   }
@@ -969,21 +863,9 @@
 #cvLocal small {
   letter-spacing: 0;
 }
-#cvLocal button:focus-visible,
-#nearby:focus-visible {
+#cvLocal button:focus-visible {
   outline: 2px solid #ffc67a;
   outline-offset: 1px;
-}
-#cityFilm {
-  font-size: 13px;
-  font-weight: 750;
-  text-decoration: none;
-  color: #87f1d8;
-  display: flex;
-  align-items: center;
-}
-[data-theme='light'] #cityFilm {
-  color: #065949;
 }
 #civic #cvFilm {
   font-weight: 700;
@@ -1168,14 +1050,6 @@
     font-size: 11px;
     line-height: 1.3;
   }
-  #journey .intro #cityFilm,
-  #journey .intro .launch button {
-    font-size: 11px;
-    padding: 0 2px;
-  }
-  #journey .intro .launch {
-    gap: 6px;
-  }
 }
 @media (max-height: 520px) {
   .ccDock {
@@ -1203,8 +1077,7 @@
   font-size: 18px;
 }
 #cc button:focus-visible,
-#cc select:focus-visible,
-#cityFilm:focus-visible {
+#cc select:focus-visible {
   outline: 2px solid #ffdb75;
   outline-offset: 2px;
 }
@@ -1868,25 +1741,6 @@
 [data-theme='light'] #districtReview :is(a, b, small) {
   color: #136560;
 }
-#journey .intro #policyEntry {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
-  align-items: center;
-  background: #9cf1d9;
-  color: #0e3337;
-  border-radius: 12px;
-  margin-top: 10px;
-  padding: 11px 14px;
-  text-decoration: none;
-  font: 600 14px system-ui;
-}
-#policyEntry span {
-  font-size: 12px;
-}
-#policyEntry:hover {
-  filter: brightness(1.08);
-}
 #districtReview :is(input, select) {
   max-width: 100%;
   font: inherit;
@@ -1897,26 +1751,6 @@
 #cc #wbReplay {
   background: #9cf1d9;
   color: #103939;
-}
-@media (max-width: 560px) {
-  #journey .intro #policyEntry {
-    padding: 9px;
-    font-size: 12px;
-  }
-  #policyEntry span {
-    font-size: 10px;
-  }
-}
-#journey .intro #policyEntry {
-  flex-wrap: wrap;
-}
-#policyEntry .stopShare {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  border-top: 1px solid #10454342;
-  padding-top: 5px;
-  font-weight: 500;
 }
 #wbStageInfo {
   position: absolute;
@@ -2374,30 +2208,6 @@
     bottom: 45vh;
   }
 }
-#journey .intro #lifeEntry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  margin-top: 10px;
-  text-decoration: none;
-  background: #9cf1d9;
-  color: #08393d;
-  padding: 14px;
-  border-radius: 12px;
-  font: 600 15px system-ui;
-}
-#lifeEntry span {
-  font-size: 12px;
-}
-#journey .intro #policyEntry {
-  background: #133949;
-  color: #efffff;
-  margin-top: 6px;
-}
-#policyEntry .stopShare {
-  border-color: #ffffff42;
-}
 #wb.tourMode
   > :not(
     .resident,
@@ -2486,8 +2296,7 @@
   font-weight: 700;
   margin: 10px 0;
 }
-#cc #wb .resident button:hover,
-#journey .intro #lifeEntry:hover {
+#cc #wb .resident button:hover {
   filter: brightness(1.12);
 }
 @media (max-width: 1049px) and (min-height: 521px) {
@@ -2504,13 +2313,6 @@
   #wb .resident small,
   #wb #resStats {
     margin: 5px 0;
-  }
-  #journey .intro #lifeEntry {
-    font-size: 13px;
-    padding: 11px;
-  }
-  #lifeEntry span {
-    font-size: 10px;
   }
 }
 @media (max-height: 520px) {
@@ -2547,52 +2349,6 @@
 #wb #resMore a {
   font-size: 12px;
   color: #9cf1d9;
-}
-#journey .intro #fieldLinks {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  margin-top: 5px;
-}
-#journey .intro #fieldLinks a {
-  display: block;
-  text-decoration: none;
-  text-align: center;
-  border: 1px solid #ace7df77;
-  background: #0d303edb;
-  color: white;
-  padding: 10px 0;
-  border-radius: 10px;
-  font: 600 13px system-ui;
-}
-#journey .intro #fieldLinks a:hover,
-#journey .intro #fieldLinks a:focus-visible {
-  color: #08393d;
-  background: #9cf1d9;
-}
-@media (max-width: 560px) {
-  #journey .intro #fieldLinks a {
-    font-size: 11px;
-  }
-}
-#journey .intro #missionEntry {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px;
-  background: #ffe0a9;
-  color: #3d2b1c;
-  border-radius: 12px;
-  padding: 11px 14px;
-  text-decoration: none;
-  font: 600 14px system-ui;
-  margin-top: 6px;
-}
-#missionEntry span {
-  font-size: 12px;
-}
-#journey .intro #missionEntry:hover {
-  filter: brightness(1.08);
 }
 #wb .mission .msTask {
   display: flex;
@@ -2639,13 +2395,6 @@
   margin-bottom: 4px;
 }
 @media (max-width: 650px) {
-  #journey .intro #missionEntry {
-    font-size: 12px;
-    padding: 10px;
-  }
-  #missionEntry span {
-    font-size: 10px;
-  }
   #wb .missionMap {
     top: 9px;
     right: 9px;
@@ -2674,17 +2423,6 @@
   #wb .resident.mission {
     max-height: 56%;
   }
-}
-#journey .intro #guideEntry {
-  display: flex;
-  justify-content: space-between;
-  text-decoration: none;
-  padding: 8px 12px;
-  margin-top: 5px;
-  border-radius: 10px;
-  background: #163947;
-  color: #fff;
-  font: 600 13px system-ui;
 }
 #wb .life #lfCity {
   margin-right: auto;
@@ -2748,85 +2486,6 @@
     top: 10px;
     font-size: 13px;
   }
-}
-#journey.landing #welcome:not([hidden]) {
-  position: absolute;
-  inset: max(76px, 11%) 0 0;
-  overflow-y: auto;
-  pointer-events: auto;
-  scrollbar-width: thin;
-  padding-bottom: 58px;
-}
-#journey.landing #welcome :is(.intro, #destinations) {
-  position: relative;
-  top: auto;
-  left: auto;
-  bottom: auto;
-  transform: none;
-  margin-left: var(--edge);
-}
-#journey.landing #welcome .intro {
-  width: min(510px, 89vw);
-}
-#journey.landing #welcome #destinations {
-  margin-top: 20px;
-}
-#journey.landing #welcome .intro h1 {
-  font-size: min(15vw, 11vh, 123px);
-  margin: 6px 0 10px;
-}
-#journey.landing #welcome #fieldLinks {
-  width: 100%;
-  box-sizing: border-box;
-}
-@media (min-width: 700px) and (max-height: 970px) {
-  #journey.landing
-    #welcome
-    .intro
-    :is(#lifeEntry, #guideEntry, #missionEntry, #policyEntry) {
-    padding: 8px 12px;
-    margin-top: 5px;
-  }
-  #journey.landing #welcome .intro .launch {
-    margin-top: 5px;
-  }
-  #journey.landing #welcome .intro .civicLinks {
-    margin-top: 7px;
-  }
-  #journey.landing #welcome .intro .civicLinks a {
-    height: 48px;
-  }
-  #journey.landing #welcome #destinations {
-    margin-top: 12px;
-  }
-}
-#journey.landing #welcome #photoLinks {
-  margin-bottom: 0;
-}
-@media (max-width: 1050px) {
-  #journey.landing #welcome .location {
-    position: relative;
-    top: auto;
-    bottom: auto;
-    left: auto;
-    right: auto;
-    margin: 18px var(--edge) 0;
-  }
-}
-#journey .intro #designEntry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: #e5e8ff;
-  color: #1b2b57;
-  margin-top: 6px;
-  text-decoration: none;
-  font: 600 13px system-ui;
-}
-#designEntry span {
-  font-size: 12px;
 }
 #wb .resident.design {
   top: 8%;
@@ -2952,22 +2611,6 @@
   padding: 4px 1px;
   border-bottom: 1px solid #ffffff20;
 }
-#journey .intro #areaEntry {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  background: #c9edff;
-  color: #102e46;
-  text-decoration: none;
-  border-radius: 10px;
-  padding: 11px 12px;
-  font: 600 14px system-ui;
-}
-#areaEntry span {
-  font-size: 11px;
-}
 #wb .resident.block {
   top: 7%;
   max-height: 87%;
@@ -3053,134 +2696,6 @@
   #wb .block :is(p, small) {
     margin: 3px 0;
     font-size: 12px;
-  }
-}
-#journey #tourStart {
-  color: #fff;
-  margin-top: 12px;
-  font-family: system-ui;
-  text-shadow: 0 1px 6px #051522;
-}
-#tourStart h2 {
-  font: 700 clamp(20px, 2vw, 26px) / 1.3 system-ui;
-  letter-spacing: -0.035em;
-  margin: 0 0 10px;
-}
-#tourModes {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  padding: 4px;
-  background: #0a2335ed;
-  border-radius: 13px;
-  gap: 3px;
-}
-#journey #tourModes :is(a, button) {
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: white;
-  font: 600 13px system-ui;
-  border-radius: 9px;
-  text-decoration: none;
-  min-height: 36px;
-  padding: 0;
-  text-shadow: none;
-}
-#journey #tourModes [aria-pressed='true'] {
-  background: #99f8dd;
-  color: #082634;
-}
-#journey #tourModes :is(a, button):hover {
-  outline: 1px solid #a3f2de;
-}
-#journey #tourPrompt {
-  font: 500 13px/1.4 system-ui;
-  margin: 9px 0;
-  color: #fff;
-}
-#journey #tourStart #fieldLinks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin: 0;
-}
-#journey #tourStart #fieldLinks a {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  height: clamp(104px, 14vh, 145px);
-  padding: 12px;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid #ffffff45;
-  box-sizing: border-box;
-  color: white;
-  text-decoration: none;
-  isolation: isolate;
-  white-space: normal;
-  text-align: left;
-  background: #0c2130;
-}
-#tourStart img,
-#tourStart #fieldLinks a:before {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -2;
-}
-#tourStart #fieldLinks a:before {
-  content: '';
-  background: linear-gradient(transparent 10%, #041727d9 75%, #071c2b);
-  z-index: -1;
-}
-#tourStart #fieldLinks b {
-  font: 700 clamp(14px, 1.4vw, 18px) / 1.2 system-ui;
-  letter-spacing: -0.03em;
-}
-#tourStart #fieldLinks span {
-  font: 600 12px system-ui;
-  color: #a0ffe6;
-  margin-top: 4px;
-}
-#tourStart #fieldLinks a:is(:hover, :focus-visible) {
-  outline: 2px solid #8df7d3;
-}
-#tourStart h3 {
-  font: 600 14px system-ui;
-  margin: 16px 0 6px;
-}
-@media (max-width: 600px) {
-  #journey #tourStart #fieldLinks a {
-    padding: 9px;
-  }
-  #journey #tourModes :is(a, button) {
-    font-size: 12px;
-  }
-}
-#journey #tourModes button {
-  transition: none;
-}
-#tourStart img.baseline {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #tourStart #fieldLinks a:is(:hover, :focus-visible) img.baseline {
-    animation: showBefore 3s ease-in-out infinite;
-  }
-  @keyframes showBefore {
-    0%,
-    100% {
-      opacity: 0;
-    }
-    30%,
-    58% {
-      opacity: 1;
-    }
   }
 }
 .brDiagnosis {
@@ -3278,27 +2793,6 @@
 }
 #cvBrief .cellTrial small {
   font-size: 11px;
-}
-
-#journey #roleLinks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 9px;
-}
-#journey #roleLinks a {
-  display: grid;
-  place-items: center;
-  font: 650 13px system-ui;
-  color: #12374c;
-  background: #f3fbff;
-  border-radius: 11px;
-  min-height: 44px;
-  text-decoration: none;
-  text-shadow: none;
-}
-#journey #roleLinks a:hover {
-  background: #abf5dc;
 }
 #civic.roleMode {
   --bg: #eff5f7;

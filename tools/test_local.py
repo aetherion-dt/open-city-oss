@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v68")
@@ -37,9 +38,9 @@ with sync_playwright() as p:
         return json.loads(d.value.path().read_text())
 
     page.goto(base + "?lang=ko")
-    page.wait_for_selector("#nearby")
+    page.wait_for_selector("#fieldLinks")
     snap("home")
-    page.click("#nearby")
+    press(page, "#nearby")
     for k in ["sel", "tyo", "nyc", "sin"]:
         if k != "sel":
             page.set_viewport_size(dict(width=390, height=844))

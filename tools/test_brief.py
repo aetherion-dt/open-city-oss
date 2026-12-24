@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v63")
@@ -32,14 +33,14 @@ with sync_playwright() as p:
     for width, lang in [(1440, "ko"), (390, "en")]:
         page.set_viewport_size(dict(width=width, height=900 if width == 1440 else 844))
         page.goto(base + "?lang=" + lang)
-        page.wait_for_selector(".civicLinks")
+        page.wait_for_selector("#fieldLinks")
         snap("home" + lang)
         page.select_option("#homeDistrict", "sin")
         assert page.locator(".civicLinks a").evaluate_all(
             "links=>links.every(a=>a.hash.includes('/sin/'))"
         )
         page.select_option("#homeDistrict", "sel")
-        page.click(".civicLinks a:first-child")
+        press(page, ".civicLinks a:first-child")
         page.wait_for_selector("#cvBrief")
         for key in ["citizen", "planner", "response"]:
             page.click('[data-role="' + key + '"]')

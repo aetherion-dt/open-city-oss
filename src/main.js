@@ -1,11 +1,3 @@
-import heatBefore from '../data/tour-heat-before.jpg'
-import floodBefore from '../data/tour-flood-before.jpg'
-import busBefore from '../data/tour-bus-before.jpg'
-import crowdBefore from '../data/tour-crowd-before.jpg'
-import heatPoster from '../data/tour-heat.jpg'
-import floodPoster from '../data/tour-flood.jpg'
-import busPoster from '../data/tour-bus.jpg'
-import crowdPoster from '../data/tour-crowd.jpg'
 import districts from '../data/civic.json'
 import { neighborhood } from './districtLinks'
 import { roles } from './brief.js'
@@ -36,8 +28,7 @@ if (
     powerPreference: 'high-performance',
   })
 ) {
-  $('boot').textContent =
-    'WebGL 2를 지원하는 브라우저에서 그래픽 가속을 켜 주세요.'
+  document.dispatchEvent(new Event('city:unsupported'))
   throw Error('No WebGL 2')
 }
 const renderer = new T.WebGLRenderer({
@@ -378,15 +369,9 @@ window.addEventListener('keydown', (e) => {
   if (location.hash.startsWith('#lab')) return
   if (document.querySelector('dialog[open]')) return
   if (journey) {
+    if (landing) return
     if (e.key === 'Escape') {
-      if (!landing) leave()
-      return
-    }
-    if (landing) {
-      if (e.code === 'Space' && e.target === document.body) {
-        e.preventDefault()
-        $('startTour').click()
-      }
+      leave()
       return
     }
     if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
@@ -493,7 +478,7 @@ let journey = false,
 const section = $('journey'),
   rail = $('scrub')
 const homeDistrict = $('homeDistrict')
-function syncDistrict() {
+function countStops() {
   const { connected, buses } = neighborhood(
     districts[homeDistrict.value].places.map(([x, z, kind, , , code]) => ({
       x,
@@ -504,46 +489,9 @@ function syncDistrict() {
     150,
   )
   $('stopCount').textContent = connected.length + ' / ' + buses.length
-  for (const link of document.querySelectorAll(
-    '.civicLinks a,#roleLinks a,#expertMode,#nearby,#cityFilm,#policyEntry,#areaEntry,#designEntry,#guideEntry,#lifeEntry,#missionEntry,#fieldLinks a',
-  )) {
-    const parts = link.hash.split('/')
-    parts[3] = homeDistrict.value
-    link.hash = parts.join('/')
-  }
 }
-const tourCards = [...document.querySelectorAll('#fieldLinks a')]
-const modes = [...document.querySelectorAll('#tourModes button')]
-tourCards.forEach(
-  (card, i) =>
-    (card.querySelector('img').src = [
-      heatPoster,
-      floodPoster,
-      busPoster,
-      crowdPoster,
-    ][i]),
-)
-tourCards.forEach((card, i) => {
-  const baseline = new Image()
-  baseline.alt = ''
-  baseline.src = [heatBefore, floodBefore, busBefore, crowdBefore][i]
-  baseline.className = 'baseline'
-  card.append(baseline)
-})
-modes.forEach(
-  (button, i) =>
-    (button.onclick = () => {
-      modes.forEach((b) => b.setAttribute('aria-pressed', b === button))
-      $('tourPrompt').textContent = i
-        ? '카드를 고르면 22초 동안 자동으로 진행됩니다.'
-        : '카드를 고르고 강조된 버튼을 따라가세요.'
-      for (const card of tourCards)
-        card.hash =
-          card.hash.split('/').slice(0, 8).join('/') + (i ? '/auto' : '/guided')
-    }),
-)
-homeDistrict.onchange = syncDistrict
-syncDistrict()
+homeDistrict.addEventListener('change', countStops)
+countStops()
 let landing = false
 for (const [id, src] of Object.entries({ sinCover, sfCover, selCover }))
   $(id).src = src
@@ -587,14 +535,15 @@ function coverScene(now) {
   U.flow.value = 1
   paint()
 }
-function enter() {
-  landingMode(false)
+// The first screen is already visible, so it must not be hidden and shown again.
+function enter(home = false) {
+  landingMode(home)
   stop()
   close()
   source(false)
   section.lastFrame = ''
   journey = true
-  running = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  running = !home && !matchMedia('(prefers-reduced-motion: reduce)').matches
   at = 0
   startTime = performance.now()
   $('ui').hidden = $('shade').hidden = true
@@ -648,7 +597,7 @@ function photoRequest(load, done) {
   if ($('photoWait')?.open) return
   const dialog = document.createElement('dialog')
   dialog.id = 'photoWait'
-  const en = document.documentElement.lang === 'en'
+  const en = document.documentElement.lang !== 'ko'
   const message = document.createElement('p'),
     retry = document.createElement('button'),
     cancel = document.createElement('button')
@@ -707,9 +656,9 @@ function photoRequest(load, done) {
   retry.onclick = fetchPhoto
   return fetchPhoto()
 }
-$('window').onclick = () => withPhoto(enter)
-$('explore').onclick = leave
-$('compare').onclick = () =>
+$('window').onclick = () => withPhoto(() => enter())
+$('explore').onclick = $('roam').onclick = leave
+$('compare').onclick = $('matchPhoto').onclick = () =>
   withPhoto(() => {
     landingMode(false)
     setupCompare(!comparing)
@@ -801,9 +750,7 @@ for (const brand of document.querySelectorAll('.brand'))
       location.reload()
       return
     }
-    enter()
-    running = false
-    landingMode(true)
+    enter(true)
   }
 $('toggle').onclick = () => {
   if (comparing) setupCompare(false)
@@ -995,13 +942,9 @@ Promise.all([ready, plateReady]).then(async () => {
     }
     await fetch('/done', { method: 'POST' })
   } else {
-    enter()
+    enter(location.hash !== '#dubai')
     if (location.hash === '#alignment') verifyDubai(true)
     if (location.hash === '#views') multi()
-    if (location.hash !== '#dubai') {
-      running = false
-      landingMode(true)
-    }
     requestAnimationFrame(update)
   }
 })

@@ -39,6 +39,31 @@ async function interfaceScript(entry, globalName) {
   })
   return result.outputFiles[0].text.replaceAll('</script', '<\/script')
 }
+// Drop camera and editor metadata without re-encoding the picture.
+function strip(jpeg) {
+  const chunks = [jpeg.subarray(0, 2)]
+  let offset = 2
+  while (jpeg[offset] === 255 && jpeg[offset + 1] !== 218) {
+    const marker = jpeg[offset + 1],
+      end = offset + 2 + jpeg.readUInt16BE(offset + 2)
+    if (![225, 237, 254].includes(marker))
+      chunks.push(jpeg.subarray(offset, end))
+    offset = end
+  }
+  chunks.push(jpeg.subarray(offset))
+  return Buffer.concat(chunks)
+}
+const poster = (name) =>
+  'data:image/jpeg;base64,' +
+  strip(fs.readFileSync(`data/tour-${name}.jpg`)).toString('base64')
+const posters = Object.fromEntries(
+  ['heat', 'flood', 'bus', 'crowd'].map((topic) => [
+    topic,
+    [poster(topic + '-before'), poster(topic)],
+  ]),
+)
+// The first screen is readable while the 3D bundle is still arriving.
+const firstScript = await interfaceScript('src/home.js', 'First')
 const campusScript = await interfaceScript('src/campus.js', 'Campus')
 const guestScript = await interfaceScript('src/visit.js', 'Visit')
 const guestPage =
@@ -84,18 +109,7 @@ const { outputFiles } = await build({
               loader: 'text',
             }
           }
-          const jpeg = fs.readFileSync(path)
-          const chunks = [jpeg.subarray(0, 2)]
-          let offset = 2
-          while (jpeg[offset] === 255 && jpeg[offset + 1] !== 218) {
-            const marker = jpeg[offset + 1],
-              end = offset + 2 + jpeg.readUInt16BE(offset + 2)
-            if (![225, 237, 254].includes(marker))
-              chunks.push(jpeg.subarray(offset, end))
-            offset = end
-          }
-          chunks.push(jpeg.subarray(offset))
-          const contents = Buffer.concat(chunks)
+          const contents = strip(fs.readFileSync(path))
           // Use the exact same JPEG stream as the offline build, including
           // its metadata policy. Keep small navigation posters embedded.
           if (web && contents.length > 256 * 1024) {
@@ -114,6 +128,17 @@ const { outputFiles } = await build({
     },
   ],
 })
+const cityScript =
+  '/* ' +
+  read('node_modules/three/LICENSE') +
+  read('node_modules/leaflet/LICENSE') +
+  'Mediabunny 1.66.8 · MPL-2.0 · Source https://www.npmjs.com/package/mediabunny/v/1.66.8\n' +
+  notices.replaceAll('*/', '* /') +
+  ' */\n' +
+  campusScript +
+  ';if(!Campus.start()){' +
+  outputFiles[0].text.replaceAll('</script', '<\\/script') +
+  '}'
 if (compact) fs.mkdirSync('output', { recursive: true })
 fs.writeFileSync(
   web
@@ -163,17 +188,18 @@ fs.writeFileSync(
         '</style>',
     )
     .replace(
+      '<!--first-->',
+      () =>
+        '<script>' +
+        firstScript +
+        '</script><script>First.posters(' +
+        JSON.stringify(posters) +
+        ')</script>',
+    )
+    // The loading screen compares the received text with this length.
+    .replace(
       '<!--js-->',
       () =>
-        '<script>/* ' +
-        read('node_modules/three/LICENSE') +
-        read('node_modules/leaflet/LICENSE') +
-        'Mediabunny 1.66.8 · MPL-2.0 · Source https://www.npmjs.com/package/mediabunny/v/1.66.8\n' +
-        notices.replaceAll('*/', '* /') +
-        ' */\n' +
-        campusScript +
-        ';if(!Campus.start()){' +
-        outputFiles[0].text.replaceAll('</script', '<\\/script') +
-        '}</script>',
+        `<script id="cityScript" data-length="${cityScript.length}">${cityScript}</script>`,
     ),
 )

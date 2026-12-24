@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import expect, sync_playwright
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 local = base == "http://127.0.0.1:8358/"
@@ -103,8 +104,8 @@ with sync_playwright() as p:
     page.click("#mvPlay")
     assert 0 < float(page.locator("#mvTime").input_value()) < 1000
     page.keyboard.press("Escape")
-    expect(page.locator("#openViews")).to_be_visible()
-    page.click("#openViews")
+    expect(page.locator("#fieldLinks")).to_be_visible()
+    press(page, "#openViews")
     expect(page.locator(".mvCards button")).to_have_count(2)
     assert set(requests) == {base}, requests
     if local:
@@ -124,7 +125,7 @@ with sync_playwright() as p:
     page.click("#mvClose")
     page.goto(base + "?lang=en")
     page.locator(".themeSwitch:visible").first.click()
-    page.click("#openViews")
+    press(page, "#openViews")
     expect(page.locator(".mvCards button")).to_have_count(2)
     snap("english")
     assert (
@@ -135,7 +136,7 @@ with sync_playwright() as p:
     snap("mobile")
     assert page.evaluate("document.querySelector('#multiView').scrollWidth<=innerWidth")
     page.click("#mvClose")
-    page.click("#startTour")
+    press(page, "#startTour")
     page.click("#verifyDubai")
     expect(page.locator("#checkImage")).to_be_visible()
     assert not errors, errors

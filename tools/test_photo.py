@@ -38,7 +38,11 @@ with sync_playwright() as p:
     )
     b = p.chromium.launch(executable_path=exe, args=["--use-angle=metal"])
     errors = []
-    page = b.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    page = b.new_page(
+        viewport={"width": 1440, "height": 900},
+        reduced_motion="reduce",
+        locale="ko-KR",
+    )
     page.set_default_timeout(15000)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on(

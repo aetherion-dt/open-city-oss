@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from steps import press
 import os, json
 
 base = "http://127.0.0.1:8358/"
@@ -16,7 +17,11 @@ with sync_playwright() as p:
         )
     )
     b = p.chromium.launch(executable_path=exe, args=["--use-angle=metal"])
-    page = b.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    page = b.new_page(
+        viewport={"width": 1440, "height": 900},
+        reduced_motion="reduce",
+        locale="ko-KR",
+    )
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on(
@@ -54,7 +59,7 @@ with sync_playwright() as p:
     click("#photo")
     snap("Upload")
     click("#cancelUpload")
-    click("#explore")
+    press(page, "#roam")
     click('[data-light="-1"]')
     snap("Explore")
     click("#ui .themeSwitch")
@@ -120,7 +125,7 @@ with sync_playwright() as p:
     tab(11)
     snap("Mobile")
     page.goto(base)
-    page.wait_for_selector("#explore")
+    page.wait_for_selector("#fieldLinks")
     snap("MobileTour")
     check_scene()
     b.close()

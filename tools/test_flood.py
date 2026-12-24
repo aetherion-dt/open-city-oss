@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v58")
@@ -36,9 +37,9 @@ with sync_playwright() as p:
         return json.loads(d.value.path().read_text())["floodStudy"]
 
     page.goto(base + "?lang=ko")
-    page.wait_for_selector(".civicLinks a:last-child")
+    page.wait_for_selector("#fieldLinks")
     snap("home")
-    page.click(".civicLinks a:last-child")
+    press(page, ".civicLinks a:last-child")
     page.click("[data-task=rain]")
     page.wait_for_selector("#flResult")
     snap("rain")
@@ -74,7 +75,7 @@ with sync_playwright() as p:
     expect(page.locator("#cvFocus")).to_be_visible()
     page.set_viewport_size(dict(width=390, height=844))
     page.goto(base + "?lang=ko")
-    page.wait_for_selector(".civicLinks")
+    page.wait_for_selector("#fieldLinks")
     snap("home-mobile")
     for city in ["sel", "tyo", "nyc", "sin"]:
         page.goto(

@@ -18,7 +18,7 @@ with sync_playwright() as p:
         args=["--use-angle=metal"] if sys.platform == "darwin" else [],
     )
     page = browser.new_page(
-        viewport={"width": 390, "height": 844}, reduced_motion="reduce"
+        viewport={"width": 390, "height": 844}, reduced_motion="reduce", locale="ko-KR"
     )
     page.set_default_timeout(48000)
     errors = []

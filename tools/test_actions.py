@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/")
 out = Path(".cache/v43")
@@ -35,11 +36,11 @@ with sync_playwright() as driver:
 
     def home():
         page.goto(base + "/?lang=ko")
-        page.wait_for_selector("#startTour")
+        page.wait_for_selector("#fieldLinks")
 
     home()
     snap("home")
-    page.click("#startTour")
+    press(page, "#startTour")
     page.locator("#scrub").fill("20")
     page.wait_for_selector("#nextSteps a")
     snap("end")
@@ -50,7 +51,7 @@ with sync_playwright() as driver:
     page.wait_for_selector("#reportPreview")
     snap("report")
     home()
-    page.click("#openViews")
+    press(page, "#openViews")
     page.click("#mvExtract:enabled")
     snap("extract")
     with page.expect_download() as job:
@@ -72,11 +73,11 @@ with sync_playwright() as driver:
     page.set_viewport_size(dict(width=390, height=844))
     home()
     snap("mobile")
-    page.click("#previews a:first-child")
+    press(page, "#previews a:first-child")
     page.wait_for_selector("#floorReport")
     snap("mobile-study")
     home()
-    page.click("#previews a:last-child")
+    press(page, "#previews a:last-child")
     page.click("#takeExport")
     page.wait_for_selector("#movieRatio")
     snap("mobile-save")

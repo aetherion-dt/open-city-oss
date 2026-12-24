@@ -127,6 +127,7 @@ with sync_playwright() as p:
         # All four were seen, so the last button leads home.
         expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
         assert "#lab" not in page.url
+        expect(page.locator("#homeDistrict")).to_have_value(city)
     page.goto(base + "?lang=ko#lab/7/12/sel/cinema/studio")
     page.click("#wbGuide")
     expect(page.locator("#wbHome")).to_contain_text("정책 실험실")

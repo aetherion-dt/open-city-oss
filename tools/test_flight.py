@@ -21,7 +21,7 @@ with sync_playwright() as p:
         args=["--use-angle=metal"] if os.uname().sysname == "Darwin" else [],
     )
     page = browser.new_page(
-        viewport=dict(width=1400, height=980), reduced_motion="reduce"
+        viewport=dict(width=1400, height=980), reduced_motion="reduce", locale="ko-KR"
     )
     page.set_default_timeout(22000)
     errors = []

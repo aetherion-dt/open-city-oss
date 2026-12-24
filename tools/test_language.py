@@ -1,10 +1,11 @@
-"""Exercise the bilingual home, deep links and in-place controls in Chromium."""
+"""Exercise the home in three languages, deep links and in-place controls."""
 
 import os
 import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press, unfold
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/")
 out = Path(".cache/language")
@@ -39,37 +40,46 @@ with sync_playwright() as driver:
             leftovers = [
                 line
                 for line in page.inner_text("body").splitlines()
-                if re.search("[가-힣]", line)
+                if re.search("[가-힣]", line) and line.strip() != "한국어"
             ]
             assert not leftovers, (name, leftovers[:4])
             print(width, name, flush=True)
 
         page.goto(base + "/?lang=en")
-        expect(page.locator("#startTour")).to_contain_text("Fly Dubai")
+        expect(page.locator("#hmAsk")).to_contain_text("What would you like to change")
         page.wait_for_function(
-            "Array.from(document.querySelectorAll('#previews img')).every(i=>i.naturalWidth>0)"
+            "Array.from(document.querySelectorAll('#fieldLinks img')).every(i=>i.naturalWidth>0)"
         )
         page.evaluate("document.fonts.ready")
         check("home")
+        unfold(page, "#startTour")
+        expect(page.locator("#startTour")).to_contain_text("Fly Dubai")
         for selector in [
+            "#fieldLinks a:last-child",
             "#startTour",
             "#buildArea",
             "#previews a:last-child",
-            "#journey .language",
+            "#homeLanguage",
         ]:
             rect = page.locator(selector).bounding_box()
             assert rect and rect["x"] >= 0 and rect["x"] + rect["width"] <= width, (
                 selector,
                 rect,
             )
-        page.click("#journey .language")
+        page.select_option("#homeLanguage", "ja")
+        expect(page.locator("#hmAsk")).to_contain_text("何を変えて")
+        assert page.locator("html").get_attribute("lang") == "ja"
+        assert not re.search(
+            "[가-힣]", page.inner_text("#welcome")
+        ), "Korean left on the Japanese home"
+        page.select_option("#homeLanguage", "ko")
         expect(page.locator("#startTour")).to_contain_text("두바이 비행")
-        page.click("#journey .language")
-        page.click("#buildArea")
+        page.select_option("#homeLanguage", "en")
+        press(page, "#buildArea")
         expect(page.locator("#generate")).to_be_visible()
         check("map")
         page.click("#dismiss")
-        page.click("#startTour")
+        press(page, "#startTour")
         expect(page.locator("#welcome")).to_be_hidden()
         expect(page.locator("#transport")).to_be_visible()
         page.goto(base + "/?lang=en#lab/7")

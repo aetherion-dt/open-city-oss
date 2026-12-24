@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 out = Path(".cache/places")
 out.mkdir(parents=True, exist_ok=True)
@@ -16,7 +17,7 @@ with sync_playwright() as p:
     )
     browser = p.chromium.launch(executable_path=exe, args=["--use-angle=metal"])
     context = browser.new_context(
-        viewport=dict(width=1440, height=900), reduced_motion="reduce"
+        viewport=dict(width=1440, height=900), reduced_motion="reduce", locale="ko-KR"
     )
     errors = []
 
@@ -64,7 +65,7 @@ with sync_playwright() as p:
     page.close()
     page = start()
     page.set_viewport_size(dict(width=390, height=844))
-    page.click("#openPlaces")
+    press(page, "#openPlaces")
     page.click("#savedTab")
     page.click("#savedResults strong")
     page.wait_for_selector("#viewLink")

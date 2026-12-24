@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/alignment")
@@ -113,8 +114,8 @@ with sync_playwright() as p:
     page.click("#checkUndo")
     expect(page.locator("#checkDownload")).to_be_disabled()
     page.keyboard.press("Escape")
-    page.wait_for_selector("#showCheck")
-    page.click("#startTour")
+    page.wait_for_selector("#fieldLinks")
+    press(page, "#startTour")
     page.click("#verifyDubai")
     fit = export("fit")
     assert fit["method"] == "fit" and len(fit["points"]) == 5
@@ -141,7 +142,7 @@ with sync_playwright() as p:
     expect(page.locator("#takeSplit")).to_be_visible()
     assert set(requests) == {base}, requests
     page.goto(base + "?lang=ko")
-    page.click("#showCheck")
+    press(page, "#showCheck")
     page.set_viewport_size(dict(width=390, height=844))
     snap("refined-mobile")
     assert page.evaluate("document.querySelector('#alignment').scrollWidth<=innerWidth")

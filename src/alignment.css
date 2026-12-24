@@ -1,17 +1,3 @@
-#showCheck {
-  display: block;
-  margin: 12px 0 -40px 3px;
-  padding: 0;
-  color: #c7e6e6;
-  font-size: 14px;
-  font-weight: 550;
-}
-#showCheck:hover {
-  color: white;
-}
-[data-theme='light'] #showCheck {
-  color: #055349;
-}
 #verifyDubai {
   float: right;
   margin-top: -7px;
@@ -281,10 +267,6 @@
   }
 }
 @media (max-width: 630px) {
-  #showCheck {
-    margin-top: 4px;
-    font-size: 12px;
-  }
   #verifyDubai {
     height: 28px;
     font-size: 10px;

@@ -1528,9 +1528,9 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       if (page === 18) Object.assign(study.state, item.study)
     } catch {
       alert(
-        document.documentElement.lang === 'en'
-          ? 'This view is no longer available.'
-          : '저장한 시점을 불러올 수 없습니다.',
+        document.documentElement.lang === 'ko'
+          ? '저장한 시점을 불러올 수 없습니다.'
+          : 'This view is no longer available.',
       )
     }
   }

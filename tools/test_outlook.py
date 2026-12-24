@@ -20,7 +20,11 @@ with sync_playwright() as p:
         executable_path=exe,
         args=["--use-angle=metal"] if exe and os.uname().sysname == "Darwin" else [],
     )
-    page = b.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    page = b.new_page(
+        viewport={"width": 1440, "height": 900},
+        reduced_motion="reduce",
+        locale="ko-KR",
+    )
     page.set_default_timeout(15000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)[:250]))

@@ -3,7 +3,7 @@ import { english } from './language'
 import { indexCities, lookup, point } from './places'
 
 const $ = (id) => document.getElementById(id)
-const t = (ko, en) => (document.documentElement.lang === 'en' ? en : ko)
+const t = (ko, en) => (document.documentElement.lang === 'ko' ? ko : en)
 const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 const modes = ['day', 'sunset', 'night']
 let index

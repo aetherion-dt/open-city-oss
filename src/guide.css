@@ -1090,16 +1090,19 @@
     min-height: 66px;
   }
   #cc #wb .gd .fgFoot button {
-    padding: 4px 6px;
+    padding: 4px;
+    font-size: 13px;
+    white-space: nowrap;
   }
   #cc #wb .gd .fgFoot .fgMain {
     font-size: 14px;
+    white-space: normal;
   }
   #wb .gd .gdBack {
     width: 58px;
   }
   #wb .gd .gdPlay {
-    width: 80px;
+    width: 82px;
   }
   #wb .gd .gdSide {
     width: 92px;

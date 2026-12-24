@@ -103,7 +103,7 @@ export function citizenMission(ui, renderer, t, paint, finish, place) {
       : count === 2
         ? t(
             '목표 달성. 변경 전과 비교해 보세요',
-            'Both goals met. Compare with Before',
+            'Goals met. Compare with Before',
             '目標達成。変更前と比べてください',
           )
         : !count
@@ -116,7 +116,7 @@ export function citizenMission(ui, renderer, t, paint, finish, place) {
             ? t(
                 '이제 입장 시간을 60분으로 나눠 보세요',
                 'Now spread the arrivals over 60 min',
-                '次は入場時間を60分に分けてください',
+                '次は入場を60分に分けてください',
               )
             : t(
                 '이제 그늘막을 설치해 그늘을 늘려 보세요',

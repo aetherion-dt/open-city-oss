@@ -286,7 +286,7 @@ export function designGuide(ui, renderer, t, paint, city) {
           ),
           t(
             '보도에 드리운 그늘을 비교하세요',
-            'Compare the shade on the pavement',
+            'Compare shade on the pavement',
             '歩道の日陰を比べてください',
           ),
           t(
@@ -311,7 +311,7 @@ export function designGuide(ui, renderer, t, paint, city) {
           ? t(
               '불편을 고르고 거리의 A~D를 누르세요',
               'Choose a concern, then tap A to D',
-              '困りごとを選びA～Dを押してください',
+              '困る点を選びA～Dを押してください',
             )
           : tool
             ? t(

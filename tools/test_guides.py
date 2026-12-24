@@ -2,7 +2,8 @@
 
 The sentence that says what to do comes first. The panel, the way home and the
 buttons at the bottom may not move by more than 2 px when a step changes, and the
-controls and their result are in view together, on a phone and on a PC.
+controls and their result are in view together, on a phone and on a PC. On the
+smallest phone and on a phone held sideways the panel may scroll to a control.
 
     python3 tools/test_guides.py 390x844 ja
 """
@@ -15,7 +16,12 @@ from playwright.sync_api import sync_playwright
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/guides")
 out.mkdir(exist_ok=True, parents=True)
-sizes = [a for a in sys.argv[1:] if "x" in a] or ["1440x900", "390x844"]
+sizes = [a for a in sys.argv[1:] if "x" in a] or [
+    "1440x900",
+    "390x844",
+    "320x640",
+    "844x390",
+]
 languages = [a for a in sys.argv[1:] if "x" not in a] or ["ko", "en", "ja"]
 
 
@@ -70,7 +76,8 @@ measure = """([steady, together]) => {
   const task = body.firstElementChild
   const box = (e) => {
     const r = e.getBoundingClientRect()
-    return [r.left, r.top, r.right, r.bottom]
+    const down = body.contains(e) ? body.scrollTop : 0
+    return [r.left, r.top + down, r.right, r.bottom + down]
   }
   const view = body.getBoundingClientRect()
   const places = { panel: box(panel), home: box(document.querySelector('#wbHome')) }
@@ -93,6 +100,14 @@ measure = """([steady, together]) => {
       .filter((e) => e.checkVisibility({ visibilityProperty: true }))
       .filter((e) => e.scrollWidth > e.clientWidth + 1)
       .map((e) => e.id + ' ' + e.textContent.trim().slice(0, 24)),
+    covered: [...document.querySelectorAll('#streetPins button')]
+      .filter((e) => e.checkVisibility({ visibilityProperty: true }))
+      .filter((e) => {
+        const [left, top, right, bottom] = box(e)
+        const x = (left + right) / 2
+        return document.elementFromPoint(x, (top + bottom) / 2) !== e
+      })
+      .map((e) => e.textContent.trim()),
     page: document.documentElement.scrollWidth - innerWidth,
   }
 }"""
@@ -119,6 +134,7 @@ with sync_playwright() as p:
         page.set_default_timeout(20000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)[:200]))
+        whole = height > 700
         for lang in languages:
             for path, (steady, together, steps) in guides.items():
                 name = f"{path[1:] or 'walk'}-{lang}-{width}"
@@ -141,8 +157,11 @@ with sync_playwright() as p:
                     assert now["first"] and now["task"], (at, "no task on top")
                     assert now["lines"] == 1, (at, now["task"])
                     assert not now["cut"], (at, now["cut"])
-                    assert not now["hidden"], (at, "out of view", now["hidden"])
-                    assert now["scrolled"] == 0 and now["page"] <= 0, at
+                    assert not now["covered"], (at, "covered", now["covered"])
+                    assert now["page"] <= 0, at
+                    if whole:
+                        assert not now["hidden"], (at, "out of view", now["hidden"])
+                        assert now["scrolled"] == 0, at
                     assert now["top"] == start["top"], (at, now["top"], start["top"])
                     for part, box in now["places"].items():
                         gap = max(

@@ -1080,6 +1080,31 @@
     top: calc(max(10px, env(safe-area-inset-top)) + 54px);
   }
 }
+/* The narrowest phones keep the title and the buttons on their lines too. */
+@media (max-width: 374px) {
+  #wb .gd h2 {
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+  #wb .block .gdTask {
+    min-height: 66px;
+  }
+  #cc #wb .gd .fgFoot button {
+    padding: 4px 6px;
+  }
+  #cc #wb .gd .fgFoot .fgMain {
+    font-size: 14px;
+  }
+  #wb .gd .gdBack {
+    width: 58px;
+  }
+  #wb .gd .gdPlay {
+    width: 80px;
+  }
+  #wb .gd .gdSide {
+    width: 92px;
+  }
+}
 @media (max-width: 1049px) and (min-height: 521px) {
   #cc:has(:is(.resident, .impactPanel, .dayPanel):not([hidden])) .ccCredit {
     bottom: calc(var(--sheet, 50%) + max(10px, env(safe-area-inset-bottom)) + 6px);
@@ -1125,8 +1150,8 @@
   #wb .gd .fgFoot {
     padding: 6px 12px 8px;
   }
-  #wb .gdTask {
-    min-height: 0;
+  #wb :is(.gdTask, .block .gdTask) {
+    min-height: 72px;
   }
   #wb .gd h2 {
     font-size: 17px;
@@ -1134,6 +1159,18 @@
   #cc #wb .fgFoot button,
   #cc #wb .gd .fgFoot button {
     min-height: 42px;
+  }
+  #cc #wb .gd .fgFoot button {
+    padding: 2px 6px;
+  }
+  #cc #wb .gd .fgFoot .fgMain {
+    font-size: 14px;
+  }
+  #wb .gd .gdBack {
+    width: 66px;
+  }
+  #wb .gd .gdPlay {
+    width: 86px;
   }
   #fgView {
     inset: 0 0 0 calc(42% + 8px);

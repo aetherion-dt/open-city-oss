@@ -1120,11 +1120,12 @@ export function residentStreet(renderer, topic, { id, map }, site, slots = 4) {
       }
       if (turn) camera.rotateOnWorldAxis(camera.up, turn)
       camera.updateProjectionMatrix()
-      if (
-        pixelWidth / renderer.getPixelRatio() >= 1050 ||
-        height / renderer.getPixelRatio() <= 520
-      )
-        camera.projectionMatrix.elements[8] = -0.21
+      // Beside the panel. On a phone held sideways the panel takes 42 %, so the
+      // four sites to choose from move further to the right.
+      const flat = height / renderer.getPixelRatio() <= 520
+      if (flat || pixelWidth / renderer.getPixelRatio() >= 1050)
+        camera.projectionMatrix.elements[8] =
+          flat && design && r.mapMode ? -0.43 : -0.21
       else camera.projectionMatrix.elements[9] = -0.35
       if (r?.film) {
         camera.projectionMatrix.elements[8] = 0

@@ -308,10 +308,10 @@ with sync_playwright() as play:
         assert read(page, 'answer') == before and page.locator('#map .dot').count() == 91
     page.context.close()
 
-    # 9. Three languages, four widths, light and dark.
+    # 9. Three languages, six widths, light and dark.
     titles = {}
     for lang in ('ko', 'en', 'ja'):
-        for width in (320, 360, 390, 820, 1440):
+        for width in (320, 360, 390, 600, 820, 1440):
             view = open_page(lang, width, 900, color_scheme='dark' if width == 390 else 'light')
             view.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
             text = view.inner_text('body')
@@ -332,6 +332,12 @@ with sync_playwright() as play:
             assert view.evaluate("[...document.querySelectorAll('#app select')].every(e => parseFloat(getComputedStyle(e).fontSize) >= 16)")
             cut = view.evaluate("[...document.querySelectorAll('.fell strong, .fell span, #until, #answer')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('.gauge, .panel').getBoundingClientRect().right).map(e => e.id)")
             assert not cut, (lang, width, cut)
+            # The title, the text, the cards and the source share one left and one right edge.
+            size, *edges = view.evaluate('''() => [getComputedStyle(document.getElementById('question')).fontSize,
+              ...['question', 'lead', 'board', 'credit'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, document.documentElement.clientWidth - r.right] })]''')
+            assert size == ('24px' if width >= 760 else '20px'), (lang, width, size)
+            assert all(abs(side - edges[0][0]) < 1 for pair in edges for side in pair), (lang, width, edges)
+            assert width > 600 or abs(edges[0][0] - 12) < 1, (lang, width, edges)
             titles[lang] = view.title()
             view.context.close()
     assert len(set(titles.values())) == 3

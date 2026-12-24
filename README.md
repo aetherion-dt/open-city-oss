@@ -4,7 +4,7 @@
 
 [**V161 · Full-resolution web and offline builds**](#web-hq)
 
-Explore public services, compare shade proposals and fly from a photograph into a 3D neighborhood. Open City runs in a WebGL 2 browser. Six districts work offline.
+Explore public services, compare shade proposals and fly from a photograph into a 3D neighborhood. Open City runs in a WebGL 2 browser. Six districts work offline. The first screen, the guides, the policy studio and the map are in English, Korean and [Japanese](https://city.atrn.ai/?lang=ja).
 
 [![Open City at sunset over Downtown Dubai](docs/images/open-city.jpg)](https://city.atrn.ai/?lang=en)
 

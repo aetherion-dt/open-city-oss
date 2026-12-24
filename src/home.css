@@ -528,6 +528,19 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* A still of the opening view, laid out like the camera until it is drawn. */
+#hmStill {
+  position: fixed;
+  inset: 0;
+  background: #7f9cb0 no-repeat calc(69.7vw - 105vh) 0 / 180vh 100vh;
+  transition: opacity 0.5s;
+}
+#hmStill.gone {
+  opacity: 0;
+}
+#journey:not(.landing) #hmStill {
+  display: none;
+}
 #welcome .hmScene {
   position: fixed;
   right: 24px;
@@ -552,6 +565,7 @@
   .hmPage {
     width: 100%;
   }
+  #hmStill,
   #welcome .hmScene {
     display: none;
   }
@@ -774,7 +788,8 @@ html[data-theme='light'] #boot {
 }
 /* On the first screen loading stays in a strip under the readable content. */
 #boot.oc-quiet {
-  inset: auto 0 0;
+  inset: auto auto 0 0;
+  width: 100%;
   display: block;
   padding: 10px 40px calc(12px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--oc-track);
@@ -789,6 +804,12 @@ html[data-theme='light'] #boot {
 }
 #boot.oc-quiet #oc-slow {
   pointer-events: auto;
+}
+@media (min-width: 1100px) {
+  /* Beside the column, the picture says itself that the 3D view is loading. */
+  #boot.oc-quiet {
+    width: min(680px, 50vw);
+  }
 }
 @media (max-width: 640px) {
   #boot.oc-quiet {

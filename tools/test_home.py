@@ -1,11 +1,13 @@
 """Check the first screen: while loading, by language, by width and on the way back."""
 
+import io
 import os
 import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import urlopen
+from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import sync_playwright, expect
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
@@ -15,6 +17,7 @@ html = urlopen(base).read()
 # The text of the page, then the 3D bundle that makes up most of its size.
 cut = html.index(b'id="cityScript"') + 400000
 rest = threading.Event()
+data = Path(__file__).parent.parent / "data"
 served = []
 # The way to the other projects: what it says and its full name.
 catalogue = {
@@ -118,6 +121,55 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     expect(page.locator("#fieldLinks")).to_be_visible()
     page.close()
+
+    # On a PC a still picture of the opening view stands in for the 3D scene.
+    # The scene takes over at the same place, and no text or button moves.
+    assert (data / "home-still.webp").stat().st_size <= 40 * 1024
+    for lang, loading, ready in [
+        ("ko", "3D 화면을 불러오는 중", "배경 · 두바이"),
+        ("en", "the 3D view is loading", "Background · 3D model"),
+        ("ja", "3D画面を読み込み中", "背景 · ドバイ"),
+    ]:
+        rest.clear()
+        page = visit(1440, 900)
+        page.goto(slow + "?lang=" + lang, wait_until="commit")
+        still = page.locator("#hmStill")
+        caption = page.locator(".hmScene")
+        expect(still).to_have_css("background-image", re.compile("image/webp"))
+        expect(caption).to_contain_text(loading)
+        boxes = """() => ['.hmScene', '#welcome h1', '#fieldLinks'].map((s) => {
+          const r = document.querySelector(s).getBoundingClientRect()
+          return [r.right, r.bottom, r.height]
+        })"""
+        # The strip with the progress leaves the picture and its text free.
+        strip = page.locator("#boot").bounding_box()
+        assert strip["x"] + strip["width"] <= caption.bounding_box()["x"], strip
+        page.wait_for_timeout(300)
+        places = page.evaluate(boxes)
+        before = page.screenshot(path=out / f"still-{lang}.png")
+        rest.set()
+        expect(still).to_have_class("gone", timeout=60000)
+        expect(caption).to_contain_text(ready)
+        expect(page.locator("#boot")).to_be_hidden(timeout=40000)
+        page.wait_for_timeout(700)
+        after = page.screenshot(path=out / f"scene-{lang}.png")
+        assert page.evaluate(boxes) == places
+        page.close()
+        first, second = (
+            Image.open(io.BytesIO(shot)).convert("L").crop((690, 70, 1430, 820))
+            for shot in (before, after)
+        )
+        inside = (12, 12, first.width - 12, first.height - 12)
+        gaps = {
+            (x, y): ImageStat.Stat(
+                ImageChops.difference(
+                    first.crop(inside), ImageChops.offset(second, x, y).crop(inside)
+                )
+            ).mean[0]
+            for x in (-8, -4, 0, 4, 8)
+            for y in (-8, -4, 0, 4, 8)
+        }
+        assert min(gaps, key=gaps.get) == (0, 0) and gaps[0, 0] < 10, gaps
 
     # The browser language decides first, then the visitor's own choice.
     for locale, title in [

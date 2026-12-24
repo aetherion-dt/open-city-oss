@@ -62,6 +62,9 @@ const posters = Object.fromEntries(
     [poster(topic + '-before'), poster(topic)],
   ]),
 )
+const still =
+  'data:image/webp;base64,' +
+  fs.readFileSync('data/home-still.webp').toString('base64')
 // The first screen is readable while the 3D bundle is still arriving.
 const firstScript = await interfaceScript('src/home.js', 'First')
 const campusScript = await interfaceScript('src/campus.js', 'Campus')
@@ -204,6 +207,8 @@ fs.writeFileSync(
         firstScript +
         '</script><script>First.posters(' +
         JSON.stringify(posters) +
+        ',' +
+        JSON.stringify(still) +
         ')</script>',
     )
     // The loading screen compares the received text with this length.

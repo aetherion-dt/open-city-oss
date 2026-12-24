@@ -16,6 +16,7 @@ const text = () => copy[root.lang] || copy.en
 const route = () => location.hash.split('/')
 let phase = 'download',
   auto = false,
+  drawn = false,
   images = {}
 
 function saved() {
@@ -161,6 +162,12 @@ function share() {
 }
 function state(kind = phase) {
   const words = text()
+  $('hmStill').classList.toggle('gone', drawn)
+  home.querySelector('.hmScene').textContent = drawn
+    ? words.scene
+    : ['failed', 'noWebgl'].includes(kind)
+      ? words.sceneStill
+      : words.sceneLoading
   const received = kind === 'download' ? share() : 1
   const failed = ['failed', 'noWebgl'].includes(kind)
   boot.classList.toggle('oc-error', failed)
@@ -219,6 +226,14 @@ document.addEventListener(
   },
   { once: true },
 )
+document.addEventListener(
+  'city:drawn',
+  () => {
+    drawn = true
+    state()
+  },
+  { once: true },
+)
 // Before the app starts, a chosen card only changes what loads next.
 addEventListener('hashchange', () => {
   if (phase === 'ready') {
@@ -260,7 +275,8 @@ new MutationObserver(say).observe(root, {
 say()
 
 // Pictures follow the text so that a slow connection shows the words first.
-export function posters(list) {
+export function posters(list, still) {
   images = list
+  $('hmStill').style.backgroundImage = `url(${still})`
   for (const frame of document.querySelectorAll('.hmPair')) fill(frame)
 }

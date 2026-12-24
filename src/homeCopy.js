@@ -110,6 +110,8 @@ export const copy = {
     source:
       '지도와 건물은 OpenStreetMap 자료입니다. 숫자는 모형으로 계산한 값이며 관측값이나 예보가 아닙니다.',
     scene: '배경 · 두바이 다운타운 3D 모형',
+    sceneLoading: '정지 화면 · 3D 화면을 불러오는 중',
+    sceneStill: '정지 화면 · 두바이 다운타운 모형',
     steps: {
       heat: [
         '지도에서 햇볕이 드는 길을 봅니다',
@@ -239,6 +241,8 @@ export const copy = {
     source:
       'Streets and buildings come from OpenStreetMap. Figures are calculated by a model. They are not measurements or forecasts.',
     scene: 'Background · 3D model of Downtown Dubai',
+    sceneLoading: 'Still picture · the 3D view is loading',
+    sceneStill: 'Still picture · model of Downtown Dubai',
     steps: {
       heat: [
         'See the sunlit paths on the map',
@@ -302,7 +306,7 @@ export const copy = {
     floodAsk: '通りにたまった水はどれだけ下がるでしょうか',
     busTag: 'バス',
     busName: 'バス路線を変える',
-    busAsk: '停留所に近くなる道、遠くなる道はどこでしょうか',
+    busAsk: 'バス停に近くなる道、遠くなる道はどこでしょうか',
     crowdTag: 'イベント',
     crowdName: '入場時間を分ける',
     crowdAsk: 'いちばん混む道はどれだけ空くでしょうか',
@@ -316,7 +320,7 @@ export const copy = {
     film: '街の上を飛ぶ',
     filmHint: '交通・日陰・浸水を3Dで',
     near: '街の地図',
-    nearHint: '停留所の路線と近くのイベント',
+    nearHint: 'バス停の路線と近くのイベント',
     makeGroup: '自分で配置する',
     makeHint: '施設を選んで置き、結果を比べます',
     design: '通りを変えてみる',
@@ -327,11 +331,11 @@ export const copy = {
     missionHint: '2つの政策を試します',
     studio: '政策ラボ',
     studioHint: '予算内で2つの案を比べます',
-    stops: '店と公共施設がどちらも150m以内にある停留所',
+    stops: '店と公共施設がどちらも150m以内にあるバス停',
     workGroup: '役割別の画面',
     workHint: '市民、都市計画、防災、管理者',
     citizen: '市民',
-    citizenHint: '停留所や駅から遠い道',
+    citizenHint: 'バス停や駅から遠い道',
     planner: '都市計画',
     plannerHint: '日よけと休憩所の位置',
     response: '防災',
@@ -366,6 +370,8 @@ export const copy = {
     source:
       '地図と建物はOpenStreetMapのデータです。数値はモデルで計算した値で、観測値や予報ではありません。',
     scene: '背景 · ドバイ中心部の3Dモデル',
+    sceneLoading: '静止画 · 3D画面を読み込み中',
+    sceneStill: '静止画 · ドバイ中心部のモデル',
     steps: {
       heat: [
         '地図で日なたの道を見ます',
@@ -380,7 +386,7 @@ export const copy = {
         '地図で結果を確かめます',
       ],
       bus: [
-        '地図で停留所に近い道を見ます',
+        '地図でバス停に近い道を見ます',
         'その通りへ下ります',
         '路線を変えて前後を比べます',
         '地図で結果を確かめます',

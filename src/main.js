@@ -492,7 +492,8 @@ function countStops() {
 }
 homeDistrict.addEventListener('change', countStops)
 countStops()
-let landing = false
+let landing = false,
+  landed
 for (const [id, src] of Object.entries({ sinCover, sfCover, selCover }))
   $(id).src = src
 function landingMode(on) {
@@ -509,7 +510,8 @@ function landingMode(on) {
 }
 function coverScene(now) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const time = reduced ? 0 : now * 0.001
+  // The camera starts from the view of the still picture it replaces.
+  const time = reduced ? 0 : (now - (landed ??= now)) * 0.001
   const key = [W, H, Math.floor(time * 15)].join('_')
   if (key === section.lastFrame) return
   section.lastFrame = key
@@ -534,6 +536,7 @@ function coverScene(now) {
   reveal.value = 1
   U.flow.value = 1
   paint()
+  document.dispatchEvent(new Event('city:drawn'))
 }
 // The first screen is already visible, so it must not be hidden and shown again.
 function enter(home = false) {

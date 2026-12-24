@@ -105,4 +105,12 @@ with sync_playwright() as p:
         if code == "sel":
             page.click(".cvHead .themeSwitch")
         snap("mobile-" + code)
-    print("PASS civic actions and four districts")
+    for name, word in [("ja", "最初へ"), ("ko", "처음으로"), ("en", "Home")]:
+        box = page.locator("#civic .cvLang").bounding_box()
+        assert box and box["width"] >= 40 and box["x"] + box["width"] <= 390, box
+        page.select_option("#cvTongue", name)
+        page.wait_for_url(
+            lambda url: url.endswith("?lang=" + name + "#lab/7/12/nyc/policy")
+        )
+        expect(page.locator("#civic .cvHome")).to_contain_text(word)
+    print("PASS civic actions, four districts and the language menu on a phone")

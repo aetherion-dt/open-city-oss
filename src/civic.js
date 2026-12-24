@@ -142,13 +142,14 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     .map(([k, n]) => '<option value="' + k + '">' + n + '</option>')
     .join(
       '',
-    )}</select><span class="cvLangs">${Object.keys(languages)
-    .filter((k) => k !== tongue)
+    )}</select><label class="cvLang"><span aria-hidden="true">${tongue.toUpperCase()}</span><select id="cvTongue" aria-label="${t('언어', 'Language', '言語')}">${Object.entries(
+    languages,
+  )
     .map(
-      (k) =>
-        `<a class="cvLang" lang="${k}" href="?lang=${k}${link()}" aria-label="${languages[k]}">${k.toUpperCase()}</a>`,
+      ([k, name]) =>
+        `<option value="${k}" lang="${k}"${k === tongue ? ' selected' : ''}>${name}</option>`,
     )
-    .join('')}</span><button class="themeSwitch"></button></div>
+    .join('')}</select></label><button class="themeSwitch"></button></div>
  <div class="cvLayout"><div id="cvStage">
  <canvas id="cvMap" aria-label="${t('보행로와 시설 지도', 'Walks and amenities', '歩道と施設の地図')}"></canvas>
  <div class="cvBar"><select id="cvMetric" aria-label="${t('지도에 칠할 값', 'Layer', '地図に塗る値')}"><option value="shade">${t('보행로 그늘', 'Path shade', '歩道の日陰')}</option><option value="transit">${t('교통 접근성', 'Transit access', '公共交通への近さ')}</option><option value="public">${t('편의 접근성', 'Amenity access', '生活施設への近さ')}</option><option value="cool">${t('가상 쉼터', 'Trial centers', '仮の涼み所')}</option></select><button id="cvGrid" aria-pressed="true">${t('50m 격자', '50 m grid', '50 m格子')}</button><button id="cvVolume">3D</button></div>
@@ -176,8 +177,13 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
  </div></div>`
   document.body.append(root)
   // Changing the language keeps the view that is open.
+  let view = link()
   const keep = (path) => {
-    for (const a of root.querySelectorAll('.cvLang')) a.hash = path
+    view = path
+  }
+  $('Tongue').onchange = ({ target }) => {
+    location.href = '?lang=' + target.value + view
+    target.value = tongue
   }
   syncTheme()
   const stage = $('Stage'),

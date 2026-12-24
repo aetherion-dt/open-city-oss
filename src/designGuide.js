@@ -29,7 +29,7 @@ export function designGuide(ui, renderer, t, paint, city) {
   )
   const names = t(
     ['지우기', '나무', '그늘막', '벤치', '정류장', '의견'],
-    ['Erase', 'Tree', 'Canopy', 'Bench', 'Bus stop', 'Note'],
+    ['Erase', 'Tree', 'Canopy', 'Bench', 'Stop', 'Note'],
     ['消す', '木', '日よけ', 'ベンチ', 'バス停', '意見'],
   )
   const stages = t(

@@ -385,7 +385,7 @@ with sync_playwright() as play:
               ...['question', 'lead', 'board', 'credit'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, document.documentElement.clientWidth - r.right] })]''')
             assert size == ('24px' if width >= 760 else '20px'), (lang, width, size)
             assert all(abs(side - edges[0][0]) < 1 for pair in edges for side in pair), (lang, width, edges)
-            assert width > 600 or abs(edges[0][0] - 12) < 1, (lang, width, edges)
+            assert abs(edges[0][0] - max(min(width * .03, 36), 12) - max(width - 1312, 0) / 2) < 1, (lang, width, edges)
             titles[lang] = view.title()
             view.context.close()
     assert len(set(titles.values())) == 3

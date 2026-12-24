@@ -5,11 +5,13 @@ import sample from '../data/multiview.json'
 import first from '../data/address.jpg'
 import second from '../data/validation.jpg'
 import { facadeLayer, tint } from './facades'
-const tr = (ko, en) => (document.documentElement.lang === 'ko' ? ko : en)
+import { words as tr } from './locale.js'
 const letter = (i) => String.fromCharCode(65 + i)
 const base =
   'https://commons.wikimedia.org/wiki/File:Dubai,_view_from_The_Hotel_Address_-_panoramio_-_7777777kz'
-const credits = `<a href="${base}.jpg" target="_blank" rel="noopener">A</a> + <a href="${base}_(1).jpg" target="_blank" rel="noopener">B</a> © 7777777kz · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · projected`
+const projected = () => ' · ' + tr('모델에 투영', 'projected', 'モデルに投影')
+const credits = () =>
+  `<a href="${base}.jpg" target="_blank" rel="noopener">A</a> + <a href="${base}_(1).jpg" target="_blank" rel="noopener">B</a> © 7777777kz · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>${projected()}`
 
 export function openViews({
   city,
@@ -31,20 +33,20 @@ export function openViews({
   dlg.setAttribute('translate', 'no')
   dlg.setAttribute('aria-labelledby', 'mvTitle')
   dlg.innerHTML = `<div class="mvTop">
- <div><span>◇　AETHERION　 /　 ${multi ? region.id.toUpperCase() : 'DUBAI'}</span><h2 id="mvTitle">${tr('다중 사진 정합', 'Multi-view alignment')}</h2></div>
+ <div><span>◇　AETHERION　 /　 ${multi ? region.id.toUpperCase() : 'DUBAI'}</span><h2 id="mvTitle">${tr('다중 사진 정합', 'Multi-view alignment', '複数写真の位置合わせ')}</h2></div>
  <div class="mvActions">
- ${local || multi ? `<button id="mvUpload">${tr('사진 2–4장 열기', 'Open 2–4 photos')}</button><input type="file" accept="image/*" multiple hidden id="mvFiles">` : ''}
- ${multi ? '<button id="mvEdges">' + tr('윤곽 보기', 'Roof lines') + '</button>' : ''}<button id="mvExtract">PNG ↓</button><button id="mvReport">JSON ↓</button>
- <button id="mvClose" aria-label="${tr('닫기', 'Close')}">×</button></div></div>
+ ${local || multi ? `<button id="mvUpload">${tr('사진 2–4장 열기', 'Open 2–4 photos', '写真を2–4枚開く')}</button><input type="file" accept="image/*" multiple hidden id="mvFiles">` : ''}
+ ${multi ? '<button id="mvEdges">' + tr('윤곽 보기', 'Roof lines', '輪郭を見る') + '</button>' : ''}<button id="mvExtract">PNG ↓</button><button id="mvReport">JSON ↓</button>
+ <button id="mvClose" aria-label="${tr('닫기', 'Close', '閉じる')}">×</button></div></div>
  <div id="mvNote" role="status"></div>
  <div id="mvContours" hidden></div><div class="mvPanel">
  <div class="mvCards"></div>
  <div class="mvRight"><div class="mvStats"></div>
  <div class="mvControls">
- <button id="mvPlay" aria-label="${tr('시점 이동 재생 또는 정지', 'Play or pause camera move')}">▶</button>
- <input id="mvTime" type="range" min="0" max="1000" value="500" aria-label="${tr('사진 사이 시점', 'Viewpoint between photographs')}">
- <button id="mvColor">${tr('사진별 색상', 'Source colors')}</button></div>
- <label class="mvControls">${tr('외벽 투영', 'Wall projection')}<input id="mvMix" type="range" min="0" max="100" value="82"><output id="mvPercent">82%</output></label>
+ <button id="mvPlay" aria-label="${tr('시점 이동 재생 또는 정지', 'Play or pause camera move', '視点の移動を再生・停止')}">▶</button>
+ <input id="mvTime" type="range" min="0" max="1000" value="500" aria-label="${tr('사진 사이 시점', 'Viewpoint between photographs', '写真の間の視点')}">
+ <button id="mvColor">${tr('사진별 색상', 'Source colors', '写真ごとの色')}</button></div>
+ <label class="mvControls">${tr('외벽 투영', 'Wall projection', '外壁への投影')}<input id="mvMix" type="range" min="0" max="100" value="82"><output id="mvPercent">82%</output></label>
  </div></div>
  <div class="mvFooter"><span id="mvCredit"></span> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></div>`
   const get = (id) => dlg.querySelector('#' + id)
@@ -73,6 +75,7 @@ export function openViews({
     tr(
       '건물을 누르면 선택한 사진을 확인할 수 있습니다.',
       'Select a building to inspect its source.',
+      '建物を押すと、使った写真が分かります。',
     )
   function note(s) {
     get('mvNote').textContent = s
@@ -201,14 +204,14 @@ export function openViews({
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 4000)
   }
-  get('mvExtract').textContent = tr('외벽 추출', 'Extract wall')
+  get('mvExtract').textContent = tr('외벽 추출', 'Extract wall', '外壁を抽出')
   get('mvExtract').onclick = () => {
     pause()
     const sheet = document.createElement('dialog')
     sheet.id = 'wallSheet'
-    sheet.innerHTML = `<form method="dialog"><strong>${tr('외벽 미리보기', 'Wall preview')}</strong><button aria-label="${tr('닫기', 'Close')}">×</button></form>
-    <select aria-label="${tr('건물 선택', 'Building')}"></select><div></div>
-    <p>${tr('지도 형상으로 자른 사진입니다. 촬영 시기와 위치에 따라 배경이 섞일 수 있습니다.', 'Map-based crop. Changes over time and alignment errors may include background.')}</p>
+    sheet.innerHTML = `<form method="dialog"><strong>${tr('외벽 미리보기', 'Wall preview', '外壁のプレビュー')}</strong><button aria-label="${tr('닫기', 'Close', '閉じる')}">×</button></form>
+    <select aria-label="${tr('건물 선택', 'Building', '建物を選ぶ')}"></select><div></div>
+    <p>${tr('지도 형상으로 자른 사진입니다. 촬영 시기와 위치에 따라 배경이 섞일 수 있습니다.', 'Map-based crop. Changes over time and alignment errors may include background.', '地図の形で切り抜いた写真です。撮影の時期や位置によって背景が混ざることがあります。')}</p>
     <small></small><a>PNG ↓</a>`
     dlg.append(sheet)
     const choose = sheet.querySelector('select'),
@@ -235,6 +238,7 @@ export function openViews({
         preview.textContent = tr(
           '보이는 외벽이 부족합니다.',
           'Insufficient visible area.',
+          '見える外壁が足りません。',
         )
         return
       }
@@ -249,9 +253,9 @@ export function openViews({
           ? multi
             ? 'CC0'
             : '7777777kz · CC BY 3.0'
-          : tr('사용자 사진', 'Your photo')) +
+          : tr('사용자 사진', 'Your photo', '自分の写真')) +
         ' · ' +
-        tr('출처 링크는 JSON 참조', 'Source links in JSON')
+        tr('출처 링크는 JSON 참조', 'Source links in JSON', '出典のリンクはJSONを参照')
       download.download =
         'wall-' +
         map.b[selected][0] +
@@ -289,8 +293,8 @@ export function openViews({
       (map.b[id][1] || 'ID ' + map.b[id][0]) +
         '　·　' +
         (n
-          ? tr('선택한 사진 ', 'Source ') + letter(n - 1)
-          : tr('기본 외벽', 'Model material')),
+          ? tr('선택한 사진 ', 'Source ', '使った写真 ') + letter(n - 1)
+          : tr('기본 외벽', 'Model material', '基本の外壁')),
     )
   }
   dlg.addEventListener('click', pick)
@@ -331,6 +335,7 @@ export function openViews({
       key.textContent = tr(
         '민트 · 지도 옥상선　 주황 · 사진 윤곽',
         'Mint · mapped roofs　 Orange · photograph',
+        'ミント・地図の屋上線　 オレンジ・写真の輪郭',
       )
       box.append(key)
     }
@@ -389,7 +394,7 @@ export function openViews({
     for (const [i, shot] of shots.entries()) {
       const card = document.createElement('button')
       card.style.setProperty('--source', tint(i))
-      card.innerHTML = `<img alt=""><b>${letter(i)}</b><span>${layer.counts[i]}${tr('개 형상', ' parts')}</span>`
+      card.innerHTML = `<img alt=""><b>${letter(i)}</b><span>${layer.counts[i]}${tr('개 형상', ' parts', '件の形状')}</span>`
       card.querySelector('img').src = shot.image
       card.onclick = () => {
         pause()
@@ -405,14 +410,15 @@ export function openViews({
       diagnostics = { evidence, edits, confidence, region: region.id }
       const total = evidence.reduce((n, v) => n + v.columns, 0),
         passed = evidence.reduce((n, v) => n + v.within5Percent, 0)
-      stats.innerHTML = `<strong>${tr('윤곽 일치', 'Skyline fit')} ${passed}/${total}</strong> · <b>${confidence === 'strong' ? tr('근거 충분', 'Supported') : tr('근거 제한', 'Limited')}</b><small>${tr('화면 높이 5% 이내 · 임시 높이 보정', 'Within 5% of frame height · height trials')} ${edits.length} · ${tr('실측 미검증', 'No survey')}</small>`
+      stats.innerHTML = `<strong>${tr('윤곽 일치', 'Skyline fit', '輪郭の一致')} ${passed}/${total}</strong> · <b>${confidence === 'strong' ? tr('근거 충분', 'Supported', '根拠十分') : tr('근거 제한', 'Limited', '根拠は限定的')}</b><small>${tr('화면 높이 5% 이내 · 임시 높이 보정', 'Within 5% of frame height · height trials', '画面の高さの5%以内・仮の高さ補正')} ${edits.length} · ${tr('실측 미검증', 'No survey', '実測では未検証')}</small>`
     } else
-      stats.innerHTML = `<strong>${shots.length === 2 ? good[0].count.toLocaleString('en-US') + ' ' + tr('대응점', 'matches') : good.length + ' / ' + pairs.length + ' ' + tr('사진 쌍 통과', 'pairs passed')}</strong> · ${shots.length === 2 ? tr('양방향 중앙값', 'Symmetric median') : tr('최대 중앙값', 'Worst accepted median')} <b>${worst.toFixed(2)} px</b><small>${tr('긴 변 1,500px 기준 · 같은 지도에 대한 비교이며 위치 정확도는 미검증', '1,500 px long edge · shared map, no surveyed accuracy')}</small>`
+      stats.innerHTML = `<strong>${shots.length === 2 ? good[0].count.toLocaleString('en-US') + ' ' + tr('대응점', 'matches', '対応点') : good.length + ' / ' + pairs.length + ' ' + tr('사진 쌍 통과', 'pairs passed', '組の写真が合格')}</strong> · ${shots.length === 2 ? tr('양방향 중앙값', 'Symmetric median', '双方向の中央値') : tr('최대 중앙값', 'Worst accepted median', '最大の中央値')} <b>${worst.toFixed(2)} px</b><small>${tr('긴 변 1,500px 기준 · 같은 지도에 대한 비교이며 위치 정확도는 미검증', '1,500 px long edge · shared map, no surveyed accuracy', '長い辺1,500pxが基準・同じ地図との比較で、位置の正確さは未検証')}</small>`
     get('mvCredit').innerHTML = demo
       ? multi
-        ? '<a href="https://commons.wikimedia.org/wiki/File:Marina-bay-sands-wikipedia.jpg" target="_blank" rel="noopener">ToNameOrNotToName</a> + <a href="https://commons.wikimedia.org/wiki/File:Singapore_Marina_Bay_Sands_Front_View.JPG" target="_blank" rel="noopener">C1815</a> · CC0 · projected'
-        : credits
-      : tr('내 사진 · 이 기기에서 처리', 'Local photos · on device')
+        ? '<a href="https://commons.wikimedia.org/wiki/File:Marina-bay-sands-wikipedia.jpg" target="_blank" rel="noopener">ToNameOrNotToName</a> + <a href="https://commons.wikimedia.org/wiki/File:Singapore_Marina_Bay_Sands_Front_View.JPG" target="_blank" rel="noopener">C1815</a> · CC0' +
+          projected()
+        : credits()
+      : tr('내 사진 · 이 기기에서 처리', 'Local photos · on device', '自分の写真・この端末で処理')
     note(hint())
     draw()
   }
@@ -427,41 +433,47 @@ export function openViews({
           tr(
             '겹치는 사진 2~4장을 선택하세요.',
             'Choose 2–4 overlapping photos.',
+            '重なりのある写真を2〜4枚選んでください。',
           ),
         )
       const errors = {
         size: tr(
           '한 장 24MB, 합계 48MB 이하로 선택하세요.',
           'Maximum 24 MB per photo, 48 MB total.',
+          '1枚24MB、合計48MB以下で選んでください。',
         ),
         duplicate: tr(
           '같은 시점이 있습니다. 각도가 다른 사진을 선택하세요.',
           'Duplicate viewpoint. Try different angles.',
+          '同じ視点があります。角度の違う写真を選んでください。',
         ),
         overlap: tr(
           '사진 사이에 검증 가능한 공통 영역이 부족합니다.',
           'Insufficient verified overlap between views.',
+          '写真の間に、検証できる共通の範囲が足りません。',
         ),
         location: tr(
           '두바이 기준 사진과 맞지 않는 사진이 있습니다.',
           'A photo could not be localized against the Dubai references.',
+          'ドバイの基準写真と合わない写真があります。',
         ),
       }
       if (multi) {
         lock(true)
         pause()
-        note(tr('사진 윤곽 분석 중…', 'Matching skylines…'))
+        note(tr('사진 윤곽 분석 중…', 'Matching skylines…', '写真の輪郭を分析中…'))
         try {
           const group = await regionalViews(region, files)
           if (!disposed) await setViews(group, false)
         } catch (e) {
           note(
             e.message === 'size'
-              ? tr('16MB 이하 JPG를 선택하세요.', 'Use JPEG files up to 16 MB.')
+              ? tr('16MB 이하 JPG를 선택하세요.', 'Use JPEG files up to 16 MB.', '16MB以下のJPGを選んでください。')
               : errors[e.message] ||
                   tr(
                     '하늘과 옥상선이 선명한 사진이 필요합니다.',
                     'No reliable skyline match.',
+                    '空と屋上線がはっきりした写真が必要です。',
                   ),
           )
         } finally {
@@ -478,6 +490,7 @@ export function openViews({
         tr(
           '두바이 사진의 시점과 공통 지점을 확인하고 있습니다…',
           'Checking Dubai viewpoints and shared features…',
+          'ドバイの写真の視点と共通の地点を確認しています…',
         ),
       )
       try {
@@ -494,12 +507,12 @@ export function openViews({
         if (!r.ok)
           return note(
             errors[reply.error] ||
-              tr('사진을 읽지 못했습니다.', 'Unable to read the photos.'),
+              tr('사진을 읽지 못했습니다.', 'Unable to read the photos.', '写真を読み込めませんでした。'),
           )
         await setViews(reply, false)
       } catch {
         if (!disposed)
-          note(tr('로컬 분석을 완료하지 못했습니다.', 'Local analysis failed.'))
+          note(tr('로컬 분석을 완료하지 못했습니다.', 'Local analysis failed.', 'ローカルの分析を完了できませんでした。'))
       } finally {
         if (!disposed) lock(false)
       }
@@ -519,18 +532,20 @@ export function openViews({
     exit()
   }
   lock(true)
-  note(tr('외벽 가시 범위를 계산하고 있습니다…', 'Computing wall visibility…'))
+  note(tr('외벽 가시 범위를 계산하고 있습니다…', 'Computing wall visibility…', '外壁の見える範囲を計算しています…'))
   if (multi && region.id !== 'sin') {
     lock(false)
     note(
       tr(
         '같은 건물이 보이는 주간 JPG 2~4장 · 지상 2m, 28mm 기준',
         'Choose 2–4 overlapping daytime JPEGs · 2 m eye, 28 mm default',
+        '同じ建物が写った昼のJPGを2〜4枚・地上2m、28mmが基準',
       ),
     )
     stats.textContent = tr(
       '사진은 브라우저에서 처리합니다.',
       'Photos stay in this browser.',
+      '写真はブラウザーの中で処理します。',
     )
     paint()
     return
@@ -550,7 +565,7 @@ export function openViews({
   )
     .catch(() =>
       note(
-        tr('3D 사진을 준비하지 못했습니다.', 'Unable to prepare projections.'),
+        tr('3D 사진을 준비하지 못했습니다.', 'Unable to prepare projections.', '3Dの写真を準備できませんでした。'),
       ),
     )
     .finally(() => {

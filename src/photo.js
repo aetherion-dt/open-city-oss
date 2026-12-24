@@ -187,7 +187,7 @@ export function photoStudio({
       `<section id="photoDesk">
     <div id="takeTitle"><strong>${mapOnly ? 'CITY / FLIGHT' : 'PHOTO / 3D'}</strong><span></span><small>${text} · ${bearing.toFixed(1)}° · ${route.launch.toFixed(1)} m${route.launch > pose.y ? ' · 건물 높이 보정' : ''}</small>
     <small>${lat.toFixed(5)}, ${lon.toFixed(5)} · ${mapOnly ? '가상 시점' : '추정값'} · ${route.rotation > 0 ? '좌' : '우'} 선회</small></div>
-    <button class="language" type="button">EN</button><button id="takeExit">닫기 ×</button>
+    <label class="language" translate="no"></label><button id="takeExit">닫기 ×</button>
     <div id="takeBar"><div id="takeSplit" hidden><label>실사<input id="splitFraction" type="range" min="0" max="1" step=".005" value=".5">3D</label></div>
     <div class="takeLine"><button id="takePlay"></button><input aria-label="비행 시점" type="range" step=".01" min="0" max="18" id="takeTime"><span id="timeText"></span><button id="takeCompare" ${mapOnly ? 'hidden' : ''}>실사 비교</button><button id="takeCheck" ${mapOnly ? 'hidden' : ''}>정합 검증</button><button id="takeExport">영상 저장 ↓</button></div>
     <div class="takeCredit">${demo ? credits + ' · ' : ''}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · OpenFreeMap · © OpenMapTiles${region.grade ? ' · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen · USGS</a>' : ''}</div></div></section>`,

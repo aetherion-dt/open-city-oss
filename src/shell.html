@@ -13,9 +13,9 @@
 <canvas id="view"></canvas>
 <div id="shade"></div>
 <div id="ui">
-<header><a href="#" class="brand" aria-label="Open City home"><svg viewBox="0 0 38 34" width="35" height="32" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 30 18 3l16 27H18l-4-7h12M9 30l9-15 2 3"/></svg>AETHERION</a>
+<header><a href="#" class="brand" aria-label="Open City 처음 화면"><svg viewBox="0 0 38 34" width="35" height="32" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 30 18 3l16 27H18l-4-7h12M9 30l9-15 2 3"/></svg>AETHERION</a>
 <div class="sep"></div><span class="series">URBAN ATLAS &nbsp; / &nbsp; 01</span>
-<div class="right"><button class="language" type="button">EN</button><button type="button" class="themeSwitch"></button><a href="#lab" class="labLink">도시 분석</a><a class="labLink atlasLink" href="#atlas">도시 선택</a><button id="window">실사 → 3D</button><button class="outline" id="info">ⓘ &nbsp;지도 정보</button><button id="hide" title="화면만 보기 (H)" aria-label="화면만 보기">⛶</button></div></header>
+<div class="right"><label class="language" translate="no"></label><button type="button" class="themeSwitch"></button><a href="#lab" class="labLink">도시 분석</a><a class="labLink atlasLink" href="#atlas">도시 선택</a><button id="window">실사 → 3D</button><button class="outline" id="info">ⓘ &nbsp;지도 정보</button><button id="hide" title="화면만 보기 (H)" aria-label="화면만 보기">⛶</button></div></header>
 <section id="headline"><div class="tag"><i></i> UNITED ARAB EMIRATES</div><h1>Downtown<br><em>Dubai</em></h1><div id="coords">25°11′50″ N &nbsp; 55°16′28″ E</div></section>
 <div id="pins"></div>
 <div id="switch"><div class="btns"><button data-light="1">낮</button><button class="on" data-light="0.10">노을</button><button data-light="-1">야경</button></div>
@@ -40,7 +40,7 @@
 </dialog>
 <section id="journey" hidden>
 <div id="hmStill" aria-hidden="true"></div>
-<header><a class="hmBack" href="#" translate="no">← 처음으로</a><a href="#" class="brand" aria-label="Open City home"><svg viewBox="0 0 38 34" width="35" height="32" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 30 18 3l16 27H18l-4-7h12M9 30l9-15 2 3"/></svg>AETHERION</a>
+<header><a class="hmBack" href="#" translate="no">← 처음으로</a><a href="#" class="brand" aria-label="Open City 처음 화면"><svg viewBox="0 0 38 34" width="35" height="32" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 30 18 3l16 27H18l-4-7h12M9 30l9-15 2 3"/></svg>AETHERION</a>
 <div class="sep"></div><span class="series">OPEN CITY</span>
 <div class="right"><a class="hmSite" id="hmCatalog" href="https://labs.atrn.ai/?lang=ko" aria-label="에테리온 오픈소스" translate="no">← 오픈소스</a><a class="hmSite" href="https://atrn.ai/" translate="no">Aetherion ↗</a><select id="homeLanguage" aria-label="Language" translate="no"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select><button type="button" class="themeSwitch"></button><a href="#lab" class="labLink">도시 분석</a><a class="labLink atlasLink" href="#atlas">도시 선택</a><button id="photo" hidden>＋ 사진 열기</button><button id="compare">실사 비교</button><button id="explore">자유 탐색 ↗</button></div></header>
 <main id="welcome" hidden translate="no">
@@ -111,7 +111,7 @@
 <div id="transport">
 <button id="verifyDubai">◎ &nbsp;정합 검증</button><div id="sceneLabel">더 어드레스에서 본 두바이</div>
 <div class="rail"><button id="toggle">Ⅱ</button><input aria-label="영상 재생 위치" type="range" id="scrub" min="0" max="20" step="0.01" value="0"><output id="seconds"></output></div>
-<div class="attribution"><span id="original"><a href="https://commons.wikimedia.org/wiki/File:Dubai,_view_from_The_Hotel_Address_-_panoramio_-_7777777kz.jpg" rel="noopener" target="_blank">Photo © 7777777kz</a> · <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a> (cropped &amp; projected)</span> &nbsp; · &nbsp; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
+<div class="attribution"><span id="original"><a href="https://commons.wikimedia.org/wiki/File:Dubai,_view_from_The_Hotel_Address_-_panoramio_-_7777777kz.jpg" rel="noopener" target="_blank">Photo © 7777777kz</a> · <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a> (잘라서 투영)</span> &nbsp; · &nbsp; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
 </section>
 <!--first-->
 <dialog id="upload">

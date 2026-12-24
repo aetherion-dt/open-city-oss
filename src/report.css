@@ -275,6 +275,10 @@
   color: #415e6f;
   word-break: keep-all;
 }
+:lang(ja) .folioNotes {
+  word-break: normal;
+  word-break: auto-phrase;
+}
 .folioNotes strong {
   color: #9a431d;
 }

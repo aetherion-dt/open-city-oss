@@ -23,7 +23,7 @@ const $ = (id) => document.getElementById(id)
 export function openAtlas() {
   const dialog = document.createElement('dialog')
   dialog.id = 'cities'
-  dialog.innerHTML = `<section><button class="language" type="button">EN</button><button id="dismiss" aria-label="닫기">×</button>
+  dialog.innerHTML = `<section><label class="language" translate="no"></label><button id="dismiss" aria-label="닫기">×</button>
  <small>AETHERION &nbsp; / &nbsp; OPEN CITY &nbsp; 73</small>
  <h2>도시 선택</h2><button type="button" id="atlasPlaces">⌕ &nbsp;건물 검색 · 관심 시점</button>
  <div class="cityGrid">${cities.map((c) => `<a href="${c.id === 'sf' ? '#lab/7/22/sf/relief' : '#lab/7//' + c.id}" data-city="${c.id}"><strong>${c.name}</strong><span>${c.terrain ? '지형 비행 · ' : ''}${c.map.b.length.toLocaleString('en-US')}개 형상 &nbsp; ↗</span></a>`).join('')}<a href="#lab/7/12/sin/photo" id="marinaTour"><strong>사진 → 3D 비행</strong><span>싱가포르 · 18초 &nbsp; ▶</span></a></div>

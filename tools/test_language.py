@@ -87,14 +87,29 @@ with sync_playwright() as driver:
         for tab in [7, 8, 9, 10, 11, 12, 18]:
             page.click(f'[data-page="{tab}"]')
             check("lab" + str(tab))
+        # Every text of the study follows the menu, and the view stays.
+        where = page.evaluate("location.hash")
+        menu = page.locator("#labTools .language select")
+        for name, home in [("ja", "← 最初へ"), ("ko", "← 처음으로"), ("en", "← Home")]:
+            menu.select_option(name)
+            expect(page.locator("#labHome")).to_have_text(home)
+            expect(menu).to_have_value(name)
+            assert page.evaluate("location.hash") == where
+            korean = page.locator("#labTop, #work").evaluate_all(
+                "nodes => nodes.some((e) => /[가-힣]/.test(e.innerText.replace('한국어', '')))"
+            )
+            assert korean == (name == "ko"), name
         page.goto(base + "/?lang=en#lab/7/12/sin/photo")
         page.wait_for_selector("#takeTime")
         page.locator("#takeTime").fill("8.72")
         check("flight")
-        page.click("#photoDesk .language")
-        expect(page.locator("#takeTime")).to_have_value("8.72")
-        expect(page.locator("#takeExport")).to_contain_text("영상 저장")
-        page.click("#photoDesk .language")
+        # The moment on the route stays when the language changes.
+        menu = page.locator("#photoDesk .language select")
+        for name, save in [("ja", "動画を保存"), ("ko", "영상 저장"), ("en", "Save video")]:
+            menu.select_option(name)
+            expect(page.locator("#takeExport")).to_contain_text(save)
+            expect(page.locator("#takeTime")).to_have_value("8.72")
+            assert f"lang={name}" in page.url, page.url
         page.click("#takeExport")
         check("save")
         page.close()

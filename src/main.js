@@ -8,7 +8,8 @@ import demoPoints from '../data/validation.json'
 import demoPhoto from '../data/validation.jpg'
 import reference from '../data/view.json'
 import { showLibrary } from './library'
-import './language'
+import { local as translated } from './language'
+import { words } from './locale.js'
 import sinCover from '../data/preview-sin.jpg'
 import sfCover from '../data/preview-sf.jpg'
 import selCover from '../data/preview-sel.jpg'
@@ -600,14 +601,16 @@ function photoRequest(load, done) {
   if ($('photoWait')?.open) return
   const dialog = document.createElement('dialog')
   dialog.id = 'photoWait'
-  const en = document.documentElement.lang !== 'ko'
   const message = document.createElement('p'),
     retry = document.createElement('button'),
     cancel = document.createElement('button')
   message.setAttribute('role', 'status')
-  retry.textContent = en ? 'Retry' : '다시 시도'
-  cancel.textContent = en ? 'Cancel' : '취소'
-  dialog.setAttribute('aria-label', en ? 'Original photo' : '원본 사진')
+  retry.textContent = words('다시 시도', 'Retry', 'もう一度')
+  cancel.textContent = words('취소', 'Cancel', 'キャンセル')
+  dialog.setAttribute(
+    'aria-label',
+    words('원본 사진', 'Original photo', '元の写真'),
+  )
   let attempt, timer
   function stopRequest() {
     clearTimeout(timer)
@@ -627,14 +630,18 @@ function photoRequest(load, done) {
     const job = (attempt = new AbortController())
     retry.hidden = true
     cancel.focus()
-    message.textContent = en
-      ? 'Loading full-resolution photo…'
-      : '원본 사진을 불러오고 있습니다…'
+    message.textContent = words(
+      '원본 사진을 불러오고 있습니다…',
+      'Loading full-resolution photo…',
+      '元の写真を読み込んでいます…',
+    )
     timer = setTimeout(() => {
       if (!job.signal.aborted && dialog.open) {
-        message.textContent = en
-          ? 'The photo is taking longer than usual. Keep waiting or retry.'
-          : '사진을 불러오는 데 시간이 걸리고 있습니다. 기다리거나 다시 시도하세요.'
+        message.textContent = words(
+          '사진을 불러오는 데 시간이 걸리고 있습니다. 기다리거나 다시 시도하세요.',
+          'The photo is taking longer than usual. Keep waiting or retry.',
+          '写真の読み込みに時間がかかっています。待つか、もう一度試してください。',
+        )
         retry.hidden = false
       }
     }, 10000)
@@ -644,9 +651,11 @@ function photoRequest(load, done) {
     } catch {
       if (job.signal.aborted || !dialog.open) return
       clearTimeout(timer)
-      message.textContent = en
-        ? 'Could not load the photo. Check your connection and retry.'
-        : '사진을 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 시도하세요.'
+      message.textContent = words(
+        '사진을 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 시도하세요.',
+        'Could not load the photo. Check your connection and retry.',
+        '写真を読み込めませんでした。接続を確認して、もう一度試してください。',
+      )
       retry.hidden = false
       retry.focus()
       return
@@ -695,7 +704,7 @@ function inspectPhoto(sample, image) {
     ? demoPoints
     : current || { ...reference, width: 1200, height: 800 }
   const credits = sample
-    ? author.replace('7777777kz.jpg', '7777777kz_(1).jpg')
+    ? translated(author).replace('7777777kz.jpg', '7777777kz_(1).jpg')
     : $('original').innerHTML
   running = false
   showAlignment({
@@ -957,7 +966,10 @@ const upload = $('upload'),
   notice = $('notice')
 const local = location.origin === 'http://127.0.0.1:8358'
 $('photo').hidden = !local
-const author = $('original').innerHTML
+// The links of the credit with the note in Korean, the source of both tables.
+const author =
+  [...$('original').children].map((a) => a.outerHTML).join(' · ') +
+  ' (잘라서 투영)'
 async function apply(result, signal) {
   if (!originalPlate) return withPhoto(() => apply(result, signal))
   const texture = result
@@ -980,7 +992,7 @@ async function apply(result, signal) {
   $('original').innerHTML = !current
     ? author
     : result.sample === 'top'
-      ? '<a href="https://commons.wikimedia.org/wiki/File:Dubai_Fountain_from_Burj_Khalifa_(15795939749).jpg" target="_blank" rel="noopener">Photo © edward stojakovic</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a> (cropped &amp; projected)'
+      ? '<a href="https://commons.wikimedia.org/wiki/File:Dubai_Fountain_from_Burj_Khalifa_(15795939749).jpg" target="_blank" rel="noopener">Photo © edward stojakovic</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a> (잘라서 투영)'
       : result.sample === 'hotel'
         ? author.replace('7777777kz.jpg', '7777777kz_(1).jpg')
         : '내 사진 · 로컬 처리'

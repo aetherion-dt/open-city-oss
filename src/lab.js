@@ -223,8 +223,8 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     new T.MeshBasicMaterial({ color: 0xffb858, side: T.DoubleSide }),
   )
   scene.add(mass, dot, plate)
-  lab.innerHTML = `<div id="labTop"><a href="#" id="labHome">${words('← 처음으로', '← Home', '← 最初へ')}</a>
- <div id="labTabs">${tabs.map((v, i) => `<button data-page="${pages[i]}"><i>0${i + 1}</i>${v}</button>`).join('')}</div><div id="labTools"><button class="language" type="button">EN</button><button type="button" class="themeSwitch"></button><a href="#atlas" id="openAtlas">도시 선택</a><a href="#dubai" id="back">실사 투어 ↗</a></div></div>
+  lab.innerHTML = `<div id="labTop"><a href="#" id="labHome">← 처음으로</a>
+ <div id="labTabs">${tabs.map((v, i) => `<button data-page="${pages[i]}"><i>0${i + 1}</i>${v}</button>`).join('')}</div><div id="labTools"><label class="language" translate="no"></label><button type="button" class="themeSwitch"></button><a href="#atlas" id="openAtlas">도시 선택</a><a href="#dubai" id="back">실사 투어 ↗</a></div></div>
  <div id="work"><div id="context"></div><div id="panel"></div></div>
  <div id="sceneInfo"></div><div id="weather"><button data-sky="0">낮</button><button data-sky="1">노을</button><button data-sky="2">야경</button><button id="orbit">↻ 비행</button></div><div id="sceneFoot"><span id="legend"></span>${btn('recenter', '⌖ &nbsp;시점 초기화')}</div>
  <div id="labCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a> ${blocks.length || tiled ? '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a>' : ' &nbsp; / &nbsp; 연구용 시뮬레이션'}</div>`
@@ -519,7 +519,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     }
     setTitle(
       names(id),
-      floor + '층 · ' + bearing[dir] + '측  /  관측 높이 ' + num(o[1]) + ' m',
+      floor + '층 · ' + bearing[dir] + '측  /  관측 높이 ' + num(o[1]) + '\u00a0m',
     )
     $('legend').textContent =
       view === 'section'
@@ -911,7 +911,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       ) +
       (placed
         ? note(
-            esc(names(id)) + ' 중심 기준 · 가상 배치 · 주변 형상 일부 숨김',
+            esc(names(id)) + ' · 중심 기준 · 가상 배치 · 주변 형상 일부 숨김',
           ) + range('yaw', '회전', yaw, 0, 360, 5, '°')
         : '') +
       `<label>층 선택<select id="level">${options([['', '전체 층'], ...bim.levels.map((v) => [v, v])], level)}</select></label>` +
@@ -1529,9 +1529,11 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       if (page === 18) Object.assign(study.state, item.study)
     } catch {
       alert(
-        document.documentElement.lang === 'ko'
-          ? '저장한 시점을 불러올 수 없습니다.'
-          : 'This view is no longer available.',
+        words(
+          '저장한 시점을 불러올 수 없습니다.',
+          'This view is no longer available.',
+          '保存した視点を開けません。',
+        ),
       )
     }
   }

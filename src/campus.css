@@ -8,6 +8,10 @@ body.campus {
     sans-serif;
   word-break: keep-all;
 }
+:lang(ja) body.campus {
+  word-break: normal;
+  word-break: auto-phrase;
+}
 .campus * {
   box-sizing: border-box;
 }
@@ -28,14 +32,45 @@ body.campus {
   box-shadow: none;
   backdrop-filter: none;
 }
+#entryGuide div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+}
 #entryGuide a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-right: 18px;
   color: #005c55;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+}
+/* The short name of the language, with the menu of all names on top of it. */
+#entryGuide label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 40px;
+  margin-left: auto;
+  border: 1px solid #a9c3cc;
+  border-radius: 10px;
+  background: #fff;
+  font: 600 13px system-ui;
+}
+#entryGuide select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#entryGuide label:focus-within {
+  outline: 3px solid #b35900;
+  outline-offset: 2px;
 }
 #entryGuide a:hover {
   text-decoration: underline;
@@ -239,6 +274,10 @@ body.campus {
   #entryGuide {
     padding: 4px 16px 0;
   }
+  #entryGuide div {
+    gap: 0 clamp(6px, 2.3vw, 18px);
+    font-size: 14px;
+  }
   .cpColumns {
     display: block;
   }
@@ -298,6 +337,9 @@ body.campus {
 #esTowers button {
   font-size: 13px;
   padding: 10px 2px;
+}
+:lang(ja) #esTowers button {
+  white-space: nowrap;
 }
 #esTowers span {
   display: block;
@@ -494,3 +536,14 @@ body.campus {
 .cpRoot .cpDest { margin: 12px 0; }
 .cpDest summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; }
 .cpDest .cpChoices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+/* The links and the language stay in one row on the narrowest phones. */
+@media (max-width: 374px) {
+  :lang(ja) #entryGuide div {
+    gap: 0 5px;
+  }
+}
+@media (max-width: 340px) {
+  #entryGuide div {
+    font-size: 12px;
+  }
+}

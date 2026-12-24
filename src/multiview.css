@@ -220,18 +220,20 @@ body #multiView {
   #multiView h2 {
     font-size: 16px;
   }
+  /* The title and the way out in one row, the tools in the next. */
   .mvTop {
+    position: relative;
+    display: block;
     padding: 10px;
   }
   .mvTop span {
     font-size: 12px;
     letter-spacing: 0.075em;
   }
-  .mvActions {
+  .mvTop .mvActions {
     flex-wrap: wrap;
-    justify-content: end;
     gap: 4px;
-    max-width: 53%;
+    margin-top: 8px;
   }
   #multiView button {
     padding: 5px 8px;
@@ -240,8 +242,11 @@ body #multiView {
     height: auto;
   }
   #multiView #mvClose {
+    position: absolute;
+    top: 10px;
+    right: 10px;
     font-size: 17px;
-    min-width: 32px;
+    min-width: 40px;
   }
   .mvCards {
     width: 100%;

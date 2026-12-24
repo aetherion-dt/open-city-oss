@@ -264,6 +264,7 @@ function say() {
     option.textContent = (places[root.lang] || places.en)[option.value]
   for (const frame of document.querySelectorAll('.hmPair')) fill(frame)
   language.value = Object.hasOwn(languages, root.lang) ? root.lang : 'en'
+  language.setAttribute('aria-label', words.language)
   prompt()
   show()
 }

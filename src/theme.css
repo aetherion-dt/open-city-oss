@@ -326,6 +326,8 @@ header .right .themeSwitch,
   }
 }
 @media(max-width:520px) {
+  #lab #labTools .themeSwitch {width:40px; padding:0}
+  #lab #labTools .themeSwitch span {display:none}
   #lab #labTabs button {font-size:12px; padding:0 4px}
   #labTop {padding:0 9px}
   #sceneInfo h2 {font-size:15px}

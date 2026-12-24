@@ -60,20 +60,14 @@
 #labHome:hover {
   border-color: var(--mint);
 }
+:lang(ja) #sceneInfo small {
+  letter-spacing: 0.4px;
+}
 #labTools a {
   display: grid;
   place-items: center;
   height: 40px;
   white-space: nowrap;
-}
-@media (max-width: 520px) {
-  #lab #labTools .themeSwitch {
-    width: 40px;
-    padding: 0;
-  }
-  #lab #labTools .themeSwitch span {
-    display: none;
-  }
 }
 @media (max-width: 374px) {
   /* The photo tour is also listed on the first screen. */
@@ -262,6 +256,10 @@
   line-height: 1.65;
   word-break: keep-all;
 }
+:lang(ja) :is(.lnote, .compareBox, #lab .download, #bimStatus) {
+  word-break: normal;
+  word-break: auto-phrase;
+}
 #bimStatus,
 #lab .download {
   color: #ffbf86;
@@ -412,8 +410,11 @@
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: 46px 49px;
-    gap: 0;
+    gap: 0 10px;
     padding: 0 13px;
+  }
+  #labHome {
+    justify-self: start;
   }
   #labTabs {
     grid-row: 2;

@@ -4,7 +4,7 @@
 
 [**V161 · Full-resolution web and offline builds**](#web-hq)
 
-Explore public services, compare shade proposals and fly from a photograph into a 3D neighborhood. Open City runs in a WebGL 2 browser. Six districts work offline. The first screen, the guides, the policy studio and the map are in English, Korean and [Japanese](https://city.atrn.ai/?lang=ja).
+Explore public services, compare shade proposals and fly from a photograph into a 3D neighborhood. Open City runs in a WebGL 2 browser. Six districts work offline. Every screen is in English, Korean and [Japanese](https://city.atrn.ai/?lang=ja).
 
 [![Open City at sunset over Downtown Dubai](docs/images/open-city.jpg)](https://city.atrn.ai/?lang=en)
 
@@ -291,7 +291,7 @@ npm run build
 npm test
 ```
 
-Open the generated `index.html`. Choose English, Korean or Japanese at the top of the first screen or the map. In the building studies and the photo flight, **EN** and **KO** change the language and keep the current viewpoint. Hosted links can specify `?lang=en`, `?lang=ko` or `?lang=ja` before the scene fragment.
+Open the generated `index.html`. Choose English, Korean or Japanese at the top of the screen. The building studies and the photo flight keep the current viewpoint and playback position when the language changes. Hosted links can specify `?lang=en`, `?lang=ko` or `?lang=ja` before the scene fragment.
 
 ## Build a district
 

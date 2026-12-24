@@ -1,4 +1,4 @@
-"""Open the guides, the policy lab and the map in Korean, English and Japanese.
+"""Open every screen in Korean, English and Japanese.
 
 Every text on the page counts: labels, menus, names for screen readers and the
 words drawn on a canvas. No language may show up inside another. Names of places
@@ -24,6 +24,22 @@ names = {
     "OpenStreetMap contributors",
     "Marina Bay",
     "MET Norway",
+    "Marina Bay Sands Tower 2",
+    "Downtown",
+    "Dubai",
+    "DUBAI",
+    "UNITED ARAB EMIRATES",
+    "URBAN ATLAS",
+    "OpenFreeMap",
+    "OpenMapTiles",
+    "openstreetmap.org/copyright",
+    "OPENSTREETMAP CONTRIBUTORS",
+    "THREE.JS · MIT",
+    "ToNameOrNotToName",
+    "7777777kz",
+    "Photo ©",
+    "PHOTO /",
+    "Lab 04",
     "CC BY",
     "A JavaScript library for interactive maps",
     "English",
@@ -33,14 +49,22 @@ names = {
 for city, area in json.loads((data / "civic.json").read_text("utf-8")).items():
     names.update(n for p in area["places"] for n in p[3:5] if n)
     shapes = json.loads((data / f"{city}.json").read_text("utf-8"))
-    names.update(str(b[1]) for b in shapes["map"]["b"] if b[1])
+    # A building with a Korean name has a translation in src/buildings.js.
+    named = [" ".join(b[1].split()) for b in shapes["map"]["b"] if b[1]]
+    names.update(n for n in named if not re.search(hangul, n))
 places = json.loads((data / "neighborhood.json").read_text("utf-8"))
 for area in places.values():
     for p in [*area["spots"], *area["stops"].values()]:
         names.update(n for n in (p.get("name"), p.get("en")) if n)
+# The sample building has its own names of floors, parts and properties.
+for part in json.loads((data / "bim.json").read_text("utf-8"))["objects"]:
+    names.update([part["guid"], part["label"], part["kind"], part["floor"]])
+    names.update(part["props"])
 names.discard("on")
 known = re.compile(
     "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True) if len(n) > 1)
+    # Small headings in capital letters are the same in every language.
+    + "|(?<=/ )[A-Z][A-Z ]+$"
 )
 
 # Words that are the same in every language.
@@ -50,7 +74,8 @@ shared = set(
     webm mp4 csv url id pt ha utc gmt kst jst sgt edt est nw ne sw se
     openstreetmap open city aetherion osrm github way node kt kddi ns
     datakorea ndvi cityjson xml openfreemap overpass leaflet aws places
-    crs mb""".split()
+    crs mb mw mwh kwh fps px rmse sec f pp min bim ifc ifc4 cc cc0 dxb
+    d mp esc""".split()
 )
 # Read every text that is on the page, with the strings drawn on a canvas.
 hook = """() => {
@@ -138,6 +163,28 @@ views = {
     "field": ("/citizen/field", ["#rrNext"]),
     "cities": ("#atlas", ["#mapLoad", "#returnCities"]),
     "search": ("#atlas", ["#atlasPlaces", "#savedTab"]),
+    "study": (
+        "#lab/7/12/sin",
+        [f'[data-page="{n}"]' for n in (8, 9, 10, 11, 12, 18)] + ["#floorReport"],
+    ),
+    "study in Seoul": ("#lab/7/22/sel", ["[data-page='8']", "[data-page='18']"]),
+    "study in Tokyo": ("#lab/7/12/tyo", ["[data-page='8']", "[data-page='11']"]),
+    "hills": ("#lab/7/12/sf", ["#hillFlight"]),
+    "photo": ("#lab/7/12/sin/photo", ["#takeExport"]),
+    "photos": ("#lab/7/12/sin/views", []),
+    "alignment": ("#lab/7/12/sin/verify", []),
+    "tour": ("#dubai", ["#explore", "#evidence", "#places button", "#info"]),
+    "tour photos": ("#views", []),
+    "tour alignment": ("#alignment", []),
+    "office": ("?role=desk", []),
+    "owner": ("?role=owner", []),
+    "staff": ("?role=staff", ["#cpSave"]),
+    "check": ("?role=field", []),
+    "guest": ("?role=guest&to=hall", ["#cpGo", "#cpGo"]),
+    "large site": ("?role=desk&scale=100", []),
+    "large check": ("?role=field&scale=100", []),
+    "visitor": ("visit.html?to=studio", ["#cpGo", "#cpGo"]),
+    "no destination": ("visit.html?to=nowhere", []),
 }
 languages = [a for a in sys.argv[1:] if a in ("ko", "en", "ja")] or ["ko", "en", "ja"]
 chosen = [a for a in sys.argv[1:] if a in views] or list(views)
@@ -165,8 +212,13 @@ with sync_playwright() as p:
             page.on("pageerror", lambda e: errors.append(str(e)[:200]))
             page.add_init_script(f"({hook})()")
             page.route(re.compile("^https:"), lambda route: route.abort())
-            view = path if path[0] == "#" else "#lab/7/12/sel" + path
-            page.goto(f"{base}/?lang={language}{view}")
+            file, _, query = path.partition("?")
+            if query:
+                address = f"{file}?lang={language}&{query}"
+            else:
+                view = path if path[0] == "#" else "#lab/7/12/sel" + path
+                address = f"?lang={language}{view}"
+            page.goto(f"{base}/{address}")
             page.wait_for_selector("#boot", state="hidden", timeout=60000)
             page.wait_for_timeout(700)
             seen = set()

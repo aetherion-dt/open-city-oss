@@ -148,6 +148,10 @@
   color: var(--ink);
   margin: 14px 0;
 }
+:lang(ja) :is(#checkInfo, #checkDetail, #alignment .checkNote) {
+  word-break: normal;
+  word-break: auto-phrase;
+}
 #maskBox {
   display: flex;
   gap: 5px;

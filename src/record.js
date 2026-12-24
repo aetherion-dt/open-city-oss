@@ -1,4 +1,4 @@
-import { english } from './language'
+import { local } from './language'
 // The muxer and encoder run in the page. No file, coordinates or source
 // metadata leave the browser. The output is sampled at fixed presentation times.
 import {
@@ -145,7 +145,7 @@ export async function encodeTake(
       g.fillText('AETHERION   /   OPEN CITY', w * 0.047, h * 0.072)
       g.letterSpacing = '0px'
       g.font = 21 * unit + 'px system-ui'
-      g.fillText(english(title), w * 0.047, h * 0.072 + 34 * unit, w * 0.85)
+      g.fillText(local(title), w * 0.047, h * 0.072 + 34 * unit, w * 0.85)
       g.font = 17 * unit + 'px system-ui'
       if (terrain)
         g.fillText(

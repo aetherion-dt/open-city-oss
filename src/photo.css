@@ -256,6 +256,7 @@ body.take #lab > :not(#photoDesk) {
 
 #lab .takeActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
 }

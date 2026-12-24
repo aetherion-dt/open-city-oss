@@ -11,37 +11,9 @@ import { region, map } from './region'
 import { blocked, sun } from './analysis'
 import { samplePaths, evaluate, suggest, radius, dist } from './access'
 import { syncTheme, isLight } from './theme'
+import { buildings } from './buildings.js'
 import { languages, words } from './locale.js'
 import { Vector3 } from 'three'
-// Building names in OpenStreetMap that are written in Korean only.
-const towers = {
-  롯데월드타워: ['Lotte World Tower', 'ロッテワールドタワー'],
-  롯데월드몰: ['Lotte World Mall', 'ロッテワールドモール'],
-  롯데월드: ['Lotte World', 'ロッテワールド'],
-  롯데호텔월드: ['Lotte Hotel World', 'ロッテホテルワールド'],
-  잠실롯데캐슬골드: ['Castle Gold', 'キャッスルゴールド'],
-  KT송파빌딩: ['KT Songpa Building', 'KT松坡ビル'],
-  '향군타워 A동': ['Hyanggun Tower A', '郷軍タワー A棟'],
-  '향군타워 B동': ['Hyanggun Tower B', '郷軍タワー B棟'],
-  '소피텔 앰배서더': ['Sofitel Ambassador', 'ソフィテル'],
-  타워730: ['Tower 730', 'タワー730'],
-  잠실시그마타워: ['Jamsil Sigma Tower', '蚕室シグマタワー'],
-  '도쿄도청 제1본청사': ['Tokyo City Hall', '東京都庁第一本庁舎'],
-  '도쿄도청 제2본청사': ['Tokyo City Hall No. 2', '東京都庁第二本庁舎'],
-  '신주쿠 센터 빌딩': ['Shinjuku Center Bldg', '新宿センタービル'],
-  모드학원: ['Cocoon Tower', 'コクーンタワー'],
-  '손포 재팬': ['Sompo Japan', '損保ジャパン'],
-  '신주쿠 아이랜드 타워': ['Shinjuku I-Land Tower', '新宿アイランドタワー'],
-  '신주쿠 오크 타워': ['Shinjuku Oak Tower', '新宿オークタワー'],
-  '게이오 플라자 호텔': ['Keio Plaza Hotel', '京王プラザホテル'],
-  'KDDI 빌딩': ['KDDI Building', 'KDDIビル'],
-  '신주쿠 NS 빌딩': ['Shinjuku NS Building', '新宿NSビル'],
-  '힐튼 도쿄': ['Hilton Tokyo', 'ヒルトン東京'],
-  스카이파크: ['SkyPark', 'スカイパーク'],
-  '마리나 베이 샌즈 타워 1': ['Marina Bay Sands 1', 'サンズ タワー1'],
-  '마리나 베이 샌즈 타워 2': ['Marina Bay Sands 2', 'サンズ タワー2'],
-  '마리나 베이 샌즈 타워 3': ['Marina Bay Sands 3', 'サンズ タワー3'],
-}
 export function openCivic({ model, cam, renderer, paint, el }, mode) {
   const tongue = document.documentElement.lang,
     en = tongue !== 'ko',
@@ -528,7 +500,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     for (const b of [...map.b]
       .filter((b) => b[1] && b[4] > 45)
       .sort((a, b) => b[4] - a[4])) {
-      const name = t(b[1], ...(towers[b[1]] || [b[1], b[1]]))
+      const name = t(b[1], ...(buildings[b[1]] || [b[1], b[1]]))
       const [x, y] = coord(b[2], b[3])
       if (
         labelsUsed.length >= 5 ||

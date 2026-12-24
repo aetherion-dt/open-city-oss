@@ -1,19 +1,43 @@
+/* Japanese has no spaces, so a line ends between two phrases. */
+:lang(ja) body {
+  word-break: auto-phrase;
+}
+/* The short name of the language, with the menu of all names on top of it. */
 .language {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 40px;
   font: 600 12px system-ui;
   letter-spacing: 0.06em;
   border: 1px solid #c1f3ff44;
   border-radius: 24px;
 }
+.language:focus-within {
+  outline: 3px solid #67f1d3;
+  outline-offset: 2px;
+}
+[data-theme='light'] :is(#labTools, #ui, #cities) .language {
+  border-color: #a9bfca;
+  background: #fff;
+}
+[data-theme='light'] .language:focus-within {
+  outline-color: #007466;
+}
+.language select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
 #cities .language {
   float: right;
   margin: 1px 0 0 8px;
-  height: 40px;
   background: #80aabd21;
-}
-#lab #labTools .language {
-  padding: 0 10px;
-  border-radius: 20px;
-  height: 40px;
 }
 .brand:hover {
   text-decoration: none;
@@ -64,7 +88,9 @@
   top: 26px;
   color: white;
   background: #071c30a8;
-  padding: 9px 12px;
+}
+#photoDesk .language:focus-within {
+  outline-color: #67f1d3;
 }
 @media (max-width: 630px) {
   #photoDesk .language {

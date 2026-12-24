@@ -8,10 +8,10 @@ import {
   summarize,
   spatialBins,
 } from './residuals'
+import { words as text } from './locale.js'
 
 const rad = Math.PI / 180
 const $ = (id) => document.getElementById(id)
-const text = (ko, en) => (document.documentElement.lang === 'ko' ? ko : en)
 const fmt = (n) => (n == null ? '—' : n.toFixed(2))
 const teal = '#67f9de',
   coral = '#ff8666',
@@ -175,35 +175,35 @@ export function showAlignment({
   dialog.id = 'alignment'
   dialog.setAttribute('aria-labelledby', 'alignTitle')
   dialog.setAttribute('translate', 'no')
-  dialog.innerHTML = `<div class="alignHead"><span>◇ &nbsp; AETHERION &nbsp; / &nbsp; OPEN CITY</span><button id="alignClose" aria-label="${text('닫기', 'Close')}">×</button></div>
+  dialog.innerHTML = `<div class="alignHead"><span>◇ &nbsp; AETHERION &nbsp; / &nbsp; OPEN CITY</span><button id="alignClose" aria-label="${text('닫기', 'Close', '閉じる')}">×</button></div>
  <div class="alignWorkspace"><div class="alignMedia">
  ${
    compare
      ? `<div class="alignRefine" id="checkRefine">
- <div class="refineTitle"><span>${accepted ? text('자동 보정 적용', 'Refinement applied') : text('기존 시점 유지', 'Original retained')}</span>
+ <div class="refineTitle"><span>${accepted ? text('자동 보정 적용', 'Refinement applied', '自動補正を適用') : text('기존 시점 유지', 'Original retained', '元の視点を維持')}</span>
  <strong id="checkDelta"></strong></div>
- <div class="refineSwitch"><button id="checkBefore">${text('보정 전', 'Before')} <b></b></button><button id="checkAfter">${accepted ? text('보정 후', 'After') : text('미채택 후보', 'Rejected trial')} <b></b></button></div>
- ${onfly ? `<button id="checkFly">${accepted ? text('보정 시점으로 비행 ↗', 'Fly refined view ↗') : text('기존 시점으로 비행 ↗', 'Fly original view ↗')}</button>` : ''}
+ <div class="refineSwitch"><button id="checkBefore">${text('보정 전', 'Before', '補正前')} <b></b></button><button id="checkAfter">${accepted ? text('보정 후', 'After', '補正後') : text('미채택 후보', 'Rejected trial', '不採用の候補')} <b></b></button></div>
+ ${onfly ? `<button id="checkFly">${accepted ? text('보정 시점으로 비행 ↗', 'Fly refined view ↗', '補正した視点で飛行 ↗') : text('기존 시점으로 비행 ↗', 'Fly original view ↗', '元の視点で飛行 ↗')}</button>` : ''}
  <div id="checkChange"></div></div>`
      : ''
  }
  <div class="alignStage"><canvas id="checkImage" width="${w}" height="${h}"></canvas></div>
- <div class="alignBlend"><button id="checkPhoto">${text('실사', 'Photo')}</button><input type="range" id="checkBlend" min="0" max="100" value="0" aria-label="${text('모델 불투명도', 'Model opacity')}"><button id="checkModel">3D</button><button id="hideMarks">${text('표시 숨기기', 'Hide marks')}</button></div>
+ <div class="alignBlend"><button id="checkPhoto">${text('실사', 'Photo', '写真')}</button><input type="range" id="checkBlend" min="0" max="100" value="0" aria-label="${text('모델 불투명도', 'Model opacity', 'モデルの不透明度')}"><button id="checkModel">3D</button><button id="hideMarks">${text('표시 숨기기', 'Hide marks', '印を隠す')}</button></div>
  <div class="alignCredit">${credits} &nbsp; © OpenStreetMap contributors · ODbL &nbsp; / &nbsp; ${w} × ${h} px</div>
  </div>
  <div class="alignData">
  <small>${held ? 'DUBAI   /   HOLDOUT' : sky ? 'PHOTO   /   SKYLINE' : 'DUBAI   /   REPROJECTION'}</small>
- <h2 id="alignTitle">${text('사진 정합 검증', 'Photo alignment')}</h2>
- <div class="alignTabs"><button id="checkAuto" ${!automatic.length ? 'disabled' : ''}>${held ? text('검증점', 'Holdout') : sky ? text('윤곽 비교', 'Skyline') : text('기준점', 'Fit points')}</button>
- <button id="checkManual">${text('직접 측정', 'Manual')}</button></div>
+ <h2 id="alignTitle">${text('사진 정합 검증', 'Photo alignment', '写真の位置合わせの検証')}</h2>
+ <div class="alignTabs"><button id="checkAuto" ${!automatic.length ? 'disabled' : ''}>${held ? text('검증점', 'Holdout', '検証点') : sky ? text('윤곽 비교', 'Skyline', '輪郭の比較') : text('기준점', 'Fit points', '基準点')}</button>
+ <button id="checkManual">${text('직접 측정', 'Manual', '自分で測る')}</button></div>
  <div id="checkInfo"></div>
- <label id="maskBox" ${!held ? 'hidden' : ''}><input type="checkbox" id="checkMask">${text('검증점끼리 일치한 점만', 'Consensus only')} · ${automatic.filter((p) => p.consensus).length} / ${automatic.length}</label>
+ <label id="maskBox" ${!held ? 'hidden' : ''}><input type="checkbox" id="checkMask">${text('검증점끼리 일치한 점만', 'Consensus only', '互いに一致した検証点だけ')} · ${automatic.filter((p) => p.consensus).length} / ${automatic.length}</label>
  <div class="alignMetrics" id="checkMetrics"></div>
  <div id="checkBar"><b></b></div><div class="checkRatio"></div>
- <label class="checkTolerance">${text('허용 오차', 'Tolerance')}<input id="checkLimit" type="range" min="0" step=".1" max="${Math.ceil(w * 0.05)}" value="${limit}"><strong></strong></label>
- <div class="checkInspect"><button id="checkGrid">${text('구역별 중앙값', 'Grid medians')}</button><button id="checkWorst">${text('최대 오차 보기', 'Show largest')}</button></div><div id="checkDetail"></div>
- <div class="checkButtons"><button id="checkUndo">${text('한 점 취소', 'Undo')}</button><button id="checkDownload">${text('측정값 저장', 'Measurements')} ↓ JSON</button></div>
- <p class="checkNote">${text('이미지상 거리입니다. 실제 위치 오차나 건물 치수의 정확도를 나타내지 않습니다.', 'Distances in the image measure visual alignment only. They do not establish geographic or dimensional accuracy.')}</p>
+ <label class="checkTolerance">${text('허용 오차', 'Tolerance', '許容誤差')}<input id="checkLimit" type="range" min="0" step=".1" max="${Math.ceil(w * 0.05)}" value="${limit}"><strong></strong></label>
+ <div class="checkInspect"><button id="checkGrid">${text('구역별 중앙값', 'Grid medians', '区画ごとの中央値')}</button><button id="checkWorst">${text('최대 오차 보기', 'Show largest', '最大の誤差を見る')}</button></div><div id="checkDetail"></div>
+ <div class="checkButtons"><button id="checkUndo">${text('한 점 취소', 'Undo', '1点取り消す')}</button><button id="checkDownload">${text('측정값 저장', 'Measurements', '測定値を保存')} ↓ JSON</button></div>
+ <p class="checkNote">${text('이미지상 거리입니다. 실제 위치 오차나 건물 치수의 정확도를 나타내지 않습니다.', 'Distances in the image measure visual alignment only. They do not establish geographic or dimensional accuracy.', '画像の上での距離です。実際の位置の誤差や建物の寸法の正確さを示すものではありません。')}</p>
  </div></div>`
   document.body.append(dialog)
   const canvas = $('checkImage'),
@@ -301,15 +301,15 @@ export function showAlignment({
     const bearing = (q) => (((360 - q[3]) % 360) + 360) % 360
     const hfov = (q) => (2 * Math.atan(w / 2 / q[6])) / rad
     $('checkChange').textContent =
-      text('모델 내 이동 ', 'Model shift ') +
+      text('모델 내 이동 ', 'Model shift ', 'モデル内の移動 ') +
       fmt(travel) +
       ' m   ·   ' +
-      text('방위 ', 'Bearing ') +
+      text('방위 ', 'Bearing ', '方位 ') +
       fmt(bearing(a)) +
       '° → ' +
       fmt(bearing(b)) +
       '°   ·   ' +
-      text('수평 화각 ', 'Horizontal FOV ') +
+      text('수평 화각 ', 'Horizontal FOV ', '水平画角 ') +
       fmt(hfov(a)) +
       '° → ' +
       fmt(hfov(b)) +
@@ -331,7 +331,7 @@ export function showAlignment({
         fmt([before, after][i].median) + ' px'
     }
     $('checkDelta').textContent =
-      text('중앙값 ', 'Median ') +
+      text('중앙값 ', 'Median ', '中央値 ') +
       (gain === null
         ? '—'
         : (gain > 0 ? '−' : gain < 0 ? '+' : '') +
@@ -361,8 +361,8 @@ export function showAlignment({
     $('checkGrid').disabled = !stats
     $('checkWorst').disabled = !stats
     $('checkGrid').textContent = grid
-      ? text('대응점 보기', 'Show points')
-      : text('구역별 중앙값', 'Grid medians')
+      ? text('대응점 보기', 'Show points', '対応点を表示')
+      : text('구역별 중앙값', 'Grid medians', '区画ごとの中央値')
     $('checkUndo').disabled = !manual.length && !pending
     $('checkAuto').setAttribute('aria-pressed', !manualMode)
     $('checkManual').setAttribute('aria-pressed', manualMode)
@@ -372,52 +372,61 @@ export function showAlignment({
         ? text(
             '② 3D에서 같은 모서리를 선택하세요.',
             '② Select the same corner in 3D.',
+            '② 3Dで同じ角を選んでください。',
           )
         : (!automatic.length
             ? text(
                 '자동 비교 근거가 부족합니다. ',
                 'No automatic comparison available. ',
+                '自動で比べる手がかりが足りません。',
               )
             : '') +
           text(
             '① 실사에서 건물 모서리를 선택하세요. 다음은 3D입니다.',
             '① Pick a building corner in the photo, then in 3D.',
+            '① 写真で建物の角を選んでください。次は3Dです。',
           )
       : held
         ? text(
             '추정에서 제외한 격자 16칸의 대응점입니다. 전체에는 잘못된 매칭도 포함됩니다.',
             'Matches from 16 cells excluded from fitting. The full set includes possible false matches.',
+            '推定から除いた16マスの対応点です。全体には誤った対応も含まれます。',
           )
         : sky
           ? text(
               '사진 하늘 경계와 지도 옥상선의 세로 차이입니다. 같은 사진에서 추정한 시점입니다.',
               'Vertical gaps between detected sky and projected roofs, using this photo’s estimated pose.',
+              '写真の空の境界と地図の屋上線の縦の差です。同じ写真から推定した視点です。',
             )
           : text(
               '시점 계산에 사용한 분수 기준점 5개의 잔차입니다. 별도 검증점이 아닙니다.',
               'Five fountain points used for the camera fit. These are training residuals.',
+              '視点の計算に使った噴水の基準点5つの残差です。別の検証点ではありません。',
             )
     if (fit && !manualMode) {
       $('checkInfo').textContent = compare
         ? text(
             '추정과 보정에 쓰지 않은 같은 점을 비교합니다. 전체에는 잘못 연결된 점도 포함됩니다.',
             'Both fits exclude these cells. Raw matches can include mistakes.',
+            '推定と補正に使っていない同じ点を比べます。全体には誤ってつながった点も含まれます。',
           )
         : text(
             '보정 근거가 부족해 기존 시점을 유지했습니다.',
             'Insufficient evidence for a stable refinement. Original retained.',
+            '補正の手がかりが足りないため、元の視点を維持しました。',
           )
       if (fit.status === 'unchanged')
         $('checkInfo').textContent = text(
           '전체와 일치점의 개선 기준을 모두 충족하지 못해 기존 시점을 유지했습니다.',
           'The trial did not pass all checks on both sets. Original retained.',
+          '全体と一致点の両方で改善の基準を満たさなかったため、元の視点を維持しました。',
         )
     }
     const metrics = [
-      [text('중앙값', 'Median'), stats?.median],
+      [text('중앙값', 'Median', '中央値'), stats?.median],
       ['P90', stats?.p90],
       ['RMSE', stats?.rms],
-      [text('최대', 'Maximum'), stats?.max],
+      [text('최대', 'Maximum', '最大'), stats?.max],
     ]
     $('checkMetrics').innerHTML = metrics
       .map(
@@ -428,7 +437,7 @@ export function showAlignment({
     const rate = stats ? (100 * stats.within) / stats.n : 0
     $('checkBar').firstElementChild.style.width = rate + '%'
     dialog.querySelector('.checkRatio').textContent = stats
-      ? `${stats.within} / ${stats.n} ${text('허용 범위 이내', 'within tolerance')} · ${rate.toFixed(1)}%`
+      ? `${stats.within} / ${stats.n} ${text('허용 범위 이내', 'within tolerance', '許容範囲内')} · ${rate.toFixed(1)}%`
       : '—'
     dialog.querySelector('.checkTolerance strong').textContent =
       limit.toFixed(1) + ' px'
@@ -437,17 +446,20 @@ export function showAlignment({
       : text(
           '● 노랑은 실사, 민트는 범위 이내, 주황은 초과입니다.',
           'Gold marks the photo, mint is within tolerance, coral exceeds it.',
+          '● 黄は写真、ミントは範囲内、オレンジは範囲外です。',
         ) +
         (manualMode
           ? ''
           : text(
               ' 점을 눌러 상세 오차를 확인하세요.',
               ' Select a point for details.',
+              '点を押すと詳しい誤差が分かります。',
             ))
     if (grid)
       $('checkDetail').textContent = text(
         '표본이 있는 칸만 중앙값(px)과 점 개수(n)를 표시합니다. 빈칸은 미측정입니다.',
         'Each colored cell shows median px and sample count n. Blank cells are unmeasured.',
+        '標本があるマスだけ、中央値(px)と点の数(n)を表示します。空のマスは測っていません。',
       )
     if (sky && !manualMode)
       $('checkInfo').textContent += ' ' + rows.length + '/96'
@@ -471,8 +483,8 @@ export function showAlignment({
   }
   function toggleLabel() {
     $('hideMarks').textContent = show
-      ? text('표시 숨기기', 'Hide marks')
-      : text('표시 보기', 'Show marks')
+      ? text('표시 숨기기', 'Hide marks', '印を隠す')
+      : text('표시 보기', 'Show marks', '印を表示')
   }
   $('checkAuto').onclick = () => select('auto')
   $('checkManual').onclick = () => select('manual')

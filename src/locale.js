@@ -29,7 +29,7 @@ export function remember(name) {
   url.searchParams.set('lang', name)
   history.replaceState(history.state, '', url)
 }
-// Two-language screens show English when Japanese is selected.
+// The text of the chosen language, English where a translation is missing.
 export const words = (ko, en, ja) => {
   const name = document.documentElement.lang
   return name === 'ko' ? ko : name === 'ja' && ja !== undefined ? ja : en

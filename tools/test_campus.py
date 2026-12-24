@@ -1,4 +1,5 @@
-"""Check the way back, the first hint and the main action of every campus page."""
+"""Check the way back, the language, the first hint and the main action of every
+campus page."""
 
 import os
 from pathlib import Path
@@ -31,7 +32,9 @@ with sync_playwright() as p:
     )
     for width, height in [(390, 844), (1440, 900)]:
         page = browser.new_page(
-            viewport=dict(width=width, height=height), reduced_motion="reduce"
+            viewport=dict(width=width, height=height),
+            reduced_motion="reduce",
+            locale="ko-KR",
         )
         page.set_default_timeout(20000)
         errors = []
@@ -57,6 +60,23 @@ with sync_playwright() as p:
             expect(catalog).to_have_text("← 오픈소스")
             expect(catalog).to_have_attribute("href", "https://labs.atrn.ai/?lang=ko")
             page.screenshot(path=out / f"{name}-{width}.jpg", quality=90)
+            # The menu opens the same page again in the chosen language.
+            role = "new URLSearchParams(location.search).get('role')"
+            asked = page.evaluate(role)
+            for lang, label in [
+                ("ja", "← オープンソース"),
+                ("en", "← Open Source"),
+                ("ko", "← 오픈소스"),
+            ]:
+                bar.locator("select").select_option(lang)
+                expect(bar.locator("a").first).to_have_text(label)
+                expect(page.locator("html")).to_have_attribute("lang", lang)
+                assert page.evaluate("document.documentElement.scrollWidth") <= width
+                assert page.evaluate(role) == asked
+                korean = page.evaluate(
+                    "/[가-힣]/.test(document.title + document.body.innerText.replace('한국어', ''))"
+                )
+                assert korean == (lang == "ko"), (name, lang)
             if name in ("visit", "guest"):
                 page.click("#cpGo")
                 expect(page.locator("#cpGuide")).to_contain_text("2 / 3")

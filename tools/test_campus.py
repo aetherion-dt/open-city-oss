@@ -53,6 +53,9 @@ with sync_playwright() as p:
                 ::2
             ] == ["labs.atrn.ai", "atrn.ai"]
             assert bar.locator("p").inner_text().strip()
+            catalog = bar.get_by_role("link", name="에테리온 오픈소스")
+            expect(catalog).to_have_text("← 오픈소스")
+            expect(catalog).to_have_attribute("href", "https://labs.atrn.ai/?lang=ko")
             page.screenshot(path=out / f"{name}-{width}.jpg", quality=90)
             if name in ("visit", "guest"):
                 page.click("#cpGo")

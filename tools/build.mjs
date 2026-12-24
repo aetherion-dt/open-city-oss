@@ -66,8 +66,17 @@ const posters = Object.fromEntries(
 const firstScript = await interfaceScript('src/home.js', 'First')
 const campusScript = await interfaceScript('src/campus.js', 'Campus')
 const guestScript = await interfaceScript('src/visit.js', 'Visit')
+// The web build links the icon files; a single offline file carries its own.
+const icons = web
+  ? '<link rel="icon" href="./favicon.ico" sizes="32x32"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./apple-touch-icon.png">'
+  : `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${fs.readFileSync('brand/favicon.svg').toString('base64')}">`
+if (web)
+  for (const file of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'])
+    fs.copyFileSync('brand/' + file, webDir + '/' + file)
 const guestPage =
-  '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>방문 안내</title><style>' +
+  '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
+  icons +
+  '<title>방문 안내</title><style>' +
   read('src/campus.css') +
   '</style></head><body class="campus"><main class="cpRoot"></main><script>' +
   guestScript +
@@ -153,6 +162,7 @@ fs.writeFileSync(
         ? '<head><meta name="robots" content="noindex">'
         : '<head>',
     )
+    .replace('<!--icons-->', () => icons)
     .replace(
       '<!--css-->',
       () =>

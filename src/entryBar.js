@@ -4,7 +4,7 @@ export function entryBar(hint) {
   bar.id = 'entryGuide'
   bar.setAttribute('aria-label', '다른 페이지')
   const home = location.protocol === 'file:' ? './index.html' : './'
-  bar.innerHTML = `<div><a href="https://labs.atrn.ai/">← Labs</a><a href="${home}">Open City</a><a href="https://atrn.ai/">Aetherion ↗</a></div><p></p>`
+  bar.innerHTML = `<div><a href="https://labs.atrn.ai/?lang=ko" aria-label="에테리온 오픈소스">← 오픈소스</a><a href="${home}">Open City</a><a href="https://atrn.ai/">Aetherion ↗</a></div><p></p>`
   bar.lastChild.textContent = hint
   return bar
 }

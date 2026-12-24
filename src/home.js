@@ -237,6 +237,10 @@ function say() {
     .setAttribute('content', words.about)
   boot.lang = root.lang
   document.querySelector('.hmBack').textContent = words.back
+  const catalog = $('hmCatalog')
+  catalog.textContent = words.catalog
+  catalog.setAttribute('aria-label', words.catalogName)
+  catalog.search = '?lang=' + (Object.hasOwn(languages, root.lang) ? root.lang : 'en')
   for (const node of home.querySelectorAll('[data-say]'))
     node.textContent = words[node.dataset.say]
   district.setAttribute('aria-label', words.place)

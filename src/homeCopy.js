@@ -26,6 +26,8 @@ export const copy = {
     what:
       '거리에 그늘막을 놓거나 버스 노선을 바꾸면 무엇이 달라질까요? 바꾸기 전과 후를 3D 거리와 지도에서 비교해 보세요.',
     back: '← 처음으로',
+    catalog: '← 오픈소스',
+    catalogName: '에테리온 오픈소스',
     ask: '무엇을 바꿔 볼까요?',
     place: '동네',
     way: '보는 방법',
@@ -152,6 +154,8 @@ export const copy = {
     what:
       'What changes when a street gets a canopy or a bus takes another route? Compare before and after, on a 3D street and on the map.',
     back: '← Home',
+    catalog: '← Open Source',
+    catalogName: 'Aetherion Open Source',
     ask: 'What would you like to change?',
     place: 'District',
     way: 'How to watch',
@@ -278,6 +282,8 @@ export const copy = {
     what:
       '通りに日よけを置いたり、バスの路線を変えたりすると、何が変わるでしょうか。変える前と後を、3Dの通りと地図で比べてみてください。',
     back: '← 最初へ',
+    catalog: '← オープンソース',
+    catalogName: 'エテリオンのオープンソース',
     ask: '何を変えてみますか？',
     place: '地区',
     way: '見かた',

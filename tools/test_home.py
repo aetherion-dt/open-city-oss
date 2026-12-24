@@ -16,6 +16,12 @@ html = urlopen(base).read()
 cut = html.index(b'id="cityScript"') + 400000
 rest = threading.Event()
 served = []
+# The way to the other projects: what it says and its full name.
+catalogue = {
+    "ko": ("← 오픈소스", "에테리온 오픈소스"),
+    "en": ("← Open Source", "Aetherion Open Source"),
+    "ja": ("← オープンソース", "エテリオンのオープンソース"),
+}
 
 
 class SlowPage(BaseHTTPRequestHandler):
@@ -158,6 +164,21 @@ with sync_playwright() as p:
             page.evaluate("document.fonts.ready")
             assert page.evaluate("document.documentElement.scrollWidth") <= width
             assert page.locator("#welcome").evaluate("e => e.scrollWidth") <= width
+            label, name = catalogue[lang]
+            catalog = page.get_by_role("link", name=name, exact=True)
+            expect(catalog).to_have_text(label)
+            expect(catalog).to_have_attribute(
+                "href", f"https://labs.atrn.ai/?lang={lang}"
+            )
+            assert page.locator('a[href="https://atrn.ai/"]:visible').count() == 1
+            spans = page.locator("#journey header :is(a, select, button)").evaluate_all(
+                """items => items.filter((e) => e.checkVisibility())
+                     .map((e) => e.getBoundingClientRect())
+                     .map((r) => [r.left, r.right])"""
+            )
+            assert spans[0][0] >= 0 and spans[-1][1] <= width, (width, lang, spans)
+            for left, right in zip(spans, spans[1:]):
+                assert left[1] <= right[0] + 0.5, (width, lang, spans)
             for group in page.locator(".hmMore summary").all():
                 group.click()
                 small = page.evaluate(

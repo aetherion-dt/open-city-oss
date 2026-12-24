@@ -628,9 +628,22 @@
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 359px) {
+.hmFoot .hmMain {
+  display: none;
+}
+@media (max-width: 480px) {
+  /* Too narrow for both names: the second one moves to the end of the page. */
   .hmSite + .hmSite {
     display: none !important;
+  }
+  .hmFoot .hmMain {
+    display: block;
+    width: fit-content;
+  }
+}
+@media (max-width: 359px) {
+  #journey.landing .brand {
+    display: none;
   }
 }
 /* On the photo film the way home stays; other places are listed there. */

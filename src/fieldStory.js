@@ -254,21 +254,21 @@ const tell = {
         title: t(
           `${a}번 버스 정류장과 가까운 길입니다`,
           `These paths are near a stop on route ${a}`,
-          `${a}系統の停留所に近い道です`,
+          `${a}系統のバス停に近い道です`,
         ),
         copy: t(
           `정류장에서 150 m 안에 있는 길을 표시했습니다. 이 버스가 ${b}번 노선으로 다닌다면 어떻게 될까요?`,
           `Paths within 150 m of a stop are marked. What if this bus ran along route ${b} instead?`,
-          `停留所から150 m以内の道を示しました。このバスが${b}系統の道を走るとどうなるでしょうか。`,
+          `バス停から150 m以内の道を示しました。このバスが${b}系統の道を走るとどうなるでしょうか。`,
         ),
         figure: [
           count(r.start) + ' m',
-          t('정류장 150 m 안의 길', 'of path within 150 m of a stop', '停留所から150 m以内の道'),
+          t('정류장 150 m 안의 길', 'of path within 150 m of a stop', 'バス停から150 m以内の道'),
         ],
         legend: [
-          ['blue', t('정류장과 가까운 길', 'Path near a stop', '停留所に近い道')],
+          ['blue', t('정류장과 가까운 길', 'Path near a stop', 'バス停に近い道')],
           ['dark', t('지금 노선', 'Current route', '今の路線')],
-          ['stop', t('정류장', 'Stop', '停留所')],
+          ['stop', t('정류장', 'Stop', 'バス停')],
         ],
         pin: t('살펴볼 거리', 'Street to visit', '見に行く通り'),
         next: t('이 거리로 내려가기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
@@ -279,23 +279,23 @@ const tell = {
           ? t(
               '지금은 정류장이 먼 거리입니다',
               'No stop is near this street yet',
-              '今は停留所が遠い通りです',
+              '今はバス停が遠い通りです',
             )
           : t(
               '지금은 정류장이 가까운 거리입니다',
               'A stop is close to this street now',
-              '今は停留所が近い通りです',
+              '今はバス停が近い通りです',
             ),
         copy: near
           ? t(
               `${a}번 정류장에서 150 m보다 떨어져 있습니다.`,
               `It is more than 150 m from any stop on route ${a}.`,
-              `${a}系統の停留所から150 mより離れています。`,
+              `${a}系統のバス停から150 mより離れています。`,
             )
           : t(
               `${a}번 정류장에서 150 m 안에 있습니다.`,
               `It is within 150 m of a stop on route ${a}.`,
-              `${a}系統の停留所から150 m以内です。`,
+              `${a}系統のバス停から150 m以内です。`,
             ),
         sides,
         next: t(`${b}번 노선으로 바꾸기\u00a0→`, `Switch to route ${b}\u00a0→`, `${b}系統に変える\u00a0→`),
@@ -306,17 +306,17 @@ const tell = {
           ? t(
               '정류장이 가까워졌습니다',
               'A stop is now close by',
-              '停留所が近くなりました',
+              'バス停が近くなりました',
             )
           : t(
               '정류장이 멀어졌습니다',
               'The stop is now farther away',
-              '停留所が遠くなりました',
+              'バス停が遠くなりました',
             ),
         copy: t(
           `${b}번 노선의 정류장을 따라갑니다. 가운데 선을 밀어 바꾸기 전과 후를 비교해 보세요.`,
           `The bus now follows the stops of route ${b}. Slide the line to compare before and after.`,
-          `${b}系統の停留所を回ります。中央の線を動かして前後を比べてください。`,
+          `${b}系統のバス停を回ります。中央の線を動かして前後を比べてください。`,
         ),
         sides,
         next: t('지도에서 결과 보기\u00a0→', 'See the result on the map\u00a0→', '地図で結果を見る\u00a0→'),
@@ -327,18 +327,18 @@ const tell = {
           ? t(
               '정류장과 가까운 길의 길이는 그대로입니다',
               'The length of path near a stop is unchanged',
-              '停留所に近い道の長さは変わりません',
+              'バス停に近い道の長さは変わりません',
             )
           : change > 0
             ? t(
                 `정류장과 가까운 길이 ${count(change)} m 늘었습니다`,
                 `${count(change)} m more path is near a stop`,
-                `停留所に近い道が${count(change)} m増えました`,
+                `バス停に近い道が${count(change)} m増えました`,
               )
             : t(
                 `정류장과 가까운 길이 ${count(-change)} m 줄었습니다`,
                 `${count(-change)} m less path is near a stop`,
-                `停留所に近い道が${count(-change)} m減りました`,
+                `バス停に近い道が${count(-change)} m減りました`,
               ),
       copy: t(
         `가까워진 길 ${count(r.plus)} m, 멀어진 길 ${count(r.minus)} m입니다.`,
@@ -352,7 +352,7 @@ const tell = {
             ['red', t('멀어진 길', 'Farther', '遠くなった道')],
             ['blue', t('그대로 가까운 길', 'Still near', '近いままの道')],
           ]
-        : [['blue', t('정류장과 가까운 길', 'Path near a stop', '停留所に近い道')]],
+        : [['blue', t('정류장과 가까운 길', 'Path near a stop', 'バス停に近い道')]],
       pin: t('다녀온 거리', 'Street you visited', '見てきた通り'),
       note,
     }
@@ -370,7 +370,7 @@ const tell = {
     const note = t(
       '교통 거점마다 같은 수가 출발해 가장 짧은 길로 걷는다고 가정했습니다. 실제 밀집도나 안전 기준이 아닙니다.',
       'Assumes equal numbers from each stop, walking the shortest way. Not a density or safety estimate.',
-      '各停留所や駅から同じ人数が最短の道を歩くと仮定しました。実際の密集度や安全基準ではありません。',
+      '各バス停や駅から同じ人数が最短の道を歩くと仮定しました。実際の密集度や安全基準ではありません。',
     )
     if (step === 0)
       return {
@@ -382,7 +382,7 @@ const tell = {
         copy: t(
           '정류장과 역에서 행사장까지 걷는 길입니다. 선이 굵을수록 많은 사람이 지나갑니다.',
           'The walk from stops and stations to the venue. More people pass where the line is thicker.',
-          '停留所や駅から会場まで歩く道です。線が太いほど多くの人が通ります。',
+          'バス停や駅から会場まで歩く道です。線が太いほど多くの人が通ります。',
         ),
         figure: [
           rate(a),

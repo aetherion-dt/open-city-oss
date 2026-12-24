@@ -11,10 +11,40 @@ import { region, map } from './region'
 import { blocked, sun } from './analysis'
 import { samplePaths, evaluate, suggest, radius, dist } from './access'
 import { syncTheme, isLight } from './theme'
-import { words } from './locale.js'
+import { languages, words } from './locale.js'
 import { Vector3 } from 'three'
+// Building names in OpenStreetMap that are written in Korean only.
+const towers = {
+  롯데월드타워: ['Lotte World Tower', 'ロッテワールドタワー'],
+  롯데월드몰: ['Lotte World Mall', 'ロッテワールドモール'],
+  롯데월드: ['Lotte World', 'ロッテワールド'],
+  롯데호텔월드: ['Lotte Hotel World', 'ロッテホテルワールド'],
+  잠실롯데캐슬골드: ['Castle Gold', 'キャッスルゴールド'],
+  KT송파빌딩: ['KT Songpa Building', 'KT松坡ビル'],
+  '향군타워 A동': ['Hyanggun Tower A', '郷軍タワー A棟'],
+  '향군타워 B동': ['Hyanggun Tower B', '郷軍タワー B棟'],
+  '소피텔 앰배서더': ['Sofitel Ambassador', 'ソフィテル'],
+  타워730: ['Tower 730', 'タワー730'],
+  잠실시그마타워: ['Jamsil Sigma Tower', '蚕室シグマタワー'],
+  '도쿄도청 제1본청사': ['Tokyo City Hall', '東京都庁第一本庁舎'],
+  '도쿄도청 제2본청사': ['Tokyo City Hall No. 2', '東京都庁第二本庁舎'],
+  '신주쿠 센터 빌딩': ['Shinjuku Center Bldg', '新宿センタービル'],
+  모드학원: ['Cocoon Tower', 'コクーンタワー'],
+  '손포 재팬': ['Sompo Japan', '損保ジャパン'],
+  '신주쿠 아이랜드 타워': ['Shinjuku I-Land Tower', '新宿アイランドタワー'],
+  '신주쿠 오크 타워': ['Shinjuku Oak Tower', '新宿オークタワー'],
+  '게이오 플라자 호텔': ['Keio Plaza Hotel', '京王プラザホテル'],
+  'KDDI 빌딩': ['KDDI Building', 'KDDIビル'],
+  '신주쿠 NS 빌딩': ['Shinjuku NS Building', '新宿NSビル'],
+  '힐튼 도쿄': ['Hilton Tokyo', 'ヒルトン東京'],
+  스카이파크: ['SkyPark', 'スカイパーク'],
+  '마리나 베이 샌즈 타워 1': ['Marina Bay Sands 1', 'サンズ タワー1'],
+  '마리나 베이 샌즈 타워 2': ['Marina Bay Sands 2', 'サンズ タワー2'],
+  '마리나 베이 샌즈 타워 3': ['Marina Bay Sands 3', 'サンズ タワー3'],
+}
 export function openCivic({ model, cam, renderer, paint, el }, mode) {
-  const en = document.documentElement.lang !== 'ko',
+  const tongue = document.documentElement.lang,
+    en = tongue !== 'ko',
     t = words
   const names = {
     sel: t('서울 · 잠실', 'Seoul · Jamsil', 'ソウル・蚕室'),
@@ -31,17 +61,18 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     ),
   }
   const cats = {
-    transit: [t('대중교통', 'Transit'), '#54baff', 'T'],
-    public: [t('편의시설', 'Amenities'), '#ffda81', 'i'],
-    park: [t('공원·놀이터', 'Parks'), '#7ce7a1', 'P'],
-    health: [t('의료·약국', 'Health'), '#ff8fa9', '+'],
-    school: [t('교육·도서관', 'Education'), '#c8abff', 'E'],
-    shop: [t('상점·시장', 'Shops'), '#ffae69', 'S'],
+    transit: [t('대중교통', 'Transit', '公共交通'), '#54baff', 'T'],
+    public: [t('편의시설', 'Amenities', '生活施設'), '#ffda81', 'i'],
+    park: [t('공원·놀이터', 'Parks', '公園・遊び場'), '#7ce7a1', 'P'],
+    health: [t('의료·약국', 'Health', '医療・薬局'), '#ff8fa9', '+'],
+    school: [t('교육·도서관', 'Education', '教育・図書館'), '#c8abff', 'E'],
+    shop: [t('상점·시장', 'Shops', '店・市場'), '#ffae69', 'S'],
   }
-  const labels =
-    '버스 정류장|지하철 입구|슈퍼마켓|자전거 대여|백화점|편의점|벤치|화장실|쇼핑몰|유치원|공원|의원|놀이터|대학교|도서관|학교|병원|약국|음수대|의원|정원|대학|비가림 시설'.split(
-      '|',
-    )
+  const labels = t(
+    '버스 정류장|지하철 입구|슈퍼마켓|자전거 대여|백화점|편의점|벤치|화장실|쇼핑몰|유치원|공원|의원|놀이터|대학교|도서관|학교|병원|약국|음수대|의원|정원|대학|비가림 시설',
+    '',
+    'バス停|地下鉄の入口|スーパー|自転車の貸し出し|百貨店|コンビニ|ベンチ|トイレ|ショッピングモール|幼稚園|公園|診療所|遊び場|大学|図書館|学校|病院|薬局|水飲み場|医院|庭園|短期大学|雨よけ',
+  ).split('|')
   const types =
     'bus_stop subway_entrance supermarket bicycle_rental department_store convenience bench toilets mall kindergarten park clinic playground university library school hospital pharmacy drinking_water doctors garden college shelter'.split(
       ' ',
@@ -80,10 +111,9 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       z,
       kind,
       code: type,
-      name: (en ? english : ko) || ko || english,
-      type: en
-        ? type.replaceAll('_', ' ')
-        : labels[types.indexOf(type)] || type,
+      // The first name is the local one: Japanese in Tokyo.
+      name: (en && !(tongue === 'ja' && id === 'tyo') ? english : ko) || ko,
+      type: labels[types.indexOf(type)] || type.replaceAll('_', ' '),
       ref,
     }))
   const points = samplePaths(source.paths, places, width, (p) =>
@@ -106,39 +136,49 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
   const today = new Intl.DateTimeFormat('sv-SE', {
     timeZone: region.zone,
   }).format(new Date())
-  root.innerHTML = `<div class="cvHead"><a class="cvHome" href="#">${t('← 처음으로', '← Home', '← 最初へ')}</a><button id="cvOverview">${t('<span class="cvWide">도시&nbsp;</span>요약', 'Overview', '概要')}</button><button id="cvFilm">3D ▶</button><select id="cvCity"  aria-label="District">${Object.entries(
+  root.innerHTML = `<div class="cvHead"><a class="cvHome" href="#">${t('← 처음으로', '← Home', '← 最初へ')}</a><button id="cvOverview">${t('<span class="cvWide">도시&nbsp;</span>요약', 'Overview', '概要')}</button><button id="cvFilm">3D ▶</button><select id="cvCity" aria-label="${t('지역', 'District', '地域')}">${Object.entries(
     names,
   )
     .map(([k, n]) => '<option value="' + k + '">' + n + '</option>')
     .join(
       '',
-    )}</select><a class="cvLang" href="?lang=${en ? 'ko' : 'en'}${link()}">${en ? 'KO' : 'EN'}</a><button class="themeSwitch"></button></div>
+    )}</select><span class="cvLangs">${Object.keys(languages)
+    .filter((k) => k !== tongue)
+    .map(
+      (k) =>
+        `<a class="cvLang" lang="${k}" href="?lang=${k}${link()}" aria-label="${languages[k]}">${k.toUpperCase()}</a>`,
+    )
+    .join('')}</span><button class="themeSwitch"></button></div>
  <div class="cvLayout"><div id="cvStage">
- <canvas id="cvMap" aria-label="${t('보행로와 시설 지도', 'Walks and amenities')}"></canvas>
- <div class="cvBar"><select id="cvMetric" aria-label="Layer"><option value="shade">${t('보행로 그늘', 'Path shade')}</option><option value="transit">${t('교통 접근성', 'Transit access')}</option><option value="public">${t('편의 접근성', 'Amenity access')}</option><option value="cool">${t('가상 쉼터', 'Trial centers')}</option></select><button id="cvGrid" aria-pressed="true">${t('50m 격자', '50 m grid')}</button><button id="cvVolume">3D</button></div>
+ <canvas id="cvMap" aria-label="${t('보행로와 시설 지도', 'Walks and amenities', '歩道と施設の地図')}"></canvas>
+ <div class="cvBar"><select id="cvMetric" aria-label="${t('지도에 칠할 값', 'Layer', '地図に塗る値')}"><option value="shade">${t('보행로 그늘', 'Path shade', '歩道の日陰')}</option><option value="transit">${t('교통 접근성', 'Transit access', '公共交通への近さ')}</option><option value="public">${t('편의 접근성', 'Amenity access', '生活施設への近さ')}</option><option value="cool">${t('가상 쉼터', 'Trial centers', '仮の涼み所')}</option></select><button id="cvGrid" aria-pressed="true">${t('50m 격자', '50 m grid', '50 m格子')}</button><button id="cvVolume">3D</button></div>
  <div id="cvScenario"></div><div class="cvZoom"><button id="cvPlus" aria-label="${t('확대', 'Zoom in', '拡大')}">＋</button><button id="cvMinus" aria-label="${t('축소', 'Zoom out', '縮小')}">−</button><button id="cvFit" aria-label="${t('전체 보기', 'Fit', '全体を見る')}">⌂</button></div><button id="cvBefore"></button><div id="cvKey"></div><a id="cvCredit" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></div>
  <div id="cvPanel"><div id="cvBrief" hidden></div>
- <div class="cvTabs"><button id="cvDiscover">${t('동네', 'Local')}</button><button id="cvExplore" >${t('시민 탐색', 'Explore')}</button><button id="cvPolicy">${t('정책 실험', 'Policy lab')}</button><button id="cvSun">${t('폭염', 'Heat')}</button><button id="cvRain">${t('침수', 'Flood')}</button></div>
+ <div class="cvTabs"><button id="cvDiscover">${t('동네', 'Local', '地域')}</button><button id="cvExplore" >${t('시민 탐색', 'Explore', '地図')}</button><button id="cvPolicy">${t('정책 실험', 'Policy', '政策ラボ')}</button><button id="cvSun">${t('폭염', 'Heat', '猛暑')}</button><button id="cvRain">${t('침수', 'Flood', '浸水')}</button></div>
  <div id="cvLocal" hidden></div><button id="cvNext" hidden></button><div id="cvHeat"></div><h2 id="cvTitle"></h2><div id="cvStats"></div>
- <section id="cvPlan"><div class="cvPair"><button id="cvShade">${t('＋ 그늘막', '＋ Canopy')}</button><button id="cvCool">${t('＋ 무더위쉼터', '＋ Cooling center')}</button></div>
- <p id="cvHelp"></p><div class="cvPair"><button id="cvSuggest">${t('후보지 자동 추가', 'Suggest & add')}</button><button id="cvUndo">${t('실행 취소', 'Undo')}</button></div>
+ <section id="cvPlan"><div class="cvPair"><button id="cvShade">${t('＋ 그늘막', '＋ Canopy', '＋ 日よけ')}</button><button id="cvCool">${t('＋ 무더위쉼터', '＋ Cooling center', '＋ 涼み所')}</button></div>
+ <p id="cvHelp"></p><div class="cvPair"><button id="cvSuggest">${t('후보지 자동 추가', 'Suggest & add', '候補地を自動で追加')}</button><button id="cvUndo">${t('실행 취소', 'Undo', '元に戻す')}</button></div>
  <div id="cvImpact" aria-live="polite"></div>
- <div class="cvPair"><button id="cvPrint">${t('보고서 · PDF', 'Report · PDF')}</button><button id="cvJson">JSON ↓</button><button id="cvClear">${t('초기화', 'Reset')}</button></div></section>
+ <div class="cvPair"><button id="cvPrint">${t('보고서 · PDF', 'Report · PDF', '報告書・PDF')}</button><button id="cvJson">JSON ↓</button><button id="cvClear">${t('초기화', 'Reset', '初期化')}</button></div></section>
  <button id="cvFocus"></button>
  <div id="cvInfo" aria-live="polite"></div>
- <section class="cvTime"><h3>${t('현지 시각 · 가상 날씨', 'Local time · Scenario')} <b id="cvPhase"></b></h3>
- <div class="cvPair"><input type="date" id="cvDate" aria-label="Date" value="2026-07-15" min="2000-01-01" max="2100-12-31"><select id="cvWeather" aria-label="Weather"><option value="sun">${t('맑음', 'Sunny')}</option><option value="heat">${t('폭염 가정', 'Extreme heat')}</option><option value="rain">${t('강우 가정', 'Rain')}</option></select></div>
+ <section class="cvTime"><h3>${t('현지 시각 · 가상 날씨', 'Local time · Scenario', '現地時刻・仮の天気')} <b id="cvPhase"></b></h3>
+ <div class="cvPair"><input type="date" id="cvDate" aria-label="${t('날짜', 'Date', '日付')}" value="2026-07-15" min="2000-01-01" max="2100-12-31"><select id="cvWeather" aria-label="${t('가상 날씨', 'Weather', '仮の天気')}"><option value="sun">${t('맑음', 'Sunny', '晴れ')}</option><option value="heat">${t('폭염 가정', 'Extreme heat', '猛暑を仮定')}</option><option value="rain">${t('강우 가정', 'Rain', '雨を仮定')}</option></select></div>
  <label><output id="cvClock"></output><input id="cvHour" type="range" min="0" max="23.75" value="14" step=".25"></label>
  <div id="cvEvent"></div>
- <div class="cvPair"><select id="cvStart" aria-label="Event start">${Array.from({ length: 22 }, (_, h) => '<option value="' + h + '" ' + (h === 17 ? 'selected' : '') + '>' + String(h).padStart(2, '0') + ':00 ' + t('시작', 'start') + '</option>').join('')}</select><select id="cvDuration" aria-label="Duration">${[1, 2, 3].map((h) => '<option ' + (h === 3 ? 'selected' : '') + ' value="' + h + '">' + h + t('시간', ' h') + '</option>').join('')}</select></div><p id="cvWeatherNote"></p></section>
- <section><h3>${t('생활시설', 'Local places')} · ${places.length}</h3>
+ <div class="cvPair"><select id="cvStart" aria-label="${t('행사 시작 시각', 'Event start', 'イベントの開始時刻')}">${Array.from({ length: 22 }, (_, h) => '<option value="' + h + '" ' + (h === 17 ? 'selected' : '') + '>' + String(h).padStart(2, '0') + ':00 ' + t('시작', 'start', '開始') + '</option>').join('')}</select><select id="cvDuration" aria-label="${t('행사 길이', 'Duration', 'イベントの長さ')}">${[1, 2, 3].map((h) => '<option ' + (h === 3 ? 'selected' : '') + ' value="' + h + '">' + h + t('시간', ' h', '時間') + '</option>').join('')}</select></div><p id="cvWeatherNote"></p></section>
+ <section><h3>${t('생활시설', 'Local places', '生活施設')} · ${places.length}</h3>
  <div id="cvLayers">${kinds.map((k) => '<button data-kind="' + k + '"><i style="background:' + cats[k][1] + '"></i>' + cats[k][0] + ' ' + places.filter((p) => p.kind === k).length + '</button>').join('')}</div>
- <input type="search" id="cvSearch" placeholder="${t('시설 이름 또는 종류 검색', 'Search name or type')}"><div id="cvResults"></div></section>
- <details><summary>${t('데이터 출처와 계산 한계', 'Sources and limitations')}</summary>
- <p>${t('2026-12-18 보관 OSM 자료 · 형상', 'OSM snapshot archived 2026-12-18 · shapes')} ${map.b.length} · ${t('높이 추정', 'Height inferred')} ${map.b.filter((b) => b[6] !== 0).length}. ${t('지도 누락, 경계 밖 시설과 수목, 운영 시간은 반영하지 않습니다. 시설 0건은 자료 없음입니다. 그늘은 지상 1.5m에서 건물만 고려합니다. 접근성은 직선 150m 기준이며 경로·인구·실제 수용력을 뜻하지 않습니다.', 'Missing data, off-map features, trees and opening hours are excluded. Zero records means unknown. Shade uses buildings at 1.5 m above ground. Access uses a 150 m radius, without routing, population or capacity data.')}</p></details>
- <a href="#lab/7/12/${id}">${t('건물별 3D 분석 열기 ↗', 'Open 3D building studies ↗')}</a>
+ <input type="search" id="cvSearch" placeholder="${t('시설 이름 또는 종류 검색', 'Search name or type', '施設の名前か種類で検索')}"><div id="cvResults"></div></section>
+ <details><summary>${t('데이터 출처와 계산 한계', 'Sources and limitations', 'データの出典と計算の限界')}</summary>
+ <p>${t('2026-12-18 보관 OSM 자료 · 형상', 'OSM snapshot archived 2026-12-18 · shapes', '2026-12-18に保存したOSMの資料・形')} ${map.b.length} · ${t('높이 추정', 'Height inferred', '高さは推定')} ${map.b.filter((b) => b[6] !== 0).length}. ${t('지도 누락, 경계 밖 시설과 수목, 운영 시간은 반영하지 않습니다. 시설 0건은 자료 없음입니다. 그늘은 지상 1.5m에서 건물만 고려합니다. 접근성은 직선 150m 기준이며 경로·인구·실제 수용력을 뜻하지 않습니다.', 'Missing data, off-map features, trees and opening hours are excluded. Zero records means unknown. Shade uses buildings at 1.5 m above ground. Access uses a 150 m radius, without routing, population or capacity data.', '地図の欠け、範囲の外の施設と樹木、営業時間は含みません。施設0件は資料なしを意味します。日陰は地上1.5 mで建物だけを考えます。近さは直線150 mが基準で、経路、人口、実際の収容力は表しません。')}</p></details>
+ <a href="#lab/7/12/${id}">${t('건물별 3D 분석 열기 ↗', 'Open 3D building studies ↗', '建物ごとの3D分析を開く ↗')}</a>
  </div></div>`
   document.body.append(root)
+  // Changing the language keeps the view that is open.
+  const keep = (path) => {
+    for (const a of root.querySelectorAll('.cvLang')) a.hash = path
+  }
   syncTheme()
   const stage = $('Stage'),
     canvas = $('Map'),
@@ -318,8 +358,8 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     root.querySelector('.cvZoom').hidden = volume
     $('Before').hidden = volume || !sites.length || !policy
     $('Before').textContent = before
-      ? t('설치 후 보기', 'Show proposal')
-      : t('설치 전 보기', 'Show baseline')
+      ? t('설치 후 보기', 'Show proposal', '設置後を見る')
+      : t('설치 전 보기', 'Show baseline', '設置前を見る')
     $('Before').setAttribute('aria-pressed', before)
     $('Plus').disabled = zoom >= 4
     $('Minus').disabled = zoom === 1
@@ -382,6 +422,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       $('Key').textContent = t(
         '태양 위치 · 3D 참고 화면 / 배치는 2D에서',
         '3D sun study · Switch to 2D to place sites',
+        '太陽の位置・3Dの参考画面／配置は2Dで行います',
       )
       return
     }
@@ -465,19 +506,10 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       )
     if (heat.active) heat.draw({ g, coord, scale, line, circle, label })
     const labelsUsed = []
-    const known = {
-      롯데월드타워: 'Lotte World Tower',
-      롯데월드몰: 'Lotte World Mall',
-      잠실롯데캐슬골드: 'Castle Gold',
-      롯데월드: 'Lotte World',
-      '도쿄도청 제1본청사': 'Tokyo City Hall',
-      '힐튼 도쿄': 'Hilton Tokyo',
-      스카이파크: 'SkyPark',
-    }
     for (const b of [...map.b]
       .filter((b) => b[1] && b[4] > 45)
       .sort((a, b) => b[4] - a[4])) {
-      const name = en ? known[b[1]] || b[1] : b[1]
+      const name = t(b[1], ...(towers[b[1]] || [b[1], b[1]]))
       const [x, y] = coord(b[2], b[3])
       if (
         labelsUsed.length >= 5 ||
@@ -613,17 +645,22 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     if (workspace) {
       $('Scenario').textContent = preview
         ? (preview.phase === 'after'
-            ? t('변경 후', 'After')
-            : t('변경 전', 'Before')) +
+            ? t('변경 후', 'After', '変更後')
+            : t('변경 전', 'Before', '変更前')) +
           '   ·   #' +
           highlight +
           (preview.marker
-            ? t('   ·   파란 점은 선택 지점', '   ·   Blue point selected')
+            ? t(
+                '   ·   파란 점은 선택 지점',
+                '   ·   Blue point selected',
+                '   ・   青い点は選んだ地点',
+              )
             : '')
-        : t('모의 분석', 'Simulation')
+        : t('모의 분석', 'Simulation', '模擬分析')
       $('Key').textContent = t(
         '굵은 선 · 주황 유지 · 민트 개선 · 흰 점 시설',
         'Bold paths · orange remains · mint improved · white site',
+        '太い線・オレンジ＝そのまま・ミント＝改善・白い点＝施設',
       )
       return
     }
@@ -636,8 +673,9 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       ? t(
           '비교 불가 · 야간 또는 자료 없음',
           'Unavailable · night or missing data',
+          '比較できません・夜間または資料なし',
         )
-      : `<b style="color:${mint}">━ ${shade ? t('그늘', 'Shade') : t('150m 이내', 'Within 150 m')}</b>　<b style="color:${hot}">━ ${shade ? t('햇빛', 'Sun') : t('범위 밖', 'Beyond')}</b>　${t('빈칸 미집계 · 점은 경계부', 'Blank = no samples · Dot = edge')}`
+      : `<b style="color:${mint}">━ ${shade ? t('그늘', 'Shade', '日陰') : t('150m 이내', 'Within 150 m', '150 m以内')}</b>　<b style="color:${hot}">━ ${shade ? t('햇빛', 'Sun', '日なた') : t('범위 밖', 'Beyond', '範囲外')}</b>　${t('빈칸 미집계 · 점은 경계부', 'Blank = no samples · Dot = edge', '空欄は標本なし・点は端の区画')}`
   }
   function info() {
     const box = $('Info')
@@ -659,21 +697,26 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       box.append(a)
     } else if (active)
       box.textContent =
-        t('선택 격자', 'Cell') +
+        t('선택 격자', 'Cell', '選んだ格子') +
         ' · ' +
         fmt(active.m) +
         ' · ' +
         (empty() ? '—' : pct(reach(active), active.m)) +
         (active.edge
-          ? t(' · 경계 밖 자료 누락 가능', ' · Edge incomplete')
+          ? t(' · 경계 밖 자료 누락 가능', ' · Edge incomplete', ' ・範囲外の資料が欠けている可能性')
           : '')
     else
       box.textContent = policy
         ? t(
             '후보는 보행로 길이 기준입니다. 설치 가능 여부는 현장 확인이 필요합니다.',
             'Ranked by path length. Verify site feasibility separately.',
+            '候補は歩道の長さで選びました。設置できるかは現地の確認が必要です。',
           )
-        : t('시설이나 격자를 눌러 확인하세요.', 'Select a place or grid cell.')
+        : t(
+            '시설이나 격자를 눌러 확인하세요.',
+            'Select a place or grid cell.',
+            '施設か格子を押して確かめてください。',
+          )
   }
   let screening, preview
   function refresh() {
@@ -691,8 +734,8 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     $('Focus').hidden =
       policy || !worst || empty() || worst.m - reach(worst) < 0.01
     $('Focus').textContent =
-      t('우선 검토 격자 · ', 'Focus cell · ') +
-      (shade ? t('햇빛 ', 'Sun ') : t('범위 밖 ', 'Outside ')) +
+      t('우선 검토 격자 · ', 'Focus cell · ', '優先して見る格子・') +
+      (shade ? t('햇빛 ', 'Sun ', '日なた ') : t('범위 밖 ', 'Outside ', '範囲外 ')) +
       (worst ? fmt(worst.m - reach(worst)) : '') +
       ' ↗'
     $('Focus').onclick = () => {
@@ -704,13 +747,13 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       refresh()
     }
     $('Title').textContent = policy
-      ? t('어디에 설치할까요?', 'Where should it go?')
+      ? t('어디에 설치할까요?', 'Where should it go?', 'どこに設置しますか？')
       : shade
-        ? t('그늘이 부족한 길은?', 'Which paths lack shade?')
-        : t('가까운 시설이 있는 길은?', 'Which paths have access?')
+        ? t('그늘이 부족한 길은?', 'Which paths lack shade?', '日陰が足りない道は？')
+        : t('가까운 시설이 있는 길은?', 'Which paths have access?', '近くに施設がある道は？')
     $('Stats').innerHTML =
       (before && policy && sites.length
-        ? '<b>' + t('설치 전', 'Before') + '</b>'
+        ? '<b>' + t('설치 전', 'Before', '設置前') + '</b>'
         : '') +
       '<strong>' +
       (empty() ? '—' : pct(reach(totals), totals.m)) +
@@ -731,25 +774,31 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     }))
       $(k).setAttribute('aria-pressed', val)
     $('Help').textContent = volume
-      ? t('배치하려면 2D로 돌아가세요.', 'Return to 2D to place a site.')
+      ? t(
+          '배치하려면 2D로 돌아가세요.',
+          'Return to 2D to place a site.',
+          '配置するには2Dに戻ってください。',
+        )
       : tool === 'cool'
         ? t(
             '보행로 클릭 · 가상 쉼터 반경 150m. 기존 쉼터 자료는 미포함.',
             'Tap a path · Trial center radius 150 m. Existing centers unknown.',
+            '歩道を押して配置・仮の涼み所は半径150 m。実在の涼み所の資料は含みません。',
           )
         : t(
             '보행로 클릭 · 그늘막 반경 6m 가정.',
             'Tap a path · Assumed 6 m shade radius.',
+            '歩道を押して配置・日よけは半径6 mと仮定。',
           )
     $('Impact').innerHTML =
       '<b>' +
-      t('그늘', 'Shade') +
+      t('그늘', 'Shade', '日陰') +
       ' ' +
       (daylight
         ? fmt(totals.shade) + ' → ' + fmt(totals.shade + totals.added)
         : '—') +
       '</b><br>' +
-      t('신규 쉼터 범위', 'Trial center reach') +
+      t('신규 쉼터 범위', 'Trial center reach', '新しい涼み所の範囲') +
       ' +' +
       fmt(totals.cool) +
       ' · ' +
@@ -764,51 +813,53 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       String((time() % 1) * 60).padStart(2, '0')
     $('Phase').textContent =
       (date() < today
-        ? t('과거', 'Past')
+        ? t('과거', 'Past', '過去')
         : date() > today
-          ? t('미래', 'Future')
-          : t('오늘', 'Today')) +
+          ? t('미래', 'Future', '未来')
+          : t('오늘', 'Today', '今日')) +
       ' · ' +
-      t('모의', 'Model')
+      t('모의', 'Model', '模擬')
     const start = Number($('Start').value),
       end = start + Number($('Duration').value)
     const clockLabel = (h) => String(h).padStart(2, '0') + ':00'
     $('Event').textContent =
-      t('가상 야외 행사', 'Trial outdoor event') +
+      t('가상 야외 행사', 'Trial outdoor event', '仮の屋外イベント') +
       '　' +
       clockLabel(start) +
       '–' +
       clockLabel(end) +
       ' · ' +
       (time() < start
-        ? t('시작 전', 'Upcoming')
+        ? t('시작 전', 'Upcoming', '開始前')
         : time() < end
-          ? t('진행 중', 'Active')
-          : t('종료', 'Ended'))
+          ? t('진행 중', 'Active', '開催中')
+          : t('종료', 'Ended', '終了'))
     $('WeatherNote').textContent =
-      t('관측·예보 아님. ', 'Scenario only. ') +
+      t('관측·예보 아님. ', 'Scenario only. ', '観測や予報ではありません。') +
       {
-        sun: t('건물에 의한 그늘만 계산합니다.', 'Building shade only.'),
+        sun: t('건물에 의한 그늘만 계산합니다.', 'Building shade only.', '建物による日陰だけを計算します。'),
         heat: t(
           '햇빛 노출 구간을 강조합니다. 기온 예측은 제외합니다.',
           'Sun exposure highlighted. No temperature model.',
+          '日なたの区間を強調します。気温の予測は含みません。',
         ),
         rain: t(
           '강우 시에도 그늘은 맑은 하늘 기준입니다. 침수 예측은 제외합니다.',
           'Clear-sky geometry retained. No flood prediction.',
+          '雨のときも、日陰は晴天を基準にします。浸水の予測は含みません。',
         ),
       }[weather()]
     if (time() >= start && time() < end)
       $('Event').textContent +=
         ' · ' +
         {
-          sun: t('그늘 확인', 'Review shade'),
-          heat: t('쉼터 배치 검토', 'Check cooling access'),
-          rain: t('우천 대안 검토', 'Review rain plan'),
+          sun: t('그늘 확인', 'Review shade', '日陰を確かめる'),
+          heat: t('쉼터 배치 검토', 'Check cooling access', '涼み所の配置を調べる'),
+          rain: t('우천 대안 검토', 'Review rain plan', '雨の代替案を調べる'),
         }[weather()]
     const extra =
       weather() === 'rain'
-        ? t('가상 그늘막 아래 보행로 ', 'Path under trial canopies ') +
+        ? t('가상 그늘막 아래 보행로 ', 'Path under trial canopies ', '仮の日よけの下の歩道 ') +
           fmt(
             before
               ? 0
@@ -823,17 +874,15 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
                   0,
                 ),
           ) +
-          t(' · 지붕면 가정', ' · assumed roof footprint')
+          t(' · 지붕면 가정', ' · assumed roof footprint', ' ・屋根の面を仮定')
         : daylight
-          ? t('직사광 노출 ', 'Direct sun ') +
+          ? t('직사광 노출 ', 'Direct sun ', '直射日光 ') +
             fmt(totals.m - totals.shade - (before ? 0 : totals.added))
-          : t('해가 진 시간', 'Sun below horizon')
+          : t('해가 진 시간', 'Sun below horizon', '日が沈んだ時間')
     $('WeatherNote').textContent += ' ' + extra
     $('Volume').textContent = volume ? '2D' : '3D'
     $('Grid').disabled = $('Metric').disabled = volume
-    root.querySelector('.cvLang').href =
-      '?lang=' +
-      (en ? 'ko' : 'en') +
+    keep(
       link(
         id,
         role ||
@@ -844,7 +893,8 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
               : heat.active
                 ? 'heat'
                 : undefined),
-      )
+      ),
+    )
     root.classList.toggle('localMode', local)
     $('Local').hidden = !local
     $('Discover').setAttribute('aria-pressed', local)
@@ -910,14 +960,14 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
             draw()
           },
           [
-            id,
+            names[id],
             date(),
             $('Clock').textContent,
             flood.rateMMh + ' mm/h × ' + flood.hours + ' h',
             Math.round(flood.thresholdM * 100) + ' cm',
-            t('그늘막 ', 'Canopies ') +
+            t('그늘막 ', 'Canopies ', '日よけ ') +
               sites.filter((s) => s.type === 'shade').length,
-            t('배수 대책 ', 'Drainage ') + flood.sites.length,
+            t('배수 대책 ', 'Drainage ', '排水対策 ') + flood.sites.length,
           ].join(' · '),
         )
         if (diagnosis.top.length) {
@@ -996,7 +1046,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
             workspace = mode
             const path = link(id, 'citizen/' + mode)
             history.replaceState(null, '', path)
-            root.querySelector('.cvLang').hash = path
+            keep(path)
           },
           paint: (row, result) => {
             highlight = row.id
@@ -1012,38 +1062,50 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     next.hidden = !!role || heat.flood
     if (!next.hidden) {
       let action = heat.active
-        ? ['shade', t('그늘막 설치 효과 비교', 'Try a canopy')]
+        ? ['shade', t('그늘막 설치 효과 비교', 'Try a canopy', '日よけの効果を比べる')]
         : policy && sites.length
-          ? ['walk', t('설치 후 그늘길 비교', 'Compare walks after placement')]
+          ? ['walk', t(
+              '설치 후 그늘길 비교',
+              'Compare walks after placement',
+              '設置後の日陰の道を比べる',
+            )]
           : policy
-            ? ['suggest', t('첫 후보지 추가', 'Add a first site')]
+            ? ['suggest', t('첫 후보지 추가', 'Add a first site', '最初の候補地を追加')]
             : metric() === 'transit'
-              ? ['public', t('편의시설 접근성 비교', 'Compare amenity access')]
-              : ['walk', t('그늘길 비교', 'Compare shade routes')]
+              ? ['public', t(
+                  '편의시설 접근성 비교',
+                  'Compare amenity access',
+                  '生活施設への近さを比べる',
+                )]
+              : ['walk', t('그늘길 비교', 'Compare shade routes', '日陰の道を比べる')]
       if (policy && !sites.some((s) => s.type === tool))
-        action = ['suggest', t('후보지 추가', 'Add a site')]
+        action = ['suggest', t('후보지 추가', 'Add a site', '候補地を追加')]
       if (policy && sites.some((s) => s.type === 'cool') && tool === 'cool')
-        action = ['gap', t('쉼터 공백 확인', 'Review cooling gaps')]
+        action = ['gap', t('쉼터 공백 확인', 'Review cooling gaps', '涼み所の空白を確かめる')]
       if (heat.summary?.layer === 'gap')
-        action = ['cool', t('쉼터 배치 실험', 'Try a cooling center')]
+        action = ['cool', t('쉼터 배치 실험', 'Try a cooling center', '涼み所の配置を試す')]
       if (heat.summary?.layer === 'ndvi')
-        action = ['lst', t('지표 온도와 비교', 'Compare surface temperature')]
+        action = ['lst', t(
+          '지표 온도와 비교',
+          'Compare surface temperature',
+          '地表の温度と比べる',
+        )]
       if (heat.summary?.layer === 'lst')
-        action = ['ndvi', t('녹지와 비교', 'Compare greenery')]
+        action = ['ndvi', t('녹지와 비교', 'Compare greenery', '緑地と比べる')]
       if (
         !daylight &&
         (['shade', 'walk'].includes(action[0]) ||
           (action[0] === 'suggest' && tool === 'shade'))
       )
-        action = ['noon', t('정오의 그늘 보기', 'Review noon shade')]
+        action = ['noon', t('정오의 그늘 보기', 'Review noon shade', '正午の日陰を見る')]
       next.disabled = action[0] === 'suggest' && $('Suggest').disabled
-      next.textContent = t('다음 · ', 'Next · ') + action[1] + ' →'
+      next.textContent = t('다음 · ', 'Next · ', '次・') + action[1] + ' →'
       next.onclick = () => runTask(action[0])
     }
     if (heat.flood) {
       const f = heat.floodStudy
       $('Scenario').textContent =
-        t('가상 강우 ', 'Trial rain ') +
+        t('가상 강우 ', 'Trial rain ', '仮の雨 ') +
         f.rateMMh +
         ' mm/h × ' +
         f.hours +
@@ -1079,6 +1141,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       $('Info').textContent = t(
         '추가 가능한 지점이 없습니다.',
         'No available site.',
+        '追加できる地点がありません。',
       )
       return
     }
@@ -1245,6 +1308,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
         $('Info').textContent = t(
           '표시된 선 가까이에 배치하세요.',
           'Place closer to a mapped path.',
+          '表示された線の近くに配置してください。',
         )
         return
       }
@@ -1264,6 +1328,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       $('Info').textContent = t(
         '보행로 표본 없음 · 미평가',
         'No path sample · Unrated',
+        '歩道の標本なし・未評価',
       )
   }
   function list() {
@@ -1279,7 +1344,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     )
     $('Results').textContent = options.length
       ? ''
-      : t('자료 없음', 'No records')
+      : t('자료 없음', 'No records', '資料なし')
     for (const p of options) {
       const b = document.createElement('button')
       b.textContent = (p.name || cats[p.kind][0]) + ' · ' + p.type
@@ -1408,8 +1473,8 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
           (s) =>
             '<li>' +
             (s.type === 'cool'
-              ? t('가상 쉼터 150m', 'Trial center 150m')
-              : t('가상 그늘막 6m', 'Canopy 6m')) +
+              ? t('가상 쉼터 150m', 'Trial center 150m', '仮の涼み所 150 m')
+              : t('가상 그늘막 6m', 'Canopy 6m', '仮の日よけ 6 m')) +
             ' · ' +
             s.lat +
             ', ' +
@@ -1517,7 +1582,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       workspace = null
       review = null
       root.classList.remove('roleMode')
-      root.querySelector('.cvLang').hash = link(id, lastRole)
+      keep(link(id, lastRole))
     }
     showBrief(lastRole)
   }

@@ -21,24 +21,31 @@ export function roleReview({
   when,
 }) {
   const cells = diagnosis.top
-  const names = t(['정류장', '그늘막', '저류조'], ['Stop', 'Canopy', 'Tank'])
+  const names = t(
+    ['정류장', '그늘막', '저류조'],
+    ['Stop', 'Canopy', 'Tank'],
+    ['バス停', '日よけ', '貯留槽'],
+  )
   const metric = t(
     ['교통 공백', '직사광', '모의 침수'],
     ['Transit gap', 'Sun exposure', 'Flood exposure'],
+    ['交通の空白', '直射日光', '計算上の浸水'],
   )
   const assumptions = t(
     ['직선 150m', '반경 6m', '500㎥'],
     ['150 m radius', '6 m radius', '500 m³'],
+    ['直線 150 m', '半径 6 m', '500 m³'],
   )
   const reasons = {
-    missing: t('자료 없음', 'Missing data'),
-    clear: t('대상 구간 없음', 'No affected paths'),
-    blocked: t('설치 후보 없음', 'No eligible site'),
-    error: t('계산 실패', 'Calculation failed'),
+    missing: t('자료 없음', 'Missing data', '資料なし'),
+    clear: t('대상 구간 없음', 'No affected paths', '該当する区間なし'),
+    blocked: t('설치 후보 없음', 'No eligible site', '設置候補なし'),
+    error: t('계산 실패', 'Calculation failed', '計算に失敗しました'),
   }
   const roleNames = t(
     ['관리자 · 정책 비교', '보행자 · 현장 탐색'],
     ['Planner · Compare', 'Pedestrian · Explore'],
+    ['管理者・政策を比較', '歩行者・現地を見る'],
   )
   const root = document.createElement('article')
   root.id = 'roleReview'
@@ -69,23 +76,24 @@ export function roleReview({
     return cache.get(row.id)
   }
   root.innerHTML = `<div class="rrSwitch">${roleNames.map((label, i) => '<button data-perspective="' + i + '">' + label + '</button>').join('')}</div>
- <a style="display:block;padding:10px;color:inherit" href="?role=desk&scale=100&city=${["sel","tyo","nyc","sin"].includes(location.hash.split("/")[3]) ? location.hash.split("/")[3] : "sel"}">${t("가상 단지 → 건물 찾기","Demo campus → Find building (KO)")}</a>
- <div class="rrMeta"><b>${t('모의 분석', 'Simulation')}</b> ${t('저장된 지도 · 실시간 연동 없음', 'Map snapshot · no live feed')}</div>
- <div class="rrLine"><label for="rrCell">${t('검토 구역', 'Review area')}</label><select id="rrCell">${cells.map((c, i) => '<option value="' + i + '">' + (i + 1) + t('순위 · 격자 ', ' · Cell ') + '#' + c.id + '</option>').join('')}</select></div>
+ <a style="display:block;padding:10px;color:inherit" href="?role=desk&scale=100&city=${["sel","tyo","nyc","sin"].includes(location.hash.split("/")[3]) ? location.hash.split("/")[3] : "sel"}">${t("가상 단지 → 건물 찾기", "Demo campus → Find building (KO)", '仮の団地 → 建物を探す（韓国語）')}</a>
+ <div class="rrMeta"><b>${t('모의 분석', 'Simulation', '模擬分析')}</b> ${t('저장된 지도 · 실시간 연동 없음', 'Map snapshot · no live feed', '保存した地図・リアルタイム連動なし')}</div>
+ <div class="rrLine"><label for="rrCell">${t('검토 구역', 'Review area', '確認する区域')}</label><select id="rrCell">${cells.map((c, i) => '<option value="' + i + '">' + (i + 1) + t('순위 · 격자 ', ' · Cell ', '位・格子 ') + '#' + c.id + '</option>').join('')}</select></div>
  <div id="rrBody"></div>
- <div class="rrDock"><div class="rrLine"><button id="rrBefore">${t('변경 전', 'Before')}</button><button id="rrAfter">${t('변경 후', 'After')}</button><button id="rrUndo">${t('↶ 되돌리기', '↶ Undo')}</button></div>
- <div id="rrSteps" class="rrLine"><button id="rrPrev">${t('← 이전 지점', '← Previous')}</button><button id="rrNext">${t('다음 지점 →', 'Next point →')}</button></div><button id="rrWalk">${t('선택한 대안을 보행자 시점으로 보기 →', 'Explore as a pedestrian →')}</button></div>
+ <div class="rrDock"><div class="rrLine"><button id="rrBefore">${t('변경 전', 'Before', '変更前')}</button><button id="rrAfter">${t('변경 후', 'After', '変更後')}</button><button id="rrUndo">${t('↶ 되돌리기', '↶ Undo', '↶ 元に戻す')}</button></div>
+ <div id="rrSteps" class="rrLine"><button id="rrPrev">${t('← 이전 지점', '← Previous', '← 前の地点')}</button><button id="rrNext">${t('다음 지점 →', 'Next point →', '次の地点 →')}</button></div><button id="rrWalk">${t('선택한 대안을 보행자 시점으로 보기 →', 'Explore as a pedestrian →', '選んだ案を歩行者の視点で見る →')}</button></div>
  <div id="rrAnnounce" role="status" class="rrSr"></div>`
   const body = $('Body')
   const buttons = [...root.querySelectorAll('[data-perspective]')]
   if (!cells.length) {
     root.innerHTML =
       '<h2>' +
-      t('비교 가능한 격자가 없습니다', 'No eligible cells') +
+      t('비교 가능한 격자가 없습니다', 'No eligible cells', '比較できる格子がありません') +
       '</h2><p>' +
       t(
         '도시 요약에서 조건을 확인하거나 다른 지역을 선택하세요.',
         'Review the overview or choose another district.',
+        '街の要約で条件を確かめるか、別の地域を選んでください。',
       ) +
       '</p>'
     return null
@@ -138,7 +146,7 @@ export function roleReview({
         }
         const gain = 100 * (cell.overlap - plan.after.overlap) / cell.total
         button.textContent += m(cell.overlap) + ' → ' + m(plan.after.overlap) +
-          ' · ' + gain.toFixed(1) + ' pp'
+          ' · ' + gain.toFixed(1) + t('%p', ' pp', 'ポイント')
         button.dataset.gain = gain
         button.onclick = () => change({ index: i, point: 0, after: true })
         return { button, gain }
@@ -146,13 +154,17 @@ export function roleReview({
       const values = rows.map(r => r.gain).filter(Number.isFinite)
       const summary = document.createElement('div')
       summary.className = 'rrSub'
-      summary.textContent = t('각 격자에 따로 적용 · 전체 보행로 중 복합 취약 비중 감소 · 음수는 악화',
-        'Independent placements · reduction in share of paths with overlapping risks · negative means worse')
+      summary.textContent = t(
+        '각 격자에 따로 적용 · 전체 보행로 중 복합 취약 비중 감소 · 음수는 악화',
+        'Independent placements · reduction in share of paths with overlapping risks · negative means worse',
+        '各格子に別々に適用・歩道全体のうち重なる弱点の割合の減少・マイナスは悪化',
+      )
       const gap = document.createElement('b')
       gap.textContent = values.length < 2
-        ? t('비교 가능한 격자 부족', 'Too few comparable cells')
-        : t('최대·최소 차이 ', 'Range ') +
-          (Math.max(...values) - Math.min(...values)).toFixed(1) + ' pp'
+        ? t('비교 가능한 격자 부족', 'Too few comparable cells', '比較できる格子が不足')
+        : t('최대·최소 차이 ', 'Range ', '最大と最小の差 ') +
+          (Math.max(...values) - Math.min(...values)).toFixed(1) +
+            t('%p', ' pp', 'ポイント')
       panel.append(summary, gap, ...rows.map(r => r.button))
     }
     panel.ontoggle = () => {
@@ -179,7 +191,7 @@ export function roleReview({
     $('Before').disabled = $('After').disabled = !plan
     $('Before').setAttribute('aria-pressed', !after)
     $('After').setAttribute('aria-pressed', after)
-    const phase = after ? t('변경 후', 'After') : t('변경 전', 'Before')
+    const phase = after ? t('변경 후', 'After', '変更後') : t('변경 전', 'Before', '変更前')
     const station = plan && samples(plan)
     const sample = station?.[point]
     const pick = (i, label) =>
@@ -223,6 +235,7 @@ export function roleReview({
       body.textContent = t(
         '이 구역에서 비교할 수 있는 대안이 없습니다. 다른 격자를 고르세요.',
         'No applicable option. Choose another cell.',
+        'この区域で比べられる案がありません。別の格子を選んでください。',
       )
       body.textContent +=
         ' ' + [...new Set(plans.map((p) => reasons[p.error]))].join(' · ')
@@ -239,13 +252,13 @@ export function roleReview({
       phase +
       '</div>'
     if (!field) {
-      body.innerHTML = `<h2>${t('복합 취약 구간은 얼마나 줄까요?', 'How much overlap remains?')}</h2>
- <div class="rrSub">${t('두 조건 이상 겹친 보행로 · 전체 ', 'Paths meeting ≥2 conditions · total ')}${m(row.total)}</div>
- <div class="rrLegend">${t('회색 변경 전 · 청록 변경 후 · 짧을수록 양호', 'Gray before · Teal after · Shorter is better')}</div><div class="rrOptions">${choices}</div>
+      body.innerHTML = `<h2>${t('복합 취약 구간은 얼마나 줄까요?', 'How much overlap remains?', '重なる弱い区間はどれだけ減りますか？')}</h2>
+ <div class="rrSub">${t('두 조건 이상 겹친 보행로 · 전체 ', 'Paths meeting ≥2 conditions · total ', '2つ以上の条件が重なる歩道・全体 ')}${m(row.total)}</div>
+ <div class="rrLegend">${t('회색 변경 전 · 청록 변경 후 · 짧을수록 양호', 'Gray before · Teal after · Shorter is better', '灰＝変更前・青緑＝変更後・短いほど良い')}</div><div class="rrOptions">${choices}</div>
  <div class="rrCard">${header}<b>${metric[kind]}　${local}</b>
- <div>${plan.depth ? t('최대 모의 수심 ', 'Peak depth ') + plan.depth.map((v) => v.toFixed(1)).join(' → ') + ' cm' : t('겹침 감소 ', 'Overlap reduction ') + m(row.overlap - plan.after.overlap)}</div></div>
- <details id="rrSpread"><summary style="padding:12px 0;cursor:pointer">${names[kind]} · ${t('취약 격자별 효과 비교','Compare effects across priority cells')}</summary></details>
- <div class="rrSub">${when}<br>${t('교통 공백·직사광·침수 시나리오를 비교합니다. 각 대안은 같은 조건에서 독립적으로 계산합니다.', 'Separate transit, sun and flood scenarios. Each option starts from the same baseline.')}</div>`
+ <div>${plan.depth ? t('최대 모의 수심 ', 'Peak depth ', '計算上の最高水深 ') + plan.depth.map((v) => v.toFixed(1)).join(' → ') + ' cm' : t('겹침 감소 ', 'Overlap reduction ', '重なりの減少 ') + m(row.overlap - plan.after.overlap)}</div></div>
+ <details id="rrSpread"><summary style="padding:12px 0;cursor:pointer">${names[kind]} · ${t('취약 격자별 효과 비교', 'Compare effects across priority cells', '弱い格子ごとの効果を比べる')}</summary></details>
+ <div class="rrSub">${when}<br>${t('교통 공백·직사광·침수 시나리오를 비교합니다. 각 대안은 같은 조건에서 독립적으로 계산합니다.', 'Separate transit, sun and flood scenarios. Each option starts from the same baseline.', '交通の空白・直射日光・浸水のシナリオを比べます。各案は同じ条件から別々に計算します。')}</div>`
       showSpread(body, kind)
     } else {
       const { p } = sample
@@ -264,6 +277,11 @@ export function roleReview({
           ['In direct sun', 'In shade'],
           ['At or above flood threshold', 'Below flood threshold'],
         ],
+        [
+          ['交通拠点から150 m以上', '交通拠点から150 m以内'],
+          ['直射日光を受ける', '日陰の中'],
+          ['浸水基準以上', '浸水基準未満'],
+        ],
       )
       const status = labels[kind][current ? 0 : 1]
       const hits = hitsAt(p, settings)
@@ -271,16 +289,20 @@ export function roleReview({
       $('Next').disabled = point >= station.length - 1
       body.innerHTML = `<div class="rrLine rrTools">${names.map((name, i) => pick(i, plans[i].error ? name + ' · ' + reasons[plans[i].error] : name)).join('')}</div>
  <div class="rrCard">${header}<h2>${status}</h2><div id="rrNear"></div>
- <div class="rrSub">${t('기존 조건', 'Baseline')} · ${metric.filter((_, i) => hits[i]).join(' · ')}</div></div>
- <label class="rrLine" for="rrSeek"><b>${t('지점 ', 'Point ')}${point + 1} / ${station.length}</b><span>${t('지도 표본 · GPS 미사용', 'Samples · no GPS')}</span></label>
+ <div class="rrSub">${t('기존 조건', 'Baseline', '元の条件')} · ${metric.filter((_, i) => hits[i]).join(' · ')}</div></div>
+ <label class="rrLine" for="rrSeek"><b>${t('지점 ', 'Point ', '地点 ')}${point + 1} / ${station.length}</b><span>${t('지도 표본 · GPS 미사용', 'Samples · no GPS', '地図の標本・GPSは使いません')}</span></label>
  <input id="rrSeek" type="range" min="0" max="${station.length - 1}" value="${point}" ${station.length < 2 ? 'disabled' : ''}>
- <div class="rrSub">${t('개선 지점부터 표시 · 실제 경로 및 안전 안내 아님', 'Improved points first · not navigation or safety advice')}</div>`
+ <div class="rrSub">${t('개선 지점부터 표시 · 실제 경로 및 안전 안내 아님', 'Improved points first · not navigation or safety advice', '改善した地点から表示・実際の経路や安全の案内ではありません')}</div>`
       $('Near').textContent = nearest
-        ? (nearest.name || t('가까운 기존 교통 거점', 'Nearest mapped stop')) +
-          t(' 직선 ', ' · ') +
+        ? (nearest.name || t(
+            '가까운 기존 교통 거점',
+            'Nearest mapped stop',
+            '近くにある交通拠点',
+          )) +
+          t(' 직선 ', ' · ', ' 直線 ') +
           Math.round(dist(p, nearest)) +
           ' m'
-        : t('교통 거점 정보 없음', 'No mapped transit')
+        : t('교통 거점 정보 없음', 'No mapped transit', '交通拠点の情報なし')
       $('Seek').onchange = (e) => {
         change({ point: +e.target.value })
         $('Seek').focus({ preventScroll: true })

@@ -16,21 +16,26 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
   const names = t(
     ['정류장', '이전', '장터', '그늘', '저류조', '조명'],
     ['Stop', 'Move', 'Market', 'Shade', 'Tank', 'Lamp'],
+    ['バス停', '移転', '市場', '日陰', '貯留槽', '照明'],
   )
-  const zones = t(['북서', '북동', '남서', '남동'], ['NW', 'NE', 'SW', 'SE'])
+  const zones = t(
+    ['북서', '북동', '남서', '남동'],
+    ['NW', 'NE', 'SW', 'SE'],
+    ['北西', '北東', '南西', '南東'],
+  )
   const m = (v) => Math.round(v).toLocaleString('en-US') + ' m'
-  panel.innerHTML = `<div class="wbRow">${button('Back', t('← 정책', '← Plans'))}${button('Play', t('영상 재생', 'Play film'))}${button('Film', t('영상 저장', 'Record'))}</div>
- ${button('SuggestMix', t('세 가지 정책안 자동 추천 →', 'Compare three strategies →'))}
+  panel.innerHTML = `<div class="wbRow">${button('Back', t('← 정책', '← Plans', '← 政策'))}${button('Play', t('영상 재생', 'Play film', '動画を再生'))}${button('Film', t('영상 저장', 'Record', '動画を保存'))}</div>
+ ${button('SuggestMix', t('세 가지 정책안 자동 추천 →', 'Compare three strategies →', '3つの政策案を自動で提案 →'))}
  <section id="pfSummary" ></section>
- <div class="wbRow">${button('Base', t('현재', 'Before'))}${button('After', t('복합안', 'After'))}${button('Night', t('야경', 'Night'))}</div>
+ <div class="wbRow">${button('Base', t('현재', 'Before', '現在'))}${button('After', t('복합안', 'After', '複合案'))}${button('Night', t('야경', 'Night', '夜景'))}</div>
  <div id="pfGroup"></div>
- <div id="pfBudget"><label>${t('공통 예산', 'Budget')} <select id="pfCap">${[60, 80, 100, 120, 150, 200].map((n) => '<option>' + n + '</option>').join('')}</select></label><b id="pfSpend"></b></div>
+ <div id="pfBudget"><label>${t('공통 예산', 'Budget', '共通の予算')} <select id="pfCap">${[60, 80, 100, 120, 150, 200].map((n) => '<option>' + n + '</option>').join('')}</select></label><b id="pfSpend"></b></div>
  <div id="pfTools">${names.map((v, i) => button(i, v + ' · ' + costs[i])).join('')}</div>
- <select id="pfOld" aria-label="${t('기존 정류장', 'Existing stop')}"></select>
+ <select id="pfOld" aria-label="${t('기존 정류장', 'Existing stop', '今あるバス停')}"></select>
  <p id="pfTip" role="status"></p>
- <div class="wbRow">${button('Undo', t('되돌리기', 'Undo'))}${button('Clear', t('비우기', 'Clear'))}${button('Save', t('기기 저장', 'Save'))}${button('Load', t('불러오기', 'Load'))}</div>
+ <div class="wbRow">${button('Undo', t('되돌리기', 'Undo', '元に戻す'))}${button('Clear', t('비우기', 'Clear', '空にする'))}${button('Save', t('기기 저장', 'Save', '端末に保存'))}${button('Load', t('불러오기', 'Load', '読み込む'))}</div>
  <div id="pfZones"></div><div id="pfList"></div>
- <details><summary>${t('예산과 효과 산정', 'Method')}</summary>${t('가상 점수로 시설 위치에 비용을 배분합니다. 구역별 %는 전체 보행로 중 개선 길이의 비율입니다. 정류장 150m, 장터 보행망 100m, 14시 그늘 12m, 조명 35m 기준입니다. 저류조는 500㎥씩 함께 계산하며 시간당 90mm, 2시간 강우에서 최대 수심 10cm 미만으로 바뀐 길을 셉니다. 실제 비용이나 수혜 인구 추정이 아닙니다.', 'Trial costs are assigned by site. Percentages measure improved path length per quadrant. Stop radius 150 m, market network 100 m, shade at 14:00 within 12 m, lamp 35 m. Tanks of 500 m³ run jointly at 90 mm/h for two hours. Count paths falling below 10 cm peak depth. No actual costs or population estimates.')}</details>`
+ <details><summary>${t('예산과 효과 산정', 'Method', '予算と効果の計算方法')}</summary>${t('가상 점수로 시설 위치에 비용을 배분합니다. 구역별 %는 전체 보행로 중 개선 길이의 비율입니다. 정류장 150m, 장터 보행망 100m, 14시 그늘 12m, 조명 35m 기준입니다. 저류조는 500㎥씩 함께 계산하며 시간당 90mm, 2시간 강우에서 최대 수심 10cm 미만으로 바뀐 길을 셉니다. 실제 비용이나 수혜 인구 추정이 아닙니다.', 'Trial costs are assigned by site. Percentages measure improved path length per quadrant. Stop radius 150 m, market network 100 m, shade at 14:00 within 12 m, lamp 35 m. Tanks of 500 m³ run jointly at 90 mm/h for two hours. Count paths falling below 10 cm peak depth. No actual costs or population estimates.', '仮の点数で施設の位置ごとに費用を割り当てます。区域ごとの%は、歩道全体のうち改善した長さの割合です。基準はバス停150 m、市場は歩道網で100 m、14時の日陰12 m、照明35 mです。貯留槽は500 m³ずつまとめて計算し、毎時90 mmの雨が2時間続くとき、最高水深が10 cm未満になった道を数えます。実際の費用や利用人口の推計ではありません。')}</details>`
   let input,
     model,
     solve,
@@ -61,6 +66,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
   const goals = t(
     ['효율', '형평', '안전', '현재'],
     ['Efficiency', 'Equity', 'Safety', 'Before'],
+    ['効率', '公平', '安全', '現在'],
   )
   const reasons = t(
     [
@@ -73,21 +79,26 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       'Give more weight to quadrants with lower coverage.',
       'Prioritize one effective tank if available, then shade.',
     ],
+    [
+      '重なりを除き、1ポイント当たりで新しく改善する道の長さを優先します。',
+      '歩道の改善率が低い区域ほど、同じ変化を重く見ます。',
+      '浸水区間の水深を下げる貯留槽の候補1か所を優先し、残りで日よけを置きます。',
+    ],
   )
   const options = goals
     .map((v, i) => '<option value="' + i + '">' + v + '</option>')
     .join('')
-  advice.innerHTML = `<div class="wbRow">${button('Return', t('← 편집', '← Edit'))}${button('Risk', t('취약 구간', 'Gaps'))}${button('Split', t('분할 비교', 'Compare'))}</div>
-<div id="pfLimit"><b>${t('추천 예산', 'Limit')}</b> <select id="pfLimitValue" aria-label="${t('추천 예산', 'Budget limit')}">${[60, 80, 100, 120, 150, 200].map((n) => '<option>' + n + '</option>').join('')}</select> pt</div>
+  advice.innerHTML = `<div class="wbRow">${button('Return', t('← 편집', '← Edit', '← 編集'))}${button('Risk', t('취약 구간', 'Gaps', '弱い区間'))}${button('Split', t('분할 비교', 'Compare', '並べて比較'))}</div>
+<div id="pfLimit"><b>${t('추천 예산', 'Limit', '予算の上限')}</b> <select id="pfLimitValue" aria-label="${t('추천 예산', 'Budget limit', '予算の上限')}">${[60, 80, 100, 120, 150, 200].map((n) => '<option>' + n + '</option>').join('')}</select> pt</div>
 <div id="pfGoals" class="wbRow">${goals
     .slice(0, 3)
     .map((v, i) => button('Goal' + i, v))
     .join('')}</div>
 <div id="pfSelectors"><select id="pfLeft" aria-label="A">${options}</select> ↔ <select id="pfRight" aria-label="B">${options}</select></div>
 <div id="pfFindings" aria-live="polite"></div>
-<div id="pfActions">${button('Use', t('이 안으로 편집', 'Use plan'))}${button('Zoom', t('현장 확대', 'Zoom'))}</div>
-<div class="wbRow">${button('Brief', t('브리핑 재생', 'Briefing'))}${button('Record', t('영상 저장', 'Record'))}</div>
-<details><summary>${t('선정 기준과 한계', 'Limits')}</summary>${t('지도 표본을 순차 탐색한 예시입니다. 수혜 인구·실제 비용·위험 확률은 추정하지 않습니다. 형평 격차는 4구역 개선율의 최대 차이입니다. 분할 비교의 공통 길은 효과 종류가 다를 수 있습니다.', 'Greedy sample search. No population, real costs or risk probabilities. Gap is the range of quadrant improvement rates. Shared paths may have different benefits.')}</details>`
+<div id="pfActions">${button('Use', t('이 안으로 편집', 'Use plan', 'この案で編集'))}${button('Zoom', t('현장 확대', 'Zoom', '現場を拡大'))}</div>
+<div class="wbRow">${button('Brief', t('브리핑 재생', 'Briefing', '説明を再生'))}${button('Record', t('영상 저장', 'Record', '動画を保存'))}</div>
+<details><summary>${t('선정 기준과 한계', 'Limits', '選び方と限界')}</summary>${t('지도 표본을 순차 탐색한 예시입니다. 수혜 인구·실제 비용·위험 확률은 추정하지 않습니다. 형평 격차는 4구역 개선율의 최대 차이입니다. 분할 비교의 공통 길은 효과 종류가 다를 수 있습니다.', 'Greedy sample search. No population, real costs or risk probabilities. Gap is the range of quadrant improvement rates. Shared paths may have different benefits.', '地図の標本を順に探した例です。利用人口、実際の費用、危険の確率は推計しません。格差は4区域の改善率の最大差です。並べた比較の共通の道は、効果の種類が異なることがあります。')}</details>`
   let engine,
     plans,
     goal = 0,
@@ -102,7 +113,8 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       .filter((q) => q.total)
       .map((q) => (100 * q.gain) / q.total)
     return rates.length > 1
-      ? (Math.max(...rates) - Math.min(...rates)).toFixed(1) + ' pp'
+      ? (Math.max(...rates) - Math.min(...rates)).toFixed(1) +
+        t('%p', ' pp', 'ポイント')
       : '—'
   }
   function tint(ctx, w, h, items) {
@@ -182,10 +194,10 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
         ' · ' +
         r.cost +
         ' pt</b><figcaption>' +
-        t('개선 ', 'Gain ') +
+        t('개선 ', 'Gain ', '改善 ') +
         m(r.gain) +
         ' · ' +
-        t('격차 ', 'Gap ') +
+        t('격차 ', 'Gap ', '格差 ') +
         (k === 3 ? '—' : gapOf(r)) +
         '</figcaption>'
       const snap = capture(true)
@@ -193,14 +205,18 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       const label = document.createElement('strong')
       label.textContent =
         k === 3
-          ? t('현재 조건', 'Baseline')
+          ? t('현재 조건', 'Baseline', '現在の条件')
           : (current
-              ? t('새로 개선 ', 'Gain ')
-              : t('이 안에서만 ', 'Only here ')) + m(lengthOf(i ? two : one))
+              ? t('새로 개선 ', 'Gain ', '新しく改善 ')
+              : t(
+                  '이 안에서만 ',
+                  'Only here ',
+                  'この案だけ ',
+                )) + m(lengthOf(i ? two : one))
       figure.append(label)
       if (k !== 3) {
         const inspect = document.createElement('button')
-        inspect.textContent = goals[k] + t('안 보기 ↗', ' details ↗')
+        inspect.textContent = goals[k] + t('안 보기 ↗', ' details ↗', '案を見る ↗')
         inspect.onclick = () => {
           goal = k
           split = riskView = zoomed = false
@@ -213,7 +229,11 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     side = null
     $('Findings').innerHTML = current
       ? '<b>' +
-        t('같은 시점 · 현재와 추천안', 'Matched view · before and after') +
+        t(
+          '같은 시점 · 현재와 추천안',
+          'Matched view · before and after',
+          '同じ視点・現在とおすすめ案',
+        ) +
         '</b>'
       : '<div class="pfDifferences">' +
         [one, common, two]
@@ -223,9 +243,9 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
               palette[i] +
               '">' +
               [
-                goals[a] + t('만', ' only'),
-                t('공통', 'Both'),
-                goals[b] + t('만', ' only'),
+                goals[a] + t('만', ' only', 'だけ'),
+                t('공통', 'Both', '共通'),
+                goals[b] + t('만', ' only', 'だけ'),
               ][i] +
               ' · ' +
               m(lengthOf(pts)) +
@@ -239,9 +259,9 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
         $('Findings').innerHTML +=
           '<p>' +
           goals[diff > 0 ? a : b] +
-          t('안이 ', ' adds ') +
+          t('안이 ', ' adds ', '案は ') +
           m(Math.abs(diff)) +
-          t(' 더 개선합니다.', ' more.') +
+          t(' 더 개선합니다.', ' more.', ' 多く改善します。') +
           '</p>'
     }
     $('Findings').innerHTML +=
@@ -249,6 +269,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       t(
         '개선된 보행로 기준 · 같은 위치와 배율',
         'Improved path lengths · matched scale',
+        '改善した歩道の長さ・同じ位置と縮尺',
       ) +
       '</p>'
   }
@@ -261,10 +282,10 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     $('Risk').setAttribute('aria-pressed', riskView)
     $('Split').setAttribute('aria-pressed', split)
     $('Zoom').textContent = zoomed
-      ? t('전체 보기', 'Overview')
+      ? t('전체 보기', 'Overview', '全体を見る')
       : split
-        ? t('두 지도 함께 확대', 'Zoom both maps')
-        : t('현장 확대', 'Zoom')
+        ? t('두 지도 함께 확대', 'Zoom both maps', '2つの地図を一緒に拡大')
+        : t('현장 확대', 'Zoom', '現場を拡大')
     for (let i = 0; i < 3; i++)
       $('Goal' + i).setAttribute('aria-pressed', !riskView && goal === i)
     pair.hidden = !split
@@ -281,12 +302,13 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       const pts = engine.clusters.flatMap((c) => c.points)
       $('Findings').innerHTML =
         '<b>' +
-        t('두 조건 이상 겹친 길 ', '2+ gaps ') +
+        t('두 조건 이상 겹친 길 ', '2+ gaps ', '2つ以上重なる道 ') +
         m(lengthOf(pts)) +
         '</b><p>' +
         t(
           '정류장 150m 밖 · 14시 직사광 · 모의 수심 10cm 이상',
           'Beyond 150 m of bus stops · 14:00 sun · simulated depth ≥10 cm',
+          'バス停から150 m以上・14時の直射日光・計算上の水深10 cm以上',
         ) +
         '</p>' +
         [2, 3]
@@ -296,14 +318,14 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
               palette[n === 2 ? 1 : 3] +
               '">' +
               n +
-              t('개 조건 ', ' gaps ') +
+              t('개 조건 ', ' gaps ', 'つの条件 ') +
               m(lengthOf(pts.filter((p) => engine.risk.get(p).n === n))) +
               '</span>',
           )
           .join(' / ') +
         (hit
           ? '<p>' +
-            t('최다 겹침 100m 격자 · ', 'Top 100 m cell · ') +
+            t('최다 겹침 100m 격자 · ', 'Top 100 m cell · ', '最も重なる100 m格子・') +
             zones[zone(hit.points[0])] +
             ' · ' +
             m(hit.m) +
@@ -334,8 +356,8 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       $('Findings').innerHTML =
         `<b>${goals[goal]} · ${r.cost} / ${$('LimitValue').value} pt</b>
  <p>${reasons[goal]}</p>
- <strong>${t('개선 ', 'Gain ')}${m(r.gain)}</strong><br>${t('취약 구간 중 개선 ', 'Within gaps ')}${m(riskLength)}<br>${t('개선율 격차 ', 'Coverage gap ')}${gapOf(r)}
- <p>${tank ? t('설치 지점 최대 수심 ', 'Tank cell peak ') + [engine.base.depth, r.depth].map((d) => (d[tank.k] * 100).toFixed(1)).join(' → ') + ' cm<br>' + t('침수 구간 중 1cm 이상 감소 ', 'Wet paths down ≥1 cm ') + m(wetGain) + '<br>' : ''}${counts.map(([v, n]) => v + ' × ' + n).join(' · ')}</p>
+ <strong>${t('개선 ', 'Gain ', '改善 ')}${m(r.gain)}</strong><br>${t('취약 구간 중 개선 ', 'Within gaps ', '弱い区間のうち改善 ')}${m(riskLength)}<br>${t('개선율 격차 ', 'Coverage gap ', '改善率の差 ')}${gapOf(r)}
+ <p>${tank ? t('설치 지점 최대 수심 ', 'Tank cell peak ', '設置地点の最高水深 ') + [engine.base.depth, r.depth].map((d) => (d[tank.k] * 100).toFixed(1)).join(' → ') + ' cm<br>' + t('침수 구간 중 1cm 이상 감소 ', 'Wet paths down ≥1 cm ', '浸水区間のうち1 cm以上減少 ') + m(wetGain) + '<br>' : ''}${counts.map(([v, n]) => v + ' × ' + n).join(' · ')}</p>
  ${r.rows.map((q, i) => '<div class="pfBar">' + zones[i] + ' <meter min="0" max="' + (q.total || 1) + '" value="' + q.gain + '"></meter> ' + (q.total ? ((100 * q.gain) / q.total).toFixed(1) + '%' : '—') + '</div>').join('')}`
     }
     paint()
@@ -412,7 +434,11 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     before = false
     drawUI(
       group
-        ? t('금색 선은 선택한 조합입니다.', 'Gold shows this combination.')
+        ? t(
+            '금색 선은 선택한 조합입니다.',
+            'Gold shows this combination.',
+            '金色の線は選んだ組み合わせです。',
+          )
         : normal(),
     )
   }
@@ -420,6 +446,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     t(
       '시설 선택 후 모형을 누르세요. 목록에서 개별 삭제할 수 있습니다.',
       'Choose a tool, tap the model. Remove sites below.',
+      '施設を選んで模型を押してください。一覧から1つずつ削除できます。',
     )
   function drawUI(msg = normal()) {
     const { gain, multi, loss, mixed, cost, rows, sites, totals } = output
@@ -435,8 +462,8 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       const title = document.createElement('button')
       title.id = 'pfInspect'
       title.textContent = selectedGroup
-        ? t('전체 보기 ↗', 'Overview ↗')
-        : t('◆ 복합 구간 확대', '◆ Explore overlap')
+        ? t('전체 보기 ↗', 'Overview ↗', '全体を見る ↗')
+        : t('◆ 복합 구간 확대', '◆ Explore overlap', '◆ 重なる区間を拡大')
       const ranked = [...groups.values()].sort((a, b) => b.m - a.m)
       title.onclick = () => inspect(selectedGroup ? null : ranked[0])
       $('Group').append(title)
@@ -451,7 +478,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     }
 
     $('Summary').innerHTML =
-      `<b>${t('개선 보행로', 'Improved paths')} · ${m(gain)}</b><br><span>◆ ${t('복합', 'Multiple')} ${m(multi)}</span>　<em>− ${t('손실', 'Loss')} ${m(loss)}</em>${mixed ? ' · ' + t('득실 동시 ', 'Mixed ') + m(mixed) : ''}`
+      `<b>${t('개선 보행로', 'Improved paths', '改善した歩道')} · ${m(gain)}</b><br><span>◆ ${t('복합', 'Multiple', '複合')} ${m(multi)}</span>　<em>− ${t('손실', 'Loss', '悪化')} ${m(loss)}</em>${mixed ? ' · ' + t('득실 동시 ', 'Mixed ', '改善と悪化が両方 ') + m(mixed) : ''}`
     $('Spend').textContent = cost + ' / ' + project.budget + ' pt'
     $('Cap').value = project.budget
     $('Old').hidden = tool !== 1
@@ -470,11 +497,11 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       .map((r) => (100 * r.gain) / r.total)
     $('Zones').innerHTML =
       '<b>' +
-      t('구역별 배정 · 개선율', 'Allocation · coverage') +
+      t('구역별 배정 · 개선율', 'Allocation · coverage', '区域ごとの配分・改善率') +
       (rates.length > 1
-        ? t(' · 격차 ', ' · gap ') +
+        ? t(' · 격차 ', ' · gap ', ' ・格差 ') +
           (Math.max(...rates) - Math.min(...rates)).toFixed(1) +
-          ' pp'
+          t('%p', ' pp', 'ポイント')
         : '') +
       '</b>' +
       rows
@@ -522,6 +549,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       $('Tip').textContent = t(
         '예산과 중복 위치, 이전할 정류장을 확인하세요.',
         'Check budget, duplicate sites or relocated stop.',
+        '予算、重なる位置、移すバス停を確認してください。',
       )
       return
     }
@@ -531,7 +559,11 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     (_, i) =>
       ($(i).onclick = () => {
         tool = i
-        drawUI(names[i] + ' · ' + t('모형을 눌러 추가', 'Tap model to add'))
+        drawUI(names[i] + ' · ' + t(
+          '모형을 눌러 추가',
+          'Tap model to add',
+          '模型を押して追加',
+        ))
       }),
   )
   $('Cap').onchange = () => apply(project.sites, +$('Cap').value)
@@ -559,16 +591,25 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     try {
       if (
         localStorage.getItem(key) &&
-        !confirm(t('저장된 복합안을 교체할까요?', 'Replace saved portfolio?'))
+        !confirm(t(
+          '저장된 복합안을 교체할까요?',
+          'Replace saved portfolio?',
+          '保存した複合案を置き換えますか？',
+        ))
       )
         return
       localStorage.setItem(key, JSON.stringify(project))
       $('Tip').textContent = t(
         '이 기기에 복합안 저장 완료',
         'Saved on this device',
+        'この端末に複合案を保存しました',
       )
     } catch {
-      $('Tip').textContent = t('저장 권한 확인', 'Storage unavailable')
+      $('Tip').textContent = t(
+        '저장 권한 확인',
+        'Storage unavailable',
+        '保存の許可を確認してください',
+      )
     }
   }
   $('Load').onclick = () => {
@@ -579,6 +620,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       $('Tip').textContent = t(
         '유효한 저장본이 없습니다.',
         'No valid local project.',
+        '有効な保存データがありません。',
       )
     }
   }
@@ -599,6 +641,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       $('Tip').textContent = t(
         '모형 안의 육지를 선택하세요.',
         'Choose land within the model.',
+        '模型の中の陸地を選んでください。',
       )
     }
   }
@@ -639,6 +682,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       t(
         '예시 4곳 · 저류조를 추가하거나 시설을 선택하세요.',
         'Four example sites. Tap to add a tank or choose a tool.',
+        '例の4か所です。貯留槽を追加するか、施設を選んでください。',
       ),
     )
   }
@@ -710,7 +754,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
           w,
           h,
           first,
-          t('1순위 · ', 'First · ') + names[first.mode],
+          t('1순위 · ', 'First · ', '1位・') + names[first.mode],
           side[1][1],
         )
       return
@@ -729,7 +773,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
             w,
             h,
             peak.points[0],
-            t('집중 구간 ', 'Hotspot ') + m(peak.m),
+            t('집중 구간 ', 'Hotspot ', '混雑区間 ') + m(peak.m),
             palette[1],
           )
       } else {
@@ -752,7 +796,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
             w,
             h,
             first,
-            t('1순위 · ', 'First · ') + names[first.mode],
+            t('1순위 · ', 'First · ', '1位・') + names[first.mode],
             palette[0],
           )
       }
@@ -849,7 +893,11 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       tag(
         multi.p,
         '◆ ' +
-          (selectedGroup ? selectedGroup.key + ' ' : t('복합 ', 'Overlap ')) +
+          (selectedGroup ? selectedGroup.key + ' ' : t(
+            '복합 ',
+            'Overlap ',
+            '重なり ',
+          )) +
           m(visible.multi),
         colors[1],
       )
@@ -878,7 +926,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
   const stop = document.createElement('button')
   stop.id = 'pfStop'
   stop.hidden = true
-  stop.textContent = t('■ 중지', '■ Stop')
+  stop.textContent = t('■ 중지', '■ Stop', '■ 停止')
   ui.append(stop)
   const slate = document.createElement('div')
   slate.id = 'pfSlate'
@@ -932,6 +980,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
             t(
               '이 브라우저에서는 영상 녹화를 지원하지 않습니다.',
               'Video recording unavailable in this browser.',
+              'このブラウザーでは動画を録画できません。',
             ),
           )
           return
@@ -940,6 +989,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
         $('Tip').textContent = t(
           '이 브라우저에서는 녹화를 지원하지 않습니다.',
           'Recording unavailable here.',
+          'このブラウザーでは録画できません。',
         )
         return
       }
@@ -991,12 +1041,12 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       }
       stage =
         (index === 0
-          ? t('현재', 'Before')
+          ? t('현재', 'Before', '現在')
           : index === n
-            ? t('복합안', 'Combined')
-            : t('단계 ', 'Stage ') + index) +
+            ? t('복합안', 'Combined', '複合案')
+            : t('단계 ', 'Stage ', '段階 ') + index) +
         '  ·  ' +
-        t('개선 ', 'Gain ') +
+        t('개선 ', 'Gain ', '改善 ') +
         m(visible.gain) +
         '  ·  ◆ ' +
         m(visible.multi)
@@ -1006,12 +1056,12 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
             ' · ' +
             visible.cost +
             ' pt · ' +
-            t('개선 ', 'Gain ') +
+            t('개선 ', 'Gain ', '改善 ') +
             m(visible.gain) +
             ' · ' +
-            t('격차 ', 'Gap ') +
+            t('격차 ', 'Gap ', '格差 ') +
             gapOf(visible)
-          : t('취약 구간 · ', 'Gaps · ') +
+          : t('취약 구간 · ', 'Gaps · ', '弱い区間・') +
             m(engine.clusters.reduce((n, c) => n + c.m, 0))
       slate.textContent = stage
       paint()
@@ -1031,10 +1081,12 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
               : t(
                   '주황 두 조건 / 빨강 세 조건 · 교통, 직사광, 침수',
                   'Orange two gaps / red three · transit, sun, flood',
+                  'オレンジ＝2つの条件／赤＝3つの条件・交通、直射日光、浸水',
                 )
             : t(
                 '가상 실험 · 민트 개선 / 금색 복합 / 빨강 손실',
                 'Scenario · mint gains / gold overlap / red loss',
+                '仮の実験・ミント＝改善／金色＝複合／赤＝悪化',
               ) +
                 '   ·   ' +
                 visible.cost +

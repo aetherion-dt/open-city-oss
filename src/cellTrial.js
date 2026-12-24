@@ -52,16 +52,18 @@ export function cellTrial(box, points, settings, t, trialTank, render) {
   const text = t(
     ['교통 공백', '직사광', '모의 침수'],
     ['Transit gap', 'Sun exposure', 'Flood'],
+    ['交通の空白', '直射日光', '計算上の浸水'],
   )
   const options = t(
     ['정류장 150m', '그늘막 6m', '저류조 500㎥'],
     ['Stop 150m', 'Shade 6m', 'Tank 500m³'],
+    ['バス停 150 m', '日よけ 6 m', '貯留槽 500 m³'],
   )
-  form.innerHTML = `<strong>${t('이 격자에서 대안 비교', 'Test one change')}</strong>
+  form.innerHTML = `<strong>${t('이 격자에서 대안 비교', 'Test one change', 'この格子で案を比べる')}</strong>
  <div>${options.map((v, i) => '<button data-alternative="' + i + '">' + v + '</button>').join('')}</div>
  <output role="status"></output>
- <div><button data-phase="before">${t('변경 전', 'Before')}</button><button data-phase="after">${t('변경 후', 'After')}</button><button data-reset>${t('초기화', 'Reset')}</button></div>
- <small>${t('격자 내 가상 시설 1개씩 비교 · 순위 고정 · 실측 아님', 'One hypothetical change per run · fixed ranks · simulation')}</small>`
+ <div><button data-phase="before">${t('변경 전', 'Before', '変更前')}</button><button data-phase="after">${t('변경 후', 'After', '変更後')}</button><button data-reset>${t('초기화', 'Reset', '初期化')}</button></div>
+ <small>${t('격자 내 가상 시설 1개씩 비교 · 순위 고정 · 실측 아님', 'One hypothetical change per run · fixed ranks · simulation', '格子の中に仮の施設を1つずつ置いて比較・順位は固定・実測ではありません')}</small>`
   const choices = [...form.querySelectorAll('[data-alternative]')]
   const phases = [...form.querySelectorAll('[data-phase]')]
   const output = form.querySelector('output')
@@ -82,7 +84,7 @@ export function cellTrial(box, points, settings, t, trialTank, render) {
       b.disabled = true
       b.setAttribute('aria-pressed', false)
     })
-    output.textContent = t('시설을 선택하세요.', 'Choose a facility.')
+    output.textContent = t('시설을 선택하세요.', 'Choose a facility.', '施設を選んでください。')
   }
   choices.forEach(
     (button, i) =>
@@ -92,14 +94,16 @@ export function cellTrial(box, points, settings, t, trialTank, render) {
         const test = trial(points, row, settings, i, trialTank)
         if (test.error) {
           output.textContent = {
-            missing: t('자료 부족으로 비교 불가', 'Insufficient data'),
+            missing: t('자료 부족으로 비교 불가', 'Insufficient data', '資料不足で比較できません'),
             clear: t(
               '해당 구간이 없어 적용하지 않았습니다.',
               'No affected paths here.',
+              '該当する区間がないため、適用していません。',
             ),
             blocked: t(
               '저류조 후보지 또는 남은 설치 슬롯 없음',
               'No eligible site or tank slot',
+              '貯留槽の候補地、または設置できる枠がありません',
             ),
           }[test.error]
           render(null)
@@ -116,20 +120,21 @@ export function cellTrial(box, points, settings, t, trialTank, render) {
           ' ' +
           pair(row.lengths[i], after.lengths[i]) +
           '\n' +
-          t('겹침 ', 'Overlap ') +
+          t('겹침 ', 'Overlap ', '重なり ') +
           pair(row.overlap, after.overlap) +
           '\n' +
           (test.depth
-            ? t('최대 모의 수심 ', 'Peak depth ') +
+            ? t('최대 모의 수심 ', 'Peak depth ', '計算上の最高水深 ') +
               test.depth.map((d) => d.toFixed(1)).join(' → ') +
               ' cm\n'
             : '') +
           (after.lengths[i] === row.lengths[i]
-            ? t('해당 길이 변화 없음 · ', 'No length change · ')
+            ? t('해당 길이 변화 없음 · ', 'No length change · ', '該当する長さの変化なし・')
             : '') +
           t(
             '주황 유지 · 민트 개선 · 빨강 악화',
             'Orange remains · mint improved · red worsened',
+            'オレンジ＝そのまま・ミント＝改善・赤＝悪化',
           )
         phase('after')
         form.scrollIntoView({ block: 'nearest', behavior: 'instant' })

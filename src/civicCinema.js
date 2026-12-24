@@ -61,39 +61,39 @@ export function cinema({
     street = false
 
   const labels = [
-    t('자연색', 'Natural'),
-    t('판화', 'Print'),
-    t('모형', 'Model'),
-    t('수채화', 'Wash'),
-    t('야경', 'Night'),
+    t('자연색', 'Natural', '自然色'),
+    t('판화', 'Print', '版画'),
+    t('모형', 'Model', '模型'),
+    t('수채화', 'Wash', '水彩画'),
+    t('야경', 'Night', '夜景'),
   ]
   let look = 0
   const modes = ['transit', 'walk', 'event', 'shade', 'flood', 'sky']
   const titles = [
-    t('대중교통', 'Transit'),
-    t('생활권', 'Walk'),
-    t('행사', 'Event'),
-    t('그늘', 'Shade'),
-    t('침수', 'Flood'),
-    t('비행·산책', 'Explore'),
+    t('대중교통', 'Transit', '公共交通'),
+    t('생활권', 'Walk', '生活圏'),
+    t('행사', 'Event', 'イベント'),
+    t('그늘', 'Shade', '日陰'),
+    t('침수', 'Flood', '浸水'),
+    t('비행·산책', 'Explore', '飛行・散歩'),
   ]
   // Every address change reloads the page, so an empty one is the first screen.
   const home = () =>
     location.hash ? (location.hash = '') : location.reload()
   const $ = (s) => box.querySelector('#cc' + s)
-  box.innerHTML = `<div class="ccTop"><button id="ccHome">${t('← 처음으로', '← Home', '← 最初へ')}</button><button id="ccBack">${t('지도', 'Map', '地図')}</button><strong>${name}</strong><button id="ccLab">${t('정책 실험실', 'Policy studio')}</button><button id="ccLink">${t('장면 링크', 'Copy link')}</button><button id="ccSave">${t('영상 저장', 'Export')} ↗</button></div>
- <div class="ccReview"><small id="ccPhase"></small><h2 id="ccValue"></h2><div id="ccDelta" hidden></div><div id="ccHint"></div><div id="ccLocal" hidden></div><button id="ccPlant" hidden>${t('나무 심어 보기', 'Try planting trees')} ↗</button></div>
+  box.innerHTML = `<div class="ccTop"><button id="ccHome">${t('← 처음으로', '← Home', '← 最初へ')}</button><button id="ccBack">${t('지도', 'Map', '地図')}</button><strong>${name}</strong><button id="ccLab">${t('정책 실험실', 'Policy studio', '政策ラボ')}</button><button id="ccLink">${t('장면 링크', 'Copy link', '場面のリンク')}</button><button id="ccSave">${t('영상 저장', 'Export', '動画を保存')} ↗</button></div>
+ <div class="ccReview"><small id="ccPhase"></small><h2 id="ccValue"></h2><div id="ccDelta" hidden></div><div id="ccHint"></div><div id="ccLocal" hidden></div><button id="ccPlant" hidden>${t('나무 심어 보기', 'Try planting trees', '木を植えてみる')} ↗</button></div>
  <div class="ccDock"><div id="ccLayers">${modes.map((m, i) => '<button data-cc="' + m + '">' + titles[i] + '</button>').join('')}</div>
  <div id="ccPlan" hidden>
-<button id="ccModel">${t('모형', 'Model')}</button>
+<button id="ccModel">${t('모형', 'Model', '模型')}</button>
 <button id="ccFocus"></button>
-<select id="ccCount" aria-label="${t('시설 수', 'Facility count')}"></select>
+<select id="ccCount" aria-label="${t('시설 수', 'Facility count', '施設の数')}"></select>
 </div>
-<div class="ccTools"><select id="ccLine" aria-label="Route"></select><select id="ccCamera" aria-label="Camera"><option value="orbit">${t('궤도 비행', 'Orbit')}</option><option value="top">${t('상공', 'Overhead')}</option><option value="near">${t('근접', 'Close')}</option></select>
- <button id="ccStreet"></button><button id="ccNext">${t('다음 거리', 'Next block')} →</button>
- <button id="ccCompare" ></button><button id="ccEdit">${t('조건 편집', 'Edit in 2D')} ↗</button></div>
- <div id="ccLooks" role="group" aria-label="${t('표현 방식', 'Style')}">${looks.map((l, i) => `<button data-look="${l}" id="cc${i === 1 ? 'Ink' : l}"><i></i>${labels[i]}</button>`).join('')}</div>
- <div class="ccBar"><button id="ccFold" aria-label="${t('패널 접기·펴기', 'Toggle controls')}">⌄</button><button id="ccPlay"></button><input id="ccSeek" aria-label="Timeline" type="range" min="0" max="1000" value="360"><output id="ccStamp"></output></div>
+<div class="ccTools"><select id="ccLine" aria-label="${t('노선', 'Route', '路線')}"></select><select id="ccCamera" aria-label="${t('보는 각도', 'Camera', '見る角度')}"><option value="orbit">${t('궤도 비행', 'Orbit', '周回')}</option><option value="top">${t('상공', 'Overhead', '真上')}</option><option value="near">${t('근접', 'Close', '近くから')}</option></select>
+ <button id="ccStreet"></button><button id="ccNext">${t('다음 거리', 'Next block', '次の通り')} →</button>
+ <button id="ccCompare" ></button><button id="ccEdit">${t('조건 편집', 'Edit in 2D', '条件を編集')} ↗</button></div>
+ <div id="ccLooks" role="group" aria-label="${t('표현 방식', 'Style', '表現')}">${looks.map((l, i) => `<button data-look="${l}" id="cc${i === 1 ? 'Ink' : l}"><i></i>${labels[i]}</button>`).join('')}</div>
+ <div class="ccBar"><button id="ccFold" aria-label="${t('패널 접기·펴기', 'Toggle controls', 'パネルを開閉')}">⌄</button><button id="ccPlay"></button><input id="ccSeek" aria-label="${t('시간 이동', 'Timeline', '時間を動かす')}" type="range" min="0" max="1000" value="360"><output id="ccStamp"></output></div>
  <small id="ccNote"></small></div><a class="ccCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL　/　Mapzen · USGS</a>`
   root.append(box)
   let active = false,
@@ -208,8 +208,8 @@ export function cinema({
     $('Count').replaceChildren()
     const types =
       mode === 'shade'
-        ? [t('그늘막', 'Shade'), t('나무', 'Trees')]
-        : [t('시설', 'Sites')]
+        ? [t('그늘막', 'Shade', '日よけ'), t('나무', 'Trees', '木')]
+        : [t('시설', 'Sites', '施設')]
     types.forEach((type, j) => {
       for (let i = 1; i <= limit; i++)
         $('Count').add(new Option(type + ' × ' + i, (j ? 'tree-' : '') + i))
@@ -297,7 +297,11 @@ export function cinema({
     let hour = 17.7,
       day = date
     phase =
-      mode === 'sky' ? t('도시 비행', 'Flight') : titles[modes.indexOf(mode)]
+      mode === 'sky' ? t(
+        '도시 비행',
+        'Flight',
+        '街の飛行',
+      ) : titles[modes.indexOf(mode)]
     const segment = (p, c, w = 3.2) =>
       line(
         p.x - p.dx / 2,
@@ -343,15 +347,20 @@ export function cinema({
         $('Line').selectedOptions[0].textContent +
         ' · ' +
         main.stops.length +
-        t('개 정차점', main.stops.length === 1 ? ' stop' : ' stops')
+        t(
+          '개 정차점',
+          main.stops.length === 1 ? ' stop' : ' stops',
+          'か所の停車地点',
+        )
       hint =
-        t('민트 선택 노선', 'Mint selected') +
+        t('민트 선택 노선', 'Mint selected', 'ミント＝選んだ路線') +
         (supplement
-          ? '　/　' + t('주황 ', 'Gold ') + data.lines[supplement].ref
+          ? '　/　' + t('주황 ', 'Gold ', 'オレンジ ') + data.lines[supplement].ref
           : '')
       legend = t(
         '06–21시 · OSM 노선 일부 · 빛의 이동은 연출이며 배차·운행 정보가 아닙니다.',
         '06–21 h · OSM segments. Moving lights illustrate routes, not service times.',
+        '6～21時・OSMの一部の路線です。光の動きは演出で、時刻や運行の情報ではありません。',
       )
       stamp = clock(hour)
     } else if (mode === 'walk') {
@@ -380,12 +389,13 @@ export function cinema({
           count++
         }
       pin(data.chosen.x, data.chosen.z, ice)
-      headline = count + t('곳 도달', ' places reached')
+      headline = count + t('곳 도달', ' places reached', 'か所に到達')
       hint = data.name + ' · ' + data.speed + ' m/s'
-      stamp = (u * data.minutes).toFixed(1) + t('분', ' min')
+      stamp = (u * data.minutes).toFixed(1) + t('분', ' min', '分')
       legend = t(
         '민트 5분 이내 · 파랑 10분 · 주황 15분 · 직선 연결을 포함한 추정',
         'Mint ≤5 min · blue ≤10 · amber ≤15 · includes estimated connectors',
+        'ミント5分以内・青10分・オレンジ15分・直線での接続を含む推定',
       )
     } else if (mode === 'event') {
       const { slot, flows } = data,
@@ -399,12 +409,16 @@ export function cinema({
           .toISOString()
           .slice(0, 10)
       }
-      if (flows[0].peak) badge(flows[0].entries, flows[1].entries, t('곳', ''))
+      if (flows[0].peak) badge(flows[0].entries, flows[1].entries, t(
+        '곳',
+        '',
+        'か所',
+      ))
       if (selected)
         detail =
-          t('통제 구간 · 기존 유입 ', 'Closed link · original flow ') +
+          t('통제 구간 · 기존 유입 ', 'Closed link · original flow ', '通行止め区間・元の流れ ') +
           Math.ceil(flows[0].peak.people / slot.window) +
-          t('명/분', '/min')
+          t('명/분', '/min', '人/分')
       const paths = tracks[ix]
       for (const e of f.edges)
         line(
@@ -435,22 +449,27 @@ export function cinema({
         }
       pin(data.chosen.x, data.chosen.z, mint)
       phase += proposal
-        ? t(' · 주요 구간 통제', ' · Link closed')
-        : t(' · 통제 전', ' · Open')
+        ? t(' · 주요 구간 통제', ' · Link closed', ' ・主な区間を通行止め')
+        : t(' · 통제 전', ' · Open', ' ・通行止め前')
       headline =
         f.entries +
-        t('개 교통 연결점', f.entries === 1 ? ' access node' : ' access nodes')
+        t(
+          '개 교통 연결점',
+          f.entries === 1 ? ' access node' : ' access nodes',
+          'か所の交通の接続点',
+        )
       hint =
         slot.count +
-        t('명 / ', ' people / ') +
+        t('명 / ', ' people / ', '人 / ') +
         slot.window +
-        t('분 · 구간 최대 ', ' min · peak ') +
+        t('분 · 구간 최대 ', ' min · peak ', '分・区間の最大 ') +
         (f.peak ? Math.ceil(f.peak.people / slot.window) : '—') +
-        t('명/분', '/min')
+        t('명/분', '/min', '人/分')
       stamp = clock(hour)
       legend = t(
         '가상 도착 흐름 · 점은 보행 표본 · 빨강은 통행 집중 · 대피 안내가 아닙니다.',
         'Trial arrivals · sample particles · red busy links · not for evacuation',
+        '仮の到着の流れです。点は歩行者の標本、赤は混雑を表します。避難の案内ではありません。',
       )
     } else if (mode === 'flood') {
       prepareRain()
@@ -460,8 +479,12 @@ export function cinema({
       if (selected) {
         const depthAt = (i) => (frames[i][k][selected.k] * 100).toFixed(1)
         detail =
-          (selected.type === 'pump' ? t('펌프', 'Pump') : t('저류조', 'Tank')) +
-          t(' 지점 최고 수심 ', ' · peak depth ') +
+          (selected.type === 'pump' ? t('펌프', 'Pump', 'ポンプ') : t(
+            '저류조',
+            'Tank',
+            '貯留槽',
+          )) +
+          t(' 지점 최고 수심 ', ' · peak depth ', ' 地点の最高水深 ') +
           depthAt(0) +
           ' → ' +
           depthAt(1) +
@@ -505,23 +528,24 @@ export function cinema({
           pin(p.x, p.z, mint)
         }
       phase += proposal
-        ? t(' · 설치 후', ' · After')
-        : t(' · 설치 전', ' · Before')
-      headline = fmt(affected) + t(' 기준 이상', ' affected')
+        ? t(' · 설치 후', ' · After', ' ・設置後')
+        : t(' · 설치 전', ' · Before', ' ・設置前')
+      headline = fmt(affected) + t(' 기준 이상', ' affected', ' 基準以上')
       hint =
         flood.rateMMh +
         ' mm/h · ' +
         Math.round(flood.thresholdM * 100) +
         ' cm · ' +
         (flood.sites.length
-          ? t('사용자 배치', 'Your trial')
-          : t('저류 예시', 'Storage example')) +
+          ? t('사용자 배치', 'Your trial', '自分の配置')
+          : t('저류 예시', 'Storage example', '貯留の例')) +
         ' × ' +
         measures.length
-      stamp = '+' + k + t('분', ' min')
+      stamp = '+' + k + t('분', ' min', '分')
       legend = t(
         '누적 최고 모의 수심 · 빨강 기준 이상 · 32m 격자 · 실제 예보가 아닙니다.',
         'Peak depth to date · red above threshold · ~32 m grid · simulation only',
+        '計算上の最高水深です。赤は基準以上、格子は32 m。実際の予報ではありません。',
       )
     } else if (mode === 'shade') {
       prepareShade()
@@ -559,6 +583,7 @@ export function cinema({
             t(
               '반경 ' + radius + 'm 내 추가 그늘 ',
               'Added shade within ' + radius + ' m · ',
+              '半径' + radius + ' m以内で増えた日陰 ',
             ) + fmt(local)
         }
       }
@@ -577,31 +602,32 @@ export function cinema({
           pin(p.x, p.z, mint)
         }
       phase += proposal
-        ? t(' · 설치 후', ' · After')
-        : t(' · 설치 전', ' · Before')
+        ? t(' · 설치 후', ' · After', ' ・設置後')
+        : t(' · 설치 전', ' · Before', ' ・設置前')
       if (trees)
         phase =
-          t('그늘', 'Shade') +
+          t('그늘', 'Shade', '日陰') +
           (proposal
-            ? t(' · 식재 후', ' · Planted')
-            : t(' · 식재 전', ' · Before planting'))
+            ? t(' · 식재 후', ' · Planted', ' ・植えた後')
+            : t(' · 식재 전', ' · Before planting', ' ・植える前'))
       headline = light
-        ? fmt(exposed) + t(' 직사광', ' sunlit')
-        : t('일몰 후', 'No direct sun')
+        ? fmt(exposed) + t(' 직사광', ' sunlit', ' 直射日光')
+        : t('일몰 후', 'No direct sun', '日没後')
       hint =
         date +
         ' · ' +
         (trees
-          ? t('성목 가정 4m', 'Trial trees · 4 m')
+          ? t('성목 가정 4m', 'Trial trees · 4 m', '成木を4 mと仮定')
           : sites.some((s) => s.type === 'shade')
-            ? t('사용자 그늘막', 'Your canopies')
-            : t('그늘막 예시', 'Trial canopies')) +
+            ? t('사용자 그늘막', 'Your canopies', '自分の日よけ')
+            : t('그늘막 예시', 'Trial canopies', '日よけの例')) +
         ' × ' +
         activeSites.length
       stamp = clock(hour)
       legend = t(
         '민트 그늘 · 주황 햇빛 · 15분 간격 · 반경 ' + radius + 'm 가정',
         'Mint shade · gold sun · 15 min steps · ' + radius + ' m trial radius',
+        'ミント＝日陰・オレンジ＝日なた・15分間隔・半径' + radius + ' mと仮定',
       )
     } else {
       hour = sceneTime(looks[look], u)
@@ -610,38 +636,42 @@ export function cinema({
         date +
         ' · ' +
         (look === 2
-          ? t('축소 모형', 'Scale model')
+          ? t('축소 모형', 'Scale model', '縮小模型')
           : look === 4
-            ? t('도시의 밤', 'After dark')
-            : t('오후부터 야경까지', 'Afternoon into night'))
+            ? t('도시의 밤', 'After dark', '夜の街')
+            : t('오후부터 야경까지', 'Afternoon into night', '午後から夜景まで'))
       stamp = clock(hour)
       legend =
         look === 2
           ? t(
               '드래그로 회전 · 두 손가락 또는 휠로 확대 · 거리 산책은 자연색으로 전환',
               'Drag to rotate · Pinch or scroll to zoom · Street uses Natural',
+              'ドラッグで回転・2本指かホイールで拡大・通りの散歩は自然色になります',
             )
           : t(
               '지도 기반 건물 · 외벽과 원경은 연출입니다.',
               'Mapped buildings · illustrative materials and background',
+              '地図にもとづく建物です。外壁と遠景は演出です。',
             )
     }
     if (street) {
-      phase = t('거리 산책', 'Street view')
+      phase = t('거리 산책', 'Street view', '通りを散歩')
       headline = name + ' · ' + (routeIndex + 1) + ' / ' + streets.length
       hint = t(
         '지도 기반 · 가상 차량과 보행자',
         'Mapped corridor · simulated traffic',
+        '地図にもとづく通り・車と歩行者は仮想です',
       )
       legend = t(
         '드래그로 둘러보기 · 재생으로 이동',
         'Drag to look around · Play to travel',
+        'ドラッグで見回す・再生で移動',
       )
     }
     if (mode === 'sky') phase += ' · ' + labels[look]
     if (comparable()) {
       if (!limit) {
-        effect = t('비교 가능한 지점 없음', 'No eligible site')
+        effect = t('비교 가능한 지점 없음', 'No eligible site', '比べられる地点がありません')
         phase = titles[modes.indexOf(mode)]
       }
       if (mini) {
@@ -649,23 +679,28 @@ export function cinema({
           legend = t(
             '주황 직사광 · 민트 추가 그늘 · 반경 ' + (trees ? 4 : 6) + 'm 가정',
             'Gold sun · mint added shade · ' + (trees ? 4 : 6) + ' m radius',
+            'オレンジ＝直射日光・ミント＝増えた日陰・半径' +
+              (trees ? 4 : 6) +
+              ' mと仮定',
           )
         if (mode === 'flood')
           legend = t(
             '누적 최고 수심 · 높이 과장 · 빨강 기준 이상 · 민트 개선 · 예보 아님',
             'Peak depth exaggerated · red above threshold · mint improved · simulation',
+            '計算上の最高水深・高さは誇張・赤＝基準以上・ミント＝改善・予報ではありません',
           )
         if (mode === 'event')
           legend = t(
             '빨강 집중 · 회색 사라진 경로 · 가상 보행 · 대피 안내 아님',
             'Red busy · grey lost paths · simulated arrivals only',
+            '赤＝混雑・灰＝なくなった経路・仮の歩行・避難の案内ではありません',
           )
         if (limit)
           legend +=
             ' · ' +
             (selected
-              ? t('단면 · 표식 확대', 'Cutaway · enlarged symbols')
-              : t('표식 확대 표현', 'Symbols enlarged'))
+              ? t('단면 · 표식 확대', 'Cutaway · enlarged symbols', '断面・印を拡大')
+              : t('표식 확대 표현', 'Symbols enlarged', '印を拡大して表示'))
       }
     }
     pieces.end()
@@ -819,15 +854,15 @@ export function cinema({
       $('Compare').textContent =
         mode === 'event'
           ? after
-            ? t('통제 전 보기', 'View open')
-            : t('통제 후 보기', 'View closed')
+            ? t('통제 전 보기', 'View open', '通行止め前を見る')
+            : t('통제 후 보기', 'View closed', '通行止め後を見る')
           : trees
             ? after
-              ? t('식재 전 보기', 'Before trees')
-              : t('식재 후 보기', 'With trees')
+              ? t('식재 전 보기', 'Before trees', '植える前を見る')
+              : t('식재 후 보기', 'With trees', '植えた後を見る')
             : after
-              ? t('설치 전 보기', 'View before')
-              : t('설치 후 보기', 'View after')
+              ? t('설치 전 보기', 'View before', '設置前を見る')
+              : t('설치 후 보기', 'View after', '設置後を見る')
       $('Local').hidden = !detail
       $('Local').textContent = detail
       $('Delta').hidden = !effect
@@ -838,19 +873,19 @@ export function cinema({
       )
       if (comparable()) {
         $('Focus').textContent = !limit
-          ? t('지점 없음', 'No site')
+          ? t('지점 없음', 'No site', '地点なし')
           : focus < 0
-            ? t('지점 확대', 'Inspect')
+            ? t('지점 확대', 'Inspect', '地点を拡大')
             : focus === limit - 1
-              ? t('전체 보기', 'Overview')
-              : t('다음 ', 'Next ') + (focus + 2) + '/' + limit
+              ? t('전체 보기', 'Overview', '全体を見る')
+              : t('다음 ', 'Next ', '次へ ') + (focus + 2) + '/' + limit
         $('Focus').setAttribute(
           'aria-label',
           focus < 0
-            ? t('첫 지점 확대', 'Inspect first site')
+            ? t('첫 지점 확대', 'Inspect first site', '最初の地点を拡大')
             : focus === limit - 1
-              ? t('전체 보기', 'Overview')
-              : t('다음 지점', 'Next site'),
+              ? t('전체 보기', 'Overview', '全体を見る')
+              : t('다음 지점', 'Next site', '次の地点'),
         )
         $('Model').setAttribute('aria-pressed', String(table))
         $('Compare').setAttribute('aria-pressed', String(after))
@@ -882,7 +917,7 @@ export function cinema({
     $('Play').textContent = state ? 'Ⅱ' : '▶'
     $('Play').setAttribute(
       'aria-label',
-      state ? t('정지', 'Pause') : t('재생', 'Play'),
+      state ? t('정지', 'Pause', '停止') : t('재생', 'Play', '再生'),
     )
     if (!state) return
     if (time >= 1) time = 0
@@ -907,8 +942,8 @@ export function cinema({
     settings()
     $('Street').hidden = k !== 'sky' || !streets.length
     $('Street').textContent = street
-      ? t('항공으로', 'Aerial')
-      : t('거리 산책', 'Street')
+      ? t('항공으로', 'Aerial', '空から見る')
+      : t('거리 산책', 'Street', '通りを散歩')
     $('Next').hidden = !street
     $('Camera').hidden = street
     $('Looks').hidden = $('Link').hidden = k !== 'sky'
@@ -920,8 +955,8 @@ export function cinema({
     $('Edit').hidden = k === 'sky'
     $('Save').textContent =
       comparable() && limit > 0
-        ? t('전후 영상 저장', 'Export both')
-        : t('영상 저장', 'Export')
+        ? t('전후 영상 저장', 'Export both', '前後の動画を保存')
+        : t('영상 저장', 'Export', '動画を保存')
     after = k !== 'event' || data.slot.excluded
     $('Compare').setAttribute('aria-pressed', after)
     time =
@@ -1175,13 +1210,13 @@ export function cinema({
     })
     try {
       await navigator.clipboard.writeText(url.href)
-      $('Link').textContent = t('복사 완료', 'Copied')
+      $('Link').textContent = t('복사 완료', 'Copied', 'コピーしました')
       clearTimeout(notice)
       notice = setTimeout(() => {
-        $('Link').textContent = t('장면 링크', 'Copy link')
+        $('Link').textContent = t('장면 링크', 'Copy link', '場面のリンク')
       }, 1800)
     } catch {
-      window.prompt(t('장면 링크 복사', 'Copy scene link'), url.href)
+      window.prompt(t('장면 링크 복사', 'Copy scene link', '場面のリンクをコピー'), url.href)
     }
   }
   $('Save').onclick = () => {
@@ -1196,12 +1231,16 @@ export function cinema({
           '   /   ' +
           (mode === 'sky' ? phase : titles[modes.indexOf(mode)]) +
           ' · ' +
-          t('모의실험', 'Simulation') +
+          t('모의실험', 'Simulation', 'シミュレーション') +
           (compare && onTable()
-            ? t(' · 단면 및 표식 크기 연출', ' · Cutaway and enlarged symbols')
+            ? t(
+                ' · 단면 및 표식 크기 연출',
+                ' · Cutaway and enlarged symbols',
+                ' ・断面と印の大きさは演出',
+              )
             : '') +
           (mode === 'flood'
-            ? t(' · 최고 수심 과장', ' · Peak depth exaggerated')
+            ? t(' · 최고 수심 과장', ' · Peak depth exaggerated', ' ・最高水深を誇張')
             : ''),
         terrain: mode === 'flood',
       },
@@ -1259,7 +1298,7 @@ export function cinema({
           ctx.fillStyle = '#fff1ba'
           ctx.font = 'bold ' + 17 * unit + 'px system-ui'
           ctx.fillText(
-            t('전후  ', 'Before / after  ') + effect,
+            t('전후  ', 'Before / after  ', '前後  ') + effect,
             w * 0.047,
             h - (mode === 'flood' ? 80 : 57) * unit,
             w * 0.88,
@@ -1305,7 +1344,11 @@ export function cinema({
       ))
         $('Line').add(
           new Option(
-            (l.mode === 'bus' ? t('버스 ', 'Bus ') : t('지하철 ', 'Metro ')) +
+            (l.mode === 'bus' ? t('버스 ', 'Bus ', 'バス ') : t(
+              '지하철 ',
+              'Metro ',
+              '地下鉄 ',
+            )) +
               l.ref,
             k,
           ),

@@ -18,7 +18,7 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
       '야간 조명',
     ],
     ['New stop', 'Move stop', 'Car-free', 'Canopy', 'Storage tank', 'Lighting'],
-    ['停留所を新設', '停留所を移す', '歩行者天国', '日よけ', '貯留槽', '夜の照明'],
+    ['バス停を新設', 'バス停を移す', '歩行者天国', '日よけ', '貯留槽', '夜の照明'],
   )
   const prompts = t(
     [
@@ -38,8 +38,8 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
       'Tap where the lamp should go',
     ],
     [
-      '停留所を置く場所を押してください',
-      '停留所を移す場所を押してください',
+      'バス停を置く場所を押してください',
+      'バス停を移す場所を押してください',
       '歩行者天国にする場所を押してください',
       '日よけを置く場所を押してください',
       '貯留槽を置く場所を押してください',
@@ -64,15 +64,15 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
       'Paths within 35 m of one lamp. Existing lighting and light blocked by walls are left out.',
     ],
     [
-      '地図のバス路線上に仮の停留所を置きます。停留所から直線150 m以内の道の長さを比べます。',
-      '移す停留所を選び、新しい場所を押してください。すべての停留所から直線150 m以内の道を比べます。',
+      '地図のバス路線上に仮のバス停を置きます。バス停から直線150 m以内の道の長さを比べます。',
+      '移すバス停を選び、新しい場所を押してください。すべてのバス停から直線150 m以内の道を比べます。',
       '押した場所から道沿いに100 mまでを市場の通りにします。30 m以内の店を示します。車の迂回や売上は計算しません。',
       '午後2時の建物の影に半径12 mの仮の日陰を加えます。気温の変化は計算しません。',
       '1時間90 mmの雨が2時間続く場合に500 m³の貯留槽を加えます。最大の水深が10 cm未満の道を比べます。',
       '半径35 mの照明1つが届く道です。今ある照明や壁でさえぎられる光は計算しません。',
     ],
   )
-  const near = t('정류장 150 m 안의 길', 'Path near a stop', '停留所150 m以内の道')
+  const near = t('정류장 150 m 안의 길', 'Path near a stop', 'バス停150 m以内の道')
   const labels = [
     near,
     near,
@@ -90,7 +90,7 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
   const btn = (id, title) => '<button id="im' + id + '">' + title + '</button>'
   panel.innerHTML = `<h2 id="imTitle"></h2>
  <p id="imHelp" role="status"></p>
- <select id="imOld" aria-label="${t('옮길 정류장', 'Stop to move', '移す停留所')}"></select>
+ <select id="imOld" aria-label="${t('옮길 정류장', 'Stop to move', '移すバス停')}"></select>
  <section id="imResult" aria-live="polite"></section>
  <div class="wbRow">${btn('Before', t('변경 전', 'Before', '変更前'))}${btn('After', t('변경 후', 'After', '変更後'))}</div>
  <div class="wbRow">${btn('Auto', t('추천 위치', 'Suggested', 'おすすめ'))}${btn('Undo', t('되돌리기', 'Undo', '元に戻す'))}${btn('Focus', '')}</div>
@@ -266,7 +266,7 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
         ? t(
             '정류장 1곳 이전 · 모든 버스 정류장에서 직선 150 m 안의 길 · 민트는 늘어난 길, 빨강은 줄어든 길',
             'Move one stop · paths within 150 m of any bus stop · mint gained, red lost',
-            '停留所1か所を移動 · すべての停留所から直線150 m以内の道 · 緑は増えた道、赤は減った道',
+            'バス停1か所を移動 · すべてのバス停から直線150 m以内の道 · 緑は増えた道、赤は減った道',
           )
         : details[mode],
       40,

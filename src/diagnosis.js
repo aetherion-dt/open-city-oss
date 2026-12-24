@@ -56,6 +56,7 @@ export function explain(box, diagnosis, t, focus, conditions) {
   const names = t(
     ['교통 공백', '직사광', '모의 침수'],
     ['Transit gap', 'Sun', 'Flood'],
+    ['交通の空白', '直射日光', '計算上の浸水'],
   )
   const section = document.createElement('section')
   section.className = 'brDiagnosis'
@@ -67,26 +68,28 @@ export function explain(box, diagnosis, t, focus, conditions) {
   }
   add(
     'strong',
-    t('취약 구간 자동 진단', 'Path screening') +
+    t('취약 구간 자동 진단', 'Path screening', '弱い区間の自動診断') +
       ' · ' +
       eligible +
-      t('개 격자', ' cells'),
+      t('개 격자', ' cells', '格子'),
   )
   add(
     'small',
     t(
       '겹침 = 두 조건 이상에 해당하는 길 · 눌러서 확대',
       'Overlap = paths meeting ≥2 conditions · tap to zoom',
+      '重なり＝2つ以上の条件に当たる道・押すと拡大',
     ),
   )
   if (!top.length)
     add(
       'p',
       !eligible || !available.some(Boolean)
-        ? t('평가 자료 부족', 'Insufficient data')
+        ? t('평가 자료 부족', 'Insufficient data', '評価の資料が不足')
         : t(
             '검토 격자 안에 해당 구간 없음',
             'No matching paths in eligible cells',
+            '対象の格子に該当する区間なし',
           ),
     )
   const evidence = document.createElement('div')
@@ -99,10 +102,10 @@ export function explain(box, diagnosis, t, focus, conditions) {
       '#' +
       row.id +
       ' · ' +
-      t('전체 ', 'Total ') +
+      t('전체 ', 'Total ', '全体 ') +
       metres(row.total) +
       ' · ' +
-      t('한 조건 이상 ', 'Any ') +
+      t('한 조건 이상 ', 'Any ', '1つ以上の条件 ') +
       metres(row.affected) +
       '\n' +
       row.lengths.map((v, i) => names[i] + ' ' + metres(v)).join(' · ')
@@ -115,7 +118,11 @@ export function explain(box, diagnosis, t, focus, conditions) {
         '　#' +
         r.id +
         '　' +
-        (r.overlap ? t('겹침 ', 'Overlap ') : t('단일 조건 ', 'Single ')) +
+        (r.overlap ? t('겹침 ', 'Overlap ', '重なり ') : t(
+          '단일 조건 ',
+          'Single ',
+          '1つの条件だけ ',
+        )) +
         metres(r.overlap || r.affected) +
         '　↗',
     )
@@ -129,7 +136,7 @@ export function explain(box, diagnosis, t, focus, conditions) {
   if (top.length) show(top[0])
   const details = add('details', '')
   const summary = document.createElement('summary')
-  summary.textContent = t('선정 기준과 입력값', 'Method and inputs')
+  summary.textContent = t('선정 기준과 입력값', 'Method and inputs', '選び方と入力値')
   details.append(
     summary,
     conditions +
@@ -137,6 +144,7 @@ export function explain(box, diagnosis, t, focus, conditions) {
       t(
         '50m 격자에서 경계 150m 이내 표본이 있거나 보행로가 20m 미만이면 제외합니다. 겹친 길이, 한 조건 이상인 길이가 긴 순으로 정렬하고 동률이면 격자 번호가 작은 순입니다. 교통 거점 직선거리 150m 초과, 직사광, 모의 침수 기준 이상을 서로 다른 시나리오에서 비교합니다. — 는 자료 없음입니다. 동시 발생이나 실제 위험도를 뜻하지 않습니다.',
         '50 m cells exclude those with samples within 150 m of the edge or under 20 m of paths. Sort by overlap, then any affected length, then lowest cell ID. Tests compare transit beyond 150 m straight-line, direct sun and modeled flooding at or above threshold across scenarios. — means unavailable. No inference of simultaneous events or actual risk.',
+        '50 m格子のうち、端から150 m以内の標本があるか、歩道が20 m未満のものは除きます。重なりの長さ、1つ以上の条件に当たる長さの順に並べ、同じ場合は格子番号の小さい順です。交通拠点からの直線距離150 m超、直射日光、計算上の浸水基準以上を、別々のシナリオで比べます。— は資料なしです。同時に起きることや実際の危険度を表すものではありません。',
       ),
   )
   box.querySelector('.brFinding').after(section)

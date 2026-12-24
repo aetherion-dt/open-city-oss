@@ -17,7 +17,7 @@ export function dayPanel(ui, t, paint) {
   ]
   const key = (tone, label) => `<span><i class="${tone}"></i>${label}</span>`
   root.innerHTML = `<h2>${t('하루 동안 오가는 길', 'Movement over a day', '1日の人の動き')}</h2>
- <p id="dayKey">${key('bus', t('버스 노선', 'Bus route', 'バス路線'))}${key('walk', t('집에서 정류장·상점까지', 'Home to stop or shop', '家から停留所・店まで'))}${key('event', t('행사장 가는 길', 'Way to the event', '会場への道'))}</p>
+ <p id="dayKey">${key('bus', t('버스 노선', 'Bus route', 'バス路線'))}${key('walk', t('집에서 정류장·상점까지', 'Home to stop or shop', '家からバス停・店まで'))}${key('event', t('행사장 가는 길', 'Way to the event', '会場への道'))}</p>
  <div class="wbRow"><h3 id="dayTime"></h3><button id="dayPlay"></button></div>
  <input id="dayHour" type="range" min="7" max="23" step="0.25" aria-label="${t('시각', 'Hour', '時刻')}">
  <div class="wbRow">${phases.map((v, i) => '<button id="dayPhase' + i + '">' + v + '</button>').join('')}</div>
@@ -36,7 +36,7 @@ export function dayPanel(ui, t, paint) {
  <p id="dayBefore" role="status"></p>
  <p id="dayPopulation"></p>
  <details><summary>${t('계산 방법과 한계', 'Method and limits', '計算方法と限界')}</summary>
- ${t('버스 노선은 OpenStreetMap 자료이며 정류장 순서와 운행 시각은 확인하지 않았습니다. 주거 건물 표본에서 시속 4.32 km로 걸어 10분 안에 닿는 가장 가까운 정류장이나 상점을 찾습니다. 행사에 오는 사람은 30분 동안 정류장과 역에 똑같이 나누었습니다. 차량과 사람은 크게 그린 연출입니다. 실제 유동 인구나 안전을 예측하지 않습니다.', 'Bus routes come from OpenStreetMap; stop order and schedules are not verified. Finds the nearest stop or shop within a 10 minute walk at 1.2 m/s from sampled homes. Event visitors are split evenly among stops and stations over 30 minutes. Vehicles and people are drawn enlarged. Not observed demand or safety guidance.', 'バス路線はOpenStreetMapの資料で、停留所の順番と運行時刻は確認していません。住宅の標本から時速4.32 kmで歩いて10分以内に着く最寄りの停留所や店を探します。イベントに来る人は30分間、停留所と駅に均等に分けます。車と人は大きく描いた演出です。実際の人出や安全の予測ではありません。')}
+ ${t('버스 노선은 OpenStreetMap 자료이며 정류장 순서와 운행 시각은 확인하지 않았습니다. 주거 건물 표본에서 시속 4.32 km로 걸어 10분 안에 닿는 가장 가까운 정류장이나 상점을 찾습니다. 행사에 오는 사람은 30분 동안 정류장과 역에 똑같이 나누었습니다. 차량과 사람은 크게 그린 연출입니다. 실제 유동 인구나 안전을 예측하지 않습니다.', 'Bus routes come from OpenStreetMap; stop order and schedules are not verified. Finds the nearest stop or shop within a 10 minute walk at 1.2 m/s from sampled homes. Event visitors are split evenly among stops and stations over 30 minutes. Vehicles and people are drawn enlarged. Not observed demand or safety guidance.', 'バス路線はOpenStreetMapの資料で、バス停の順番と運行時刻は確認していません。住宅の標本から時速4.32 kmで歩いて10分以内に着く最寄りのバス停や店を探します。イベントに来る人は30分間、バス停と駅に均等に分けます。車と人は大きく描いた演出です。実際の人出や安全の予測ではありません。')}
  </details>`
   let state = null,
     clock = 0,
@@ -110,7 +110,7 @@ export function dayPanel(ui, t, paint) {
     const goal =
       phase === 1
         ? t('상점', 'a shop', '店')
-        : t('정류장', 'a bus stop', '停留所')
+        : t('정류장', 'a bus stop', 'バス停')
     $('Travel').textContent =
       t(
         `주거 건물 ${trips.length}곳 중 ${reached.length}곳에서 10분 안에 ${goal}까지 걸어갑니다.`,
@@ -143,7 +143,7 @@ export function dayPanel(ui, t, paint) {
         : t(
             `정류장과 역 ${entries}곳에서 걸어오고, 가장 붐비는 길은 1분에 ${n}명입니다.`,
             `People walk from ${entries} stops and stations; the busiest path has ${n} a minute.`,
-            `停留所と駅${entries}か所から歩き、いちばん混む道は1分に${n}人です。`,
+            `バス停と駅${entries}か所から歩き、いちばん混む道は1分に${n}人です。`,
           )
     $('Load').textContent =
       phase < 2

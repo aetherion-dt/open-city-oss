@@ -15,6 +15,7 @@
   const km = (value) => value.toFixed(1) + '\u00a0km'
   // One decimal. A second one appears only when rounding would lift a value over 1.5 or 2, the limits used in the text.
   const times = (value) => {
+    if (value >= 10) return value.toFixed(0)
     const short = value.toFixed(1)
     return [1.5, 2].some((limit) => value < limit && short >= limit) ? (Math.floor(value * 100) / 100).toFixed(2) : short
   }
@@ -108,20 +109,25 @@
     select.replaceChildren(...options.map(([id, text]) => new Option(text, id)))
     select.value = value
   }
+  // The cards count up with the slider. The sentence above them is about the whole period, and says so.
+  // Every clause fits a 320 px phone, so that the sentence takes two lines at most and nothing below it moves.
   function answer(far) {
-    const span = day.live ? T('최근 2시간: ', 'Last 2 hours: ', '直近2時間：') : ''
+    const live = day.live, ratio = factor(a.total, b.total), most = mm(Math.max(a.total, b.total))
+    const say = (ko, en, ja) => T(ko, (live ? 'Last 2 hours: ' : 'Over the day, ') + en, ja)
+    const rain = live ? '최근 2시간 강수량' : '하루\u00a0강수량'
     const gap = [['A', a], ['B', b]].find(([, g]) => g.missing.length)
-    if (gap) return span + T(`${gap[0]}에 값이 빠진 시각이 있어 배수를 계산하지 않습니다.`, `Gauge ${gap[0]} has missing readings, so no factor is given.`, `${gap[0]}に欠測があるため、倍率は計算しません。`)
-    const ratio = factor(a.total, b.total)
-    if (ratio === null) return span + T('두 곳 모두 1 mm가 안 돼 비교하지 않습니다.', 'Both gauges stayed under 1 mm, too little to compare.', '2か所とも1 mm未満のため比べません。')
-    if (ratio === Infinity) return span + T(`한 곳은 ${mm(Math.max(a.total, b.total))} mm, 다른 곳은 비가 기록되지 않았습니다.`, `One gauge recorded ${mm(Math.max(a.total, b.total))} mm, the other no rain.`, `一方は${mm(Math.max(a.total, b.total))} mm、もう一方は雨の記録がありません。`)
-    const x = times(ratio)
-    if (follow) return span + (ratio < 1.5
-      ? T(`가장 가까운 관측소와 비슷했습니다. ${x}배 차이입니다.`, `The nearest gauge was close, within a factor of\u00a0${x}.`, `最寄りの観測所とほぼ同じでした。差は${x}倍です。`)
-      : T(`가장 가까운 관측소인데 강수량이 ${x}배 달랐습니다.`, `Even the nearest gauge differed by a factor of\u00a0${x}.`, `最寄りの観測所でも、雨量は${x}倍違いました。`))
-    return span + (ratio < 1.5
-      ? T(`${km(far)} 떨어진 두 곳의 강수량이 비슷했습니다. ${x}배 차이입니다.`, `Two gauges ${km(far)} apart were close, within a factor of\u00a0${x}.`, `${km(far)}離れた2か所の雨量はほぼ同じでした。差は${x}倍です。`)
-      : T(`${km(far)} 떨어진 두 곳의 강수량이 ${x}배 달랐습니다.`, `Two gauges ${km(far)} apart differed by a factor of\u00a0${x}.`, `${km(far)}離れた2か所で、雨量は${x}倍違いました。`))
+    if (gap) return T(`${gap[0]}에 값이 빠진 시각이 있어 배수를 계산하지 않습니다.`, `Gauge ${gap[0]} has missing readings, so no factor is given.`, `${gap[0]}に欠測があるため、倍率は計算しません。`)
+    if (ratio === null) return say(`두 곳 모두 ${rain}이 1 mm가 안 돼 비교하지 않습니다.`, 'both gauges stayed under 1 mm, too little to compare.', `2か所とも1 mm未満のため、${live ? '直近2時間は' : '1日の雨量は'}比べません。`)
+    if (ratio === Infinity) return say(`${live ? '최근 2시간' : '하루'} 동안 한 곳은 ${most} mm, 다른 곳은 비가 기록되지 않았습니다.`, `one gauge recorded ${most} mm, the other no rain.`, `${live ? '直近2時間で' : '1日で'}一方は${most} mm、もう一方は雨の記録がありません。`)
+    const x = times(ratio), same = x === '1.0'
+    if (ratio < 1.5) return say(
+      (follow ? `가장 가까운 관측소와 ${rain}이 ` : `${km(far)} 떨어진 두 곳의 ${rain}이 `) + (same ? '거의 같았습니다.' : `${x}배 차이로 비슷했습니다.`),
+      (follow ? 'the nearest gauge ' : `gauges ${km(far)} apart `) + (same ? 'recorded almost the same.' : (follow ? 'was' : 'were') + ` within a factor of\u00a0${x}.`),
+      (follow ? '最寄りの観測所とほぼ同じで、' : `${km(far)}離れてもほぼ同じで、`) + (live ? '直近2時間の差は' : '1日の雨量の差は') + (same ? 'わずかです。' : `${x}倍です。`))
+    return say(
+      (follow ? `가장 가까운 관측소인데 ${rain}이 ` : `${km(far)} 떨어진 두 곳의 ${rain}이 `) + `${x}배 달랐습니다.`,
+      (follow ? 'even the nearest gauge' : `gauges ${km(far)} apart`) + ` differed by a factor of\u00a0${x}.`,
+      (follow ? '最寄りの観測所でも、' : `${km(far)}離れた2か所で、`) + (live ? '直近2時間で' : '1日の雨量は') + `${x}倍違いました。`)
   }
 
   /* Map. Positions are screen pixels, so text and circles keep their size at every width. */
@@ -311,10 +317,12 @@
   }
   function status(text, bad = false) { put($('state'), text); $('state').classList.toggle('bad', bad) }
   function idle() {
-    put($('live'), day.live ? T('12월 10일로 돌아가기', 'Back to 10 December', '12月10日に戻る') : T('최신 관측 조회', 'Get latest readings', '最新の観測を取得'))
+    put($('live'), day.live ? T('12월 10일 보기', 'Back to 10 Dec', '12月10日に戻る') : T('최신 관측 조회', 'Get latest readings', '最新の観測を取得'))
+    if (!day.live) return status(T('저장된 하루입니다. 누를 때만 조회합니다.', 'Archived day. Fetches only when pressed.', '保存した1日です。押したときだけ取得します。'))
     const lacking = day.gauges.filter((g) => g.missing.length).length, from = day.clocks[0], to = day.clocks.at(-1)
-    status(day.live ? T(`${day.date} ${from}~${to}. 빠진 값이 있는 곳 ${lacking}곳`, `${day.date}, ${from}–${to} in Singapore. ${lacking} with missing readings`, `${day.date} ${from}〜${to}。欠測のある所は${lacking}か所`)
-      : T('저장된 하루입니다. 누를 때만 조회합니다.', 'Archived day. Fetches only when pressed.', '保存した1日です。押したときだけ取得します。'))
+    const [month, date] = day.date.split('-').slice(1).map(Number)
+    const short = new Date(day.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+    status(T(`싱가포르 시각 ${month}월 ${date}일 ${from}~${to}. 값이 빠진 곳 ${lacking}곳`, `${short}, ${from}–${to} in Singapore. ${lacking} with gaps.`, `現地時間${month}月${date}日 ${from}〜${to}。欠測${lacking}か所`))
   }
   $('live').onclick = async () => {
     if (day.live) { show(saved); return idle() }
@@ -331,8 +339,8 @@
       idle()
     } catch (error) {
       status(error.message === '429'
-        ? T('요청이 많아 지금은 받지 못했습니다. 화면은 그대로입니다.', 'Too many requests right now. The view has not changed.', '要求が多く取得できませんでした。表示は変わっていません。')
-        : T('값을 받지 못했습니다. 화면은 그대로입니다.', 'No readings received. The view has not changed.', '値を取得できませんでした。表示は変わっていません。'), true)
+        ? T('요청이 많아 지금은 받지 못했습니다. 화면은 그대로입니다.', 'Too many requests. View unchanged.', '混み合っています。表示はそのままです。')
+        : T('값을 받지 못했습니다. 화면은 그대로입니다.', 'No answer. View unchanged.', '取得できませんでした。表示はそのままです。'), true)
     } finally {
       clearTimeout(limit)
       $('live').disabled = false

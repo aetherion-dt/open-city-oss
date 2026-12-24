@@ -143,7 +143,7 @@ with sync_playwright() as play:
     # 3. First view: the question, the result of the day and the strongest pair of neighbours on this side of the island.
     assert '가장 가까운 관측소만 보면 될까요?' in read(page, 'question')
     assert '관측소 88곳 중 24곳이' in read(page, 'lead')
-    assert read(page, 'answer') == '가장 가까운 관측소인데 강수량이 5.4배 달랐습니다.'
+    assert read(page, 'answer') == '가장 가까운 관측소인데 하루 강수량이 5.4배 달랐습니다.'
     assert [read(page, k) for k in ('nameA', 'mmA', 'fromA', 'nameB', 'mmB', 'fromB', 'whyB')] == [
         'Kranji Reservoir', '30.2 mm', '13:10부터', 'Kranji Road', '5.6 mm', '13:45부터', '2.6 km 떨어진 곳']
     assert read(page, 'until') == '하루 동안 내린 비'
@@ -158,12 +158,12 @@ with sync_playwright() as play:
     page.locator('#station').scroll_into_view_if_needed()
     tap(page, 'S109')
     assert (read(page, 'nameA'), read(page, 'nameB'), read(page, 'answer')) == (
-        'Ang Mo Kio Avenue 5', 'Ang Mo Kio Avenue 10', '가장 가까운 관측소인데 강수량이 2.2배 달랐습니다.')
+        'Ang Mo Kio Avenue 5', 'Ang Mo Kio Avenue 10', '가장 가까운 관측소인데 하루 강수량이 2.2배 달랐습니다.')
     # Any two gauges from the lists. A choice of B stays until the nearest gauge is asked for again.
     page.select_option('#a', 'S902')
     assert read(page, 'nameB') == 'Sembawang Met Station'
     page.select_option('#b', 'S227')
-    assert read(page, 'answer') == '4.1 km 떨어진 두 곳의 강수량이 7.2배 달랐습니다.'
+    assert read(page, 'answer') == '4.1 km 떨어진 두 곳의 하루 강수량이 7.2배 달랐습니다.'
     expect(page.locator('#nearest')).to_have_attribute('aria-pressed', 'false')
     tap(page, 'S115')
     assert read(page, 'nameB') == 'Woodlands Drive 62' and read(page, 'nameA') == 'Tuas South Avenue 3'
@@ -259,13 +259,14 @@ with sync_playwright() as play:
     answer.update(status=200, json=window(156, 180, spoil))
     height = page.evaluate('document.documentElement.scrollHeight')
     page.click('#live')
-    expect(page.locator('#live')).to_have_text('12월 10일로 돌아가기')
+    expect(page.locator('#live')).to_have_text('12월 10일 보기')
     assert len(requests) == 1 and requests[0].url == API + 'v2/real-time/api/rainfall' and requests[0].method == 'GET'
     assert 'referer' not in requests[0].headers and 'cookie' not in requests[0].headers
-    assert read(page, 'state') == '2026-12-10 13:00~15:00. 빠진 값이 있는 곳 4곳', read(page, 'state')
-    assert read(page, 'until') == '최근 2시간 동안 내린 비' and '최근 2시간' in read(page, 'answer')
+    assert read(page, 'state') == '싱가포르 시각 12월 10일 13:00~15:00. 값이 빠진 곳 4곳', read(page, 'state')
+    assert read(page, 'until') == '최근 2시간 동안 내린 비' and '값이 빠진 시각이 있어' in read(page, 'answer')
     assert all('gone' in look(k) for k in ('S66', 'S109', 'S108', 'S222')) and page.locator('#map .dot.gone').count() == 4
     page.select_option('#a', 'S902')
+    assert '최근 2시간 강수량' in read(page, 'answer')
     recent = sum(stations['S902']['mm'][156:181])
     assert read(page, 'mmA') == f'{recent:.1f} mm'
     assert abs(page.evaluate('document.documentElement.scrollHeight') - height) <= 20
@@ -274,7 +275,7 @@ with sync_playwright() as play:
     # Dry weather is a result too.
     answer.update(json=window(0, 24, lambda rows: [e.update(value=0) for r in rows for e in r['data']]))
     page.click('#live')
-    expect(page.locator('#answer')).to_contain_text('두 곳 모두 1 mm가 안 돼')
+    expect(page.locator('#answer')).to_contain_text('두 곳 모두 최근 2시간 강수량이 1 mm가 안 돼')
     assert page.locator('#map .dot.dry').count() == 91 and page.locator('#mark').is_disabled()
     page.click('#live')
     # An id or a name from outside is text, never markup.
@@ -291,7 +292,7 @@ with sync_playwright() as play:
             s.update(id='S66' + odd, name=odd)
     answer.update(json=reply)
     page.click('#live')
-    expect(page.locator('#live')).to_have_text('12월 10일로 돌아가기')
+    expect(page.locator('#live')).to_have_text('12월 10일 보기')
     page.select_option('#a', 'S66' + odd)
     assert read(page, 'nameA') == odd and page.locator('#map .dot').count() == 91
     assert page.locator('#app img').count() == 0 and page.evaluate('window.ran') is None
@@ -307,6 +308,29 @@ with sync_playwright() as play:
         expect(page.locator('#live')).to_be_enabled()
         assert read(page, 'answer') == before and page.locator('#map .dot').count() == 91
     page.context.close()
+
+    # The view keeps one height for every choice, for a refused request and for the latest readings.
+    tall = "[Math.round(document.getElementById('board').getBoundingClientRect().height)]"
+    choices = '''() => { const $ = (id) => document.getElementById(id), seen = new Set()
+      const pick = (list, value) => { list.value = value; list.dispatchEvent(new Event('change')); seen.add(Math.round($('board').getBoundingClientRect().height)) }
+      for (const { value } of [...$('a').options]) {
+        if ($('nearest').getAttribute('aria-pressed') !== 'true') $('nearest').click()
+        pick($('a'), value)
+        for (const i of [5, 40, $('b').options.length - 1]) pick($('b'), $('b').options[i].value)
+      }
+      return [...seen] }'''
+    for lang in ('ko', 'en', 'ja'):
+        for width in (320, 360, 390, 760, 960):
+            view = open_page(lang, width, 900)
+            heights = set(view.evaluate(tall) + view.evaluate(choices))
+            for status, body in ((429, None), (500, None), (200, window(156, 180))):
+                answer.update(status=status, json=body)
+                view.click('#live')
+                expect(view.locator('#live')).to_be_enabled()
+                heights.update(view.evaluate(tall))
+            heights.update(view.evaluate(choices))
+            assert len(heights) == 1, (lang, width, heights)
+            view.context.close()
 
     # 9. Three languages, six widths, light and dark.
     titles = {}
@@ -346,7 +370,7 @@ with sync_playwright() as play:
         page = open_page()
         page.unroute(API + '**')
         page.click('#live')
-        expect(page.locator('#live')).to_have_text('12월 10일로 돌아가기', timeout=15000)
+        expect(page.locator('#live')).to_have_text('12월 10일 보기', timeout=15000)
         print('latest readings:', read(page, 'state'))
     assert not errors, errors
     browser.close()

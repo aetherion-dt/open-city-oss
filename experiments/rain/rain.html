@@ -156,7 +156,6 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase!important}
  #rain #app{padding:16px clamp(16px,3vw,36px) 40px}
  #rain #lead{font-size:16px;margin:6px 0 16px}
  #rain #app .panel{padding:16px}
- #rain #answer{font-size:20px;min-height:0;margin-bottom:10px}
  #rain #app .gauge{padding:10px 14px}
  #rain #app .pick b{font-size:16px}
  #rain #app .fell{display:flex;align-items:baseline;justify-content:space-between;gap:8px;height:34px}
@@ -165,7 +164,7 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase!important}
  #rain #app .rest{grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
  #rain #board{gap:14px}
 }
-@media(min-width:760px){#rain #question{font-size:24px}}
+@media(min-width:760px){#rain #question{font-size:24px}#rain #answer{font-size:20px;min-height:0;margin-bottom:10px}}
 @media(min-width:960px){
  #rain #board{grid-template:"where pair" auto "where when" 1fr/minmax(0,1.42fr) minmax(0,1fr)}
  #rain #board .pair{grid-area:pair}
@@ -178,7 +177,7 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase!important}
  #rain #station{flex:1;min-height:400px}
  #rain #map{position:absolute;inset:0;height:100%;aspect-ratio:auto}
 }
-@media(max-width:340px){#rain #app .gauge{padding-inline:8px}#rain #app .why{gap:4px}#rain #app .fell strong{font-size:21px}#rain #app .chips .btn{padding-inline:8px;font-size:13px}}
+@media(max-width:340px){#rain #app .source{min-height:53px}#rain #app .gauge{padding-inline:8px}#rain #app .why{gap:4px}#rain #app .fell strong{font-size:21px}#rain #app :is(.chips,.source) .btn{padding-inline:8px;font-size:13px}}
 </style>
 <body id="rain"><main id="app" translate="no">
 <h1 id="question"></h1>

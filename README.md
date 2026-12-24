@@ -291,7 +291,7 @@ npm run build
 npm test
 ```
 
-Open the generated `index.html`. Select **EN** for English or **KO** for Korean. The switch preserves the current viewpoint. Hosted links can specify `?lang=en` or `?lang=ko` before the scene fragment.
+Open the generated `index.html`. Choose English, Korean or Japanese at the top of the first screen or the map. In the building studies and the photo flight, **EN** and **KO** change the language and keep the current viewpoint. Hosted links can specify `?lang=en`, `?lang=ko` or `?lang=ja` before the scene fragment.
 
 ## Build a district
 

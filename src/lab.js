@@ -227,7 +227,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
  <div id="labTabs">${tabs.map((v, i) => `<button data-page="${pages[i]}"><i>0${i + 1}</i>${v}</button>`).join('')}</div><div id="labTools"><label class="language" translate="no"></label><button type="button" class="themeSwitch"></button><a href="#atlas" id="openAtlas">도시 선택</a><a href="#dubai" id="back">실사 투어 ↗</a></div></div>
  <div id="work"><div id="context"></div><div id="panel"></div></div>
  <div id="sceneInfo"></div><div id="weather"><button data-sky="0">낮</button><button data-sky="1">노을</button><button data-sky="2">야경</button><button id="orbit">↻ 비행</button></div><div id="sceneFoot"><span id="legend"></span>${btn('recenter', '⌖ &nbsp;시점 초기화')}</div>
- <div id="labCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a> ${blocks.length || tiled ? '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a>' : ' &nbsp; / &nbsp; 연구용 시뮬레이션'}</div>`
+ <div id="labCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>${blocks.length || tiled ? ' · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a>' : ' &nbsp; / &nbsp; 연구용 시뮬레이션'}</div>`
   $('openAtlas').onclick = (e) => {
     e.preventDefault()
     openAtlas()

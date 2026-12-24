@@ -1099,8 +1099,9 @@
     padding: 0 5px;
     font-size: 13px;
   }
-  #civic .cvHead select {
-    max-width: 27%;
+  #civic .cvHome,
+  #civic #cvOverview {
+    padding: 0 6px;
   }
   #cc .ccTop {
     margin: 12px;

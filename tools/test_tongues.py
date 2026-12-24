@@ -25,6 +25,7 @@ names = {
     "Marina Bay",
     "MET Norway",
     "CC BY",
+    "A JavaScript library for interactive maps",
     "English",
     "한국어",
     "日本語",
@@ -48,7 +49,8 @@ shared = set(
     json pdf osm odbl usgs mapzen copernicus landsat nasa noaa gps ip html png
     webm mp4 csv url id pt ha utc gmt kst jst sgt edt est nw ne sw se
     openstreetmap open city aetherion osrm github way node kt kddi ns
-    datakorea ndvi""".split()
+    datakorea ndvi cityjson xml openfreemap overpass leaflet aws places
+    crs mb""".split()
 )
 # Read every text that is on the page, with the strings drawn on a canvas.
 hook = """() => {
@@ -66,8 +68,10 @@ read = """() => {
   const add = (v) => v && v.trim() && out.add(v.trim().replace(/\\s+/g, ' '))
   const open = (e) => e.checkVisibility({ visibilityProperty: true })
   add(document.title)
-  for (const e of document.body.querySelectorAll('*')) {
-    if (e.closest('script,style,noscript')) continue
+  // Nothing behind an open window is read. Search results are recorded names.
+  const front = [...document.querySelectorAll('dialog[open]')].pop()
+  for (const e of (front || document.body).querySelectorAll('*')) {
+    if (e.closest('script,style,noscript,#placeResults')) continue
     if (e.tagName === 'OPTION' ? !open(e.closest('select')) : !open(e)) continue
     for (const k of ['aria-label', 'title', 'placeholder', 'alt'])
       add(e.getAttribute(k))
@@ -132,6 +136,8 @@ views = {
     "flood": ("/flood", [f'[data-step="{n}"]' for n in (1, 2, 3)]),
     "review": ("/citizen/manage", ["[data-pick]", "#rrSpread summary"]),
     "field": ("/citizen/field", ["#rrNext"]),
+    "cities": ("#atlas", ["#mapLoad", "#returnCities"]),
+    "search": ("#atlas", ["#atlasPlaces", "#savedTab"]),
 }
 languages = [a for a in sys.argv[1:] if a in ("ko", "en", "ja")] or ["ko", "en", "ja"]
 chosen = [a for a in sys.argv[1:] if a in views] or list(views)
@@ -158,7 +164,9 @@ with sync_playwright() as p:
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)[:200]))
             page.add_init_script(f"({hook})()")
-            page.goto(f"{base}/?lang={language}#lab/7/12/sel{path}")
+            page.route(re.compile("^https:"), lambda route: route.abort())
+            view = path if path[0] == "#" else "#lab/7/12/sel" + path
+            page.goto(f"{base}/?lang={language}{view}")
             page.wait_for_selector("#boot", state="hidden", timeout=60000)
             page.wait_for_timeout(700)
             seen = set()

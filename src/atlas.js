@@ -111,6 +111,7 @@ export function openAtlas() {
         [-80, -179.9],
         [80, 179.9],
       ],
+      zoomControl: false,
     }).setView([region.lat, region.lon], 15)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
@@ -123,6 +124,7 @@ export function openAtlas() {
         $('areaStatus').textContent =
           '지도 타일을 불러오지 못했습니다. 좌표로 선택할 수 있습니다.'
       })
+    L.control.zoom({ zoomInTitle: '확대', zoomOutTitle: '축소' }).addTo(m)
     const rect = L.rectangle(m.getBounds(), {
       color: '#006055',
       fillColor: '#00b69e',

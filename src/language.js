@@ -1,4 +1,5 @@
 import labels from './en.json'
+import japanese from './ja.json'
 import { preferred, remember } from './locale.js'
 
 // Preserve the source strings when switching an open view, including dialogs
@@ -15,22 +16,31 @@ const pattern = new RegExp(
     ')(?![가-힣])',
   'g',
 )
-export function english(text) {
+// The list of cities and the building search are complete in Japanese. The other
+// screens translated here show English when Japanese is selected.
+const inJapanese = '#cities, #library'
+export function english(text, words = labels) {
   if (root.lang === 'ko' || !/[가-힣]/.test(text)) return text
   return text
     .replace(/(\d+)월\s*(\d+)일/g, '$1/$2')
     .replace(/([북남]?[동서]|[북남])측/g, '$1 측')
     .replace(/([북남]?[동서]|[북남])향/g, '$1 facing')
     .replace(/(\d+)층에서 보기 ↗/g, 'View floor $1 ↗')
-    .replace(pattern, (match) => labels[match])
+    .replace(pattern, (match) => words[match] ?? labels[match])
 }
+export const local = (text) =>
+  english(text, root.lang === 'ja' ? japanese : labels)
 function translate(node, key) {
   const source = key ? node.getAttribute(key) : node.data
   if (!source) return
   const saved = originals.get(node)
   const entry = saved?.[key]
   const original = entry?.value === source ? entry.original : source
-  const value = english(original)
+  const place = key ? node : node.parentElement
+  const value = english(
+    original,
+    root.lang === 'ja' && place?.closest(inJapanese) ? japanese : labels,
+  )
   if (value === source) return
   originals.set(node, { ...saved, [key]: { original, value } })
   if (key) node.setAttribute(key, value)

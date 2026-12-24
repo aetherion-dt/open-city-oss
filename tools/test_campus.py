@@ -1,0 +1,70 @@
+"""Check the way back, the first hint and the main action of every campus page."""
+
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
+out = Path(".cache/campus")
+out.mkdir(exist_ok=True, parents=True)
+pages = {
+    "visit": "visit.html?to=hall",
+    "unknown": "visit.html?to=nowhere",
+    "guest": "?role=guest",
+    "staff": "?role=staff",
+    "owner": "?role=owner",
+    "desk": "?role=desk",
+    "field": "?role=field",
+    "desk-large": "?role=desk&scale=100",
+    "field-large": "?role=field&scale=100",
+}
+with sync_playwright() as p:
+    exe = os.getenv("CHROMIUM_SHELL") or next(
+        (Path.home() / "Library/Caches/ms-playwright").glob(
+            "chromium_headless_shell-*/*/chrome-headless-shell"
+        ),
+        None,
+    )
+    browser = p.chromium.launch(
+        executable_path=exe,
+        args=["--use-angle=metal"] if os.uname().sysname == "Darwin" else [],
+    )
+    for width, height in [(390, 844), (1440, 900)]:
+        page = browser.new_page(
+            viewport=dict(width=width, height=height), reduced_motion="reduce"
+        )
+        page.set_default_timeout(20000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)[:200]))
+        for name, path in pages.items():
+            page.goto(base + path)
+            bar = page.locator("#entryGuide")
+            expect(bar).to_be_visible()
+            box = bar.bounding_box()
+            content = page.locator(".cpRoot").bounding_box()
+            assert box["y"] >= 0 and box["y"] + box["height"] <= 180, (name, box)
+            # The bar and the page below it share their margins.
+            assert abs(box["x"] - content["x"]) < 1, (name, box, content)
+            assert abs(box["width"] - content["width"]) < 1, (name, box, content)
+            assert page.evaluate("document.documentElement.scrollWidth") <= width
+            for link in bar.locator("a").all():
+                assert link.bounding_box()["height"] >= 40
+            assert bar.locator("a").evaluate_all("links => links.map((a) => a.host)")[
+                ::2
+            ] == ["labs.atrn.ai", "atrn.ai"]
+            assert bar.locator("p").inner_text().strip()
+            page.screenshot(path=out / f"{name}-{width}.jpg", quality=90)
+            if name in ("visit", "guest"):
+                page.click("#cpGo")
+                expect(page.locator("#cpGuide")).to_contain_text("2 / 3")
+            if name.endswith("large"):
+                page.fill("#esQuery", "C-48-L200")
+                page.press("#esQuery", "Enter")
+                expect(page.locator("#esDetail")).to_contain_text("C-48-L200")
+            assert not errors, (name, errors)
+        page.click("#entryGuide a:nth-child(2)")
+        expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
+        assert "role=" not in page.url, page.url
+        page.close()
+    browser.close()
+print("PASS campus pages, way back and first action")

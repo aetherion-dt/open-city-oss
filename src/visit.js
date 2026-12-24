@@ -1,3 +1,5 @@
+import { entryBar } from './entryBar.js'
+
 // Diagram coordinates are illustrative. The guest bundle has no operations data.
 export const destinations = [
   {
@@ -70,6 +72,13 @@ export function startGuest(root) {
     .map((d) => `<a href="?to=${d.id}">${d.building} · ${d.name}</a>`)
     .join('')
   const menu = `<nav class="cpChoices" aria-label="예시 목적지">${choices}</nav>`
+  root.before(
+    entryBar(
+      place
+        ? '방문 경로 체험 · 다음 안내를 누르고 파란 경로와 도착 표지를 확인하세요.'
+        : '방문 안내 · 링크의 목적지를 확인하거나 Open City로 돌아가세요.',
+    ),
+  )
   if (!place) {
     root.innerHTML =
       '<h1>목적지를 찾을 수 없습니다</h1><p>링크를 확인하거나 아래 가상 단지의 예시 목적지를 선택하세요.</p><div class="cpDest">' + menu + '</div>'

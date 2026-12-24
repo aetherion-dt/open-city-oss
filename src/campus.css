@@ -17,6 +17,41 @@ body.campus {
   margin: auto;
   font-variant-numeric: tabular-nums;
 }
+#entryGuide {
+  display: block;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 14px 32px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#entryGuide a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 18px;
+  color: #005c55;
+  font-weight: 700;
+  text-decoration: none;
+}
+#entryGuide a:hover {
+  text-decoration: underline;
+}
+#entryGuide a:focus-visible {
+  outline: 3px solid #b35900;
+  outline-offset: 2px;
+}
+#entryGuide p {
+  margin: 2px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #daeeed;
+  color: #123948;
+  font: 500 14px/1.5 system-ui;
+}
 .cpRoot header,
 .cpTask,
 .cpCompare {
@@ -191,12 +226,18 @@ body.campus {
   max-width: 540px;
   background: #eff4f7;
 }
+#entryGuide:has(+ .cpRoot #cpDrawing) {
+  max-width: 540px;
+}
 .cpPlan {
   max-height: 390px;
 }
 @media (max-width: 720px) {
   .cpRoot {
     padding: 18px 16px;
+  }
+  #entryGuide {
+    padding: 4px 16px 0;
   }
   .cpColumns {
     display: block;
@@ -340,6 +381,9 @@ body.campus {
 @media (max-width: 760px), (max-height: 800px) {
   .esWorkspace {
     padding: 10px 12px;
+  }
+  #entryGuide:has(+ .esWorkspace) {
+    padding: 4px 12px 0;
   }
   .esWorkspace header {
     padding-bottom: 4px;

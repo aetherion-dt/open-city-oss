@@ -1,3 +1,4 @@
+import { entryBar } from './entryBar.js'
 import { estate } from './estateView.js'
 import { destinations, floorPlan, startGuest } from './visit.js'
 const params = new URLSearchParams(location.search)
@@ -15,6 +16,12 @@ const tasks = [
   '벤치 주변 통행 폭',
   '로비 바닥 마감',
 ]
+const hints = {
+  desk: '단지 점검 우선순위 · 미해결 건을 선택해 위치와 점검 내용을 확인하세요.',
+  owner: '운영 현황 읽기 · 주간 추세를 보고 아래 목록에서 남은 문제를 확인하세요.',
+  staff: '출근 동선 찾기 · 목적지를 고르면 파란 선이 이동 경로를 보여 줍니다.',
+  field: '현장 점검 연습 · 구역과 상태를 고르고 기록 후 처리 결과를 확인하세요.',
+}
 const taskKey = 'oc-demo-check-v1',
   favoriteKey = 'oc-demo-destination-v1'
 function read(key) {
@@ -47,7 +54,16 @@ export function start() {
     startGuest(root)
     return true
   }
-  if ((role === 'desk' || role === 'field') && params.get('scale') === '100') {
+  const large =
+    (role === 'desk' || role === 'field') && params.get('scale') === '100'
+  root.before(
+    entryBar(
+      large
+        ? '점검 위치 찾기 · C-48-L200을 검색해 도면의 선택 구역과 점검 상태를 확인하세요.'
+        : hints[role],
+    ),
+  )
+  if (large) {
     estate(root, role, params)
     return true
   }

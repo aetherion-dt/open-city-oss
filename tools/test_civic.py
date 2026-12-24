@@ -110,7 +110,9 @@ with sync_playwright() as p:
         assert box and box["width"] >= 40 and box["x"] + box["width"] <= 390, box
         page.select_option("#cvTongue", name)
         page.wait_for_url(
-            lambda url: url.endswith("?lang=" + name + "#lab/7/12/nyc/policy")
+            lambda url: "?lang=" + name + "#lab/7/12/nyc/policy/cool~" in url
         )
+        # The placed site stays when the language changes.
+        expect(page.locator("#cvUndo")).to_be_enabled()
         expect(page.locator("#civic .cvHome")).to_contain_text(word)
     print("PASS civic actions, four districts and the language menu on a phone")

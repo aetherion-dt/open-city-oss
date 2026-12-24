@@ -109,6 +109,12 @@ with sync_playwright() as p:
             )
             if city == "sel":
                 snap(topic + "-result")
+                if topic == "heat":
+                    # A reload opens the same step again.
+                    title = page.inner_text("#fgTitle")
+                    page.reload()
+                    step(3)
+                    expect(page.locator("#fgTitle")).to_have_text(title)
                 page.click("#fgBefore")
                 expect(page.locator("#fgBefore")).to_have_attribute(
                     "aria-pressed", "true"

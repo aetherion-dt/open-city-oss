@@ -1,11 +1,13 @@
 import { Vector3 } from 'three'
 import { residentStreet } from './residentStreet.js'
 import { dist } from './access.js'
-import { guideFrame } from './guideFrame.js'
+import { guideFrame, keepIn, keptIn, showResult } from './guideFrame.js'
+import { treeNote } from './fieldStory.js'
 import { formatFor, encodeTake } from './record.js'
 import {
   coverage,
   impact,
+  position,
   priorities,
   streetPick,
   blockEdit,
@@ -157,6 +159,7 @@ export function blockGuide(ui, renderer, cam, t, paint, city) {
         '置きました。色の付いた道が新しく増えた所です。',
       ),
     )
+    showResult(root, $('Metrics'))
   }
   function vote() {
     const kind = +$('Issue').value
@@ -430,7 +433,17 @@ export function blockGuide(ui, renderer, cam, t, paint, city) {
           '해당하는 보행로의 길이입니다. 그늘은 14시 모형, 벤치와 정류장은 직선 반경으로 계산했고 실제로 설치할 수 있는지는 확인하지 않았습니다.',
           'Length of path that qualifies. Shade uses the 14:00 model, benches and stops a straight-line radius. Whether they can be built was not checked.',
           '該当する歩道の長さです。日陰は14時のモデル、ベンチとバス停は直線の半径で計算し、実際に設置できるかは確認していません。',
-        )
+        ) +
+        ' ' +
+        treeNote(t)
+    // The path segment and the place along it name each item in the address.
+    keepIn(
+      'district',
+      8,
+      plan
+        .map((p) => [p.type, p.segment, Math.round(p.f * 1e4)].join('-'))
+        .join('_'),
+    )
     paint()
   }
   $('Apply').onclick = () => {
@@ -873,6 +886,13 @@ export function blockGuide(ui, renderer, cam, t, paint, city) {
       local = after = true
       base = coverage(input)
       point = streetPick(input, { x: 0, z: 0 }, Infinity)
+      for (const item of keptIn('district', 8).split('_')) {
+        const [type, segment, f] = item.split('-').map(Number)
+        const p = position(input, segment, f / 1e4)
+        if (!p || ![1, 2, 3, 4].includes(type)) continue
+        const next = blockEdit(plan, { ...p, type })
+        if (typeof next !== 'string') plan = next
+      }
       root.hidden = false
       ui.classList.add('tourMode')
       update()

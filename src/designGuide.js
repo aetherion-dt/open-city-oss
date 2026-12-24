@@ -1,7 +1,7 @@
 import homes from '../data/residences.json'
 import { residentRoutes } from './residentRoutes.js'
 import { residentStreet } from './residentStreet.js'
-import { guideFrame } from './guideFrame.js'
+import { guideFrame, keepIn, keptIn, showResult } from './guideFrame.js'
 import { prices, spent, placeStreet, streetOutcome } from './streetPlan.js'
 import { formatFor, encodeTake } from './record.js'
 
@@ -203,6 +203,7 @@ export function designGuide(ui, renderer, t, paint, city) {
             )
           : ''),
     )
+    if (tool !== 5) showResult(root, $('Results').lastElementChild)
   }
   function table() {
     const data = [
@@ -376,6 +377,7 @@ export function designGuide(ui, renderer, t, paint, city) {
               `An illustration of a ${length.toFixed(1)} m street in four bays.`,
               `${length.toFixed(1)} mの通りを4つに分けた例です。`,
             )
+    keepIn('build', 8, cost ? plan.join('') + '-' + budget : '')
     paint()
   }
   function draw(
@@ -435,7 +437,7 @@ export function designGuide(ui, renderer, t, paint, city) {
         plan,
         marker(i, x, y) {
           spots[i].style.left = x + '%'
-          spots[i].style.top = y + '%'
+          spots[i].style.top = `min(${y}%, var(--low, 100%))`
         },
       },
       k === 2 && !edit ? 'night' : 'day',
@@ -722,6 +724,16 @@ export function designGuide(ui, renderer, t, paint, city) {
       scene = residentStreet(renderer, 'build', input, route.site)
       moving = -1
       plan = empty()
+      $('Budget').value = 40
+      const [, items, budget] =
+        keptIn('build', 8).match(/^([0-4]{4})-(25|40|60)$/) || []
+      if (items) {
+        $('Budget').value = budget
+        ;[...items].forEach((item, i) => {
+          const next = placeStreet(plan, i, +item, +budget)
+          if (typeof next !== 'string') plan = next
+        })
+      }
       notes = empty().fill(4)
       history = []
       tool = 1

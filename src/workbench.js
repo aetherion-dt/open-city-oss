@@ -12,6 +12,7 @@ import { access, rank, project, restore } from './districtReview.js'
 import { Vector3 } from 'three'
 import { prices, cost, recommend, trial, place, seedTrials } from './trials.js'
 import { dist } from './access.js'
+import { treeNote } from './fieldStory.js'
 import { waterHeight } from './policyMetrics.js'
 
 export function workbench({
@@ -139,6 +140,8 @@ export function workbench({
   const compareMixes = () => {
     mix.open(input)
     mix.advise()
+    ui.classList.add('mixGuided')
+    enter()
   }
   const walkGuide = residentGuide(
     ui,
@@ -151,23 +154,37 @@ export function workbench({
   )
   // One way out of every guide: the first screen when a link opened it, or the
   // studio when it was started from there.
-  let linked = false
+  let linked = false,
+    opener
   const wayOut = document.createElement('button')
   wayOut.id = 'wbHome'
   wayOut.onclick = exitGuide
   ui.append(wayOut)
   function from(link) {
     linked = link
+    if (ui.querySelector('.wbPanel').contains(document.activeElement))
+      opener = document.activeElement
     wayOut.textContent = linked
       ? t('← 처음으로', '← Home', '← 最初へ')
       : t('← 정책 실험실', '← Policy studio', '← 政策ラボ')
+  }
+  // The keyboard goes on from the panel that has just opened.
+  function enter() {
+    const panel = ui.querySelector(
+      ':is(.resident, .impactPanel, .dayPanel, .advice):not([hidden])',
+    )
+    if (!panel) return
+    panel.tabIndex = -1
+    panel.focus({ preventScroll: true })
   }
   function exitGuide() {
     if (linked) return home()
     tour.close(false)
     impact.close()
     day.close()
+    mix.close()
     paint()
+    opener?.focus({ preventScroll: true })
   }
   const field = fieldGuide(ui, renderer, cam, t, paint, {
     place: name,
@@ -177,6 +194,7 @@ export function workbench({
       if (topic === 'heat' || topic === 'flood')
         impact.open(input, topic === 'heat' ? 3 : 4)
       else day.open(input, current().plan, people)
+      enter()
     },
   })
   const mission = citizenMission(ui, renderer, t, paint, compareMixes, name)
@@ -213,6 +231,7 @@ export function workbench({
                 ? field
                 : walkGuide
     tour.open(input, topic)
+    enter()
   }
   $('Guide').onclick = () => guide(undefined, false)
   $('Mix').onclick = () => mix.open(input)
@@ -220,11 +239,13 @@ export function workbench({
   $('Impact').onclick = () => {
     from(false)
     impact.open(input)
+    enter()
   }
   const day = dayPanel(ui, t, paint)
   $('Day').onclick = () => {
     from(false)
     day.open(input, current().plan)
+    enter()
   }
   for (const panel of ui.querySelectorAll('.resident, .impactPanel, .dayPanel'))
     heights.observe(panel)
@@ -253,7 +274,9 @@ export function workbench({
       '같은 구역의 오후 직사광과 강우 후 누적 최고 수심을 겹친 가정입니다. 기준 수심 이상인 길을 제외해 교통 거점에서 행사장으로 다시 연결합니다. 도착 인원 균등 분배, 연결 도보망에서 1인당 햇빛 노출 거리로 계산합니다. 나무 4m·그늘막 6m 반경. 인구·기온·실제 비용이나 대피 안전을 평가하지 않습니다.',
       'Overlays afternoon sun with peak simulated rainfall depth. Routes from transit to the venue avoid paths meeting the threshold. Equal arrivals per connected node. Sun per arrival uses network metres only. Tree radius 4 m, canopy 6 m. No population, temperature, actual cost or safety estimate.',
       '同じ区域の午後の直射日光と、雨の後の最高水深を重ねた仮定です。基準水深以上の道を除き、交通拠点から会場までつなぎ直します。到着は均等に分け、つながった歩道網で1人あたり日なたを歩く距離を計算します。半径は木4 m、日よけ6 m。人口、気温、実際の費用、避難の安全性は評価しません。',
-    )
+    ) +
+    ' ' +
+    treeNote(t)
   function table() {
     const rows = [
       [t('비용 · pt', 'Cost · pt', '費用・pt'), (r) => r.cost],
@@ -497,9 +520,9 @@ export function workbench({
       )
     $('Legend').textContent = [
       t(
-        '주황 직사광 · 민트 개선 · 빨강 침수 · 보라 행사',
-        'Gold sun · mint gains · red flood · purple event',
-        'オレンジ＝直射日光・ミント＝改善・赤＝浸水・紫＝イベント',
+        '주황 직사광 · 파랑 고인 물 · 빨강 침수된 길 · 민트 개선 · 보라 행사',
+        'Gold sun · blue water · red flooded paths · mint gains · purple event',
+        'オレンジ＝直射日光・青＝たまった水・赤＝浸水した道・ミント＝改善・紫＝イベント',
       ),
       t(
         '주황 직사광 · 민트 신규 그늘',
@@ -1228,13 +1251,19 @@ document.getElementById('reply').onclick=()=>{const a=document.createElement('a'
     preview(mode) {
       from(true)
       impact.open(input, mode)
+      enter()
     },
     get focus() {
       return tour.focus || mix.focus || impact.focus || day.focus
     },
     guide,
     get guiding() {
-      return tour.active || impact.active || day.active
+      return (
+        tour.active ||
+        impact.active ||
+        day.active ||
+        ui.classList.contains('mixGuided')
+      )
     },
     get turning() {
       return !tour.active || !!tour.free

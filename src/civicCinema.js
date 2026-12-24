@@ -94,7 +94,7 @@ export function cinema({
  <button id="ccCompare" ></button><button id="ccEdit">${t('조건 편집', 'Edit in 2D', '条件を編集')} ↗</button></div>
  <div id="ccLooks" role="group" aria-label="${t('표현 방식', 'Style', '表現')}">${looks.map((l, i) => `<button data-look="${l}" id="cc${i === 1 ? 'Ink' : l}"><i></i>${labels[i]}</button>`).join('')}</div>
  <div class="ccBar"><button id="ccFold" aria-label="${t('패널 접기·펴기', 'Toggle controls', 'パネルを開閉')}">⌄</button><button id="ccPlay"></button><input id="ccSeek" aria-label="${t('시간 이동', 'Timeline', '時間を動かす')}" type="range" min="0" max="1000" value="360"><output id="ccStamp"></output></div>
- <small id="ccNote"></small></div><a class="ccCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL　/　Mapzen · USGS</a>`
+ <small id="ccNote"></small></div><a class="ccCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL · Mapzen · USGS</a>`
   root.append(box)
   let active = false,
     playing = false,
@@ -1163,6 +1163,10 @@ export function cinema({
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
     el.addEventListener(type, endPointer)
   el.addEventListener('wheel', wheel, { passive: false })
+  // The map page stays underneath, out of reach of the keyboard.
+  const cover = (on) => {
+    for (const el of root.querySelectorAll('.cvHead, .cvLayout')) el.inert = on
+  }
   function close(edit = false) {
     if (bench.guiding) return bench.exitGuide()
     if (!active || exporting) return
@@ -1180,6 +1184,7 @@ export function cinema({
     U.edition.value = 0
     U.civicLens.value = 0
     box.hidden = true
+    cover(false)
     stage.prepend(el)
     returnToMap(edit ? mode : null, $('Line').value)
   }
@@ -1336,6 +1341,7 @@ export function cinema({
       tracks = [makeTracks(data.baseline), makeTracks(data.proposal)]
       U.civicLens.value = 1
       box.hidden = false
+      cover(true)
       box.prepend(el)
       el.hidden = false
       $('Line').replaceChildren()

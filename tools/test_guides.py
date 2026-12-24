@@ -4,6 +4,8 @@ The sentence that says what to do comes first. The panel, the way home and the
 buttons at the bottom may not move by more than 2 px when a step changes, and the
 controls and their result are in view together, on a phone and on a PC. On the
 smallest phone and on a phone held sideways the panel may scroll to a control.
+The keyboard starts in the panel and never reaches the map page underneath. What
+was placed is visible at once and is still there after a reload.
 
     python3 tools/test_guides.py 390x844 ja
 """
@@ -115,6 +117,33 @@ measure = """([steady, together]) => {
   }
 }"""
 
+# Where the keyboard is, and whether something else lies on top of it.
+focused = """() => {
+  const e = document.activeElement
+  if (e === document.body) return null
+  const r = e.getBoundingClientRect()
+  const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+  return { panel: !!e.closest('.resident'), open: !!top && e.contains(top), id: e.id }
+}"""
+# The map credit fits the screen and no marker of the street lies on it.
+credit = """() => {
+  const box = (e) => e.getBoundingClientRect()
+  const line = box(document.querySelector('.ccCredit'))
+  const free = [...document.querySelectorAll('#streetPins button')]
+    .filter((e) => e.checkVisibility({ visibilityProperty: true }))
+    .every((e) => box(e).bottom <= line.top || box(e).left >= line.right || box(e).right <= line.left)
+  return line.left >= 0 && line.right <= innerWidth && free
+}"""
+# Path, how to place something, the result and the points spent.
+placing = {
+    "/build": ([spot(1)], "#dsResults div:nth-child(2)", "10 / 40 pt"),
+    "/district": (
+        ["#bgTools button:nth-child(3)", "#bgApply"],
+        "#bgMetrics",
+        "15 / 80 pt",
+    ),
+}
+
 with sync_playwright() as p:
     exe = os.getenv("CHROMIUM_SHELL") or next(
         (Path.home() / "Library/Caches/ms-playwright").glob(
@@ -148,6 +177,16 @@ with sync_playwright() as p:
                 page.wait_for_selector("#wbHome", timeout=60000)
                 page.wait_for_selector("#boot", state="hidden", timeout=60000)
                 page.wait_for_timeout(500)
+                assert page.evaluate(focused)["panel"], (name, "keyboard elsewhere")
+                for _ in range(4):
+                    page.keyboard.press("Tab")
+                    at = page.evaluate(focused)
+                    assert at and at["panel"], (name, "keyboard left the panel", at)
+                assert page.locator(".cvHead").evaluate("e => e.inert"), name
+                assert page.evaluate(credit), (name, "map credit cut or covered")
+                page.locator(".resident:not([hidden]) .fgBody").evaluate(
+                    "e => (e.scrollTop = 0)"
+                )
                 start = page.evaluate(measure, [steady, together])
                 page.screenshot(path=out / f"{name}.jpg", quality=88)
                 tasks = [start["task"]]
@@ -175,7 +214,46 @@ with sync_playwright() as p:
                     tasks.append(now["task"])
                 page.screenshot(path=out / f"{name}-end.jpg", quality=88)
                 assert len(set(tasks)) > 1, (name, "the task never changes")
+                if path in placing:
+                    actions, result, spent = placing[path]
+                    page.goto("about:blank")
+                    page.goto(
+                        f"{base}?lang={lang}#lab/7/12/sel/cinema/studio/guide{path}"
+                    )
+                    page.wait_for_selector("#boot", state="hidden", timeout=60000)
+                    page.wait_for_timeout(500)
+                    for action in actions:
+                        page.click(action)
+                        page.wait_for_timeout(260)
+                    seen = page.locator(result).evaluate(
+                        """(e) => {
+                          const r = e.getBoundingClientRect()
+                          const v = e.closest('.fgBody').getBoundingClientRect()
+                          return r.top >= v.top - 1 && r.bottom <= v.bottom + 1
+                        }"""
+                    )
+                    assert seen, (name, "the result of placing is out of view")
+                    page.reload()
+                    page.wait_for_selector("#boot", state="hidden", timeout=60000)
+                    page.wait_for_timeout(500)
+                    score = page.locator(".resident:not([hidden]) .gdAt > b")
+                    assert score.inner_text() == spent, (name, "lost after a reload")
                 assert not errors, (name, errors)
                 print("PASS", name, flush=True)
+        # The plans after the mission keep the way home and quiet empty bars.
+        page.goto("about:blank")
+        page.goto(
+            f"{base}?lang={languages[0]}#lab/7/12/sel/cinema/studio/guide/mission"
+        )
+        page.wait_for_selector("#boot", state="hidden", timeout=60000)
+        for button in ["#msShade", "#msSpread", "#msFinish"]:
+            page.click(button)
+        page.wait_for_selector("#pfFindings meter")
+        bar = page.locator(".pfBar meter").first
+        assert bar.evaluate("e => getComputedStyle(e).appearance") == "none"
+        page.click("#wbHome")
+        page.wait_for_selector("#fieldLinks", timeout=40000)
+        assert "#lab" not in page.url
+        print("PASS plans", size, flush=True)
         page.close()
     browser.close()

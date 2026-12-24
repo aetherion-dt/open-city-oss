@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import { fieldModel } from './fieldModel.js'
 import { action, names, stages, story, tones, topics } from './fieldStory.js'
 import { waterHeight } from './policyMetrics.js'
-import { foldHint } from './guideFrame.js'
+import { foldHint, keepIn, keptIn } from './guideFrame.js'
 import { formatFor, encodeTake } from './record.js'
 import { residentStreet } from './residentStreet.js'
 
@@ -390,11 +390,12 @@ export function fieldGuide(
       else if (i === 2) start('wipe', 1.1)
     }
     body.scrollTop = 0
+    keepIn(topic, 9, i || '')
     fresh()
     update()
     paint()
   }
-  function choose(key, auto) {
+  function choose(key, auto, at = 0) {
     drop()
     topic = key
     seen.add(key)
@@ -404,6 +405,7 @@ export function fieldGuide(
     const path = location.hash.split('/')
     if (path[6] === 'guide' && path[7] !== key) {
       path[7] = key
+      path.length = Math.min(path.length, 9)
       history.replaceState(null, '', path.join('/'))
     }
     $('Option').replaceChildren(
@@ -411,7 +413,7 @@ export function fieldGuide(
     )
     clearClip()
     test(0)
-    go(0, auto)
+    go(at, auto)
     prepare()
   }
   function test(i) {
@@ -549,7 +551,8 @@ export function fieldGuide(
       root.hidden = over.hidden = false
       ui.classList.add('tourMode')
       seen.clear()
-      choose(key, autoMode())
+      const at = +keptIn(key, 9)
+      choose(key, autoMode(), [1, 2, 3].includes(at) ? at : 0)
       frame = requestAnimationFrame(tick)
     },
     close,

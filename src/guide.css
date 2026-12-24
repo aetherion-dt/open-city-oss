@@ -35,8 +35,11 @@
   pointer-events: auto;
   cursor: pointer;
 }
-#cc #wb:is(.tourMode, .impactMode, .dayMode) #wbHome {
+#cc #wb:is(.tourMode, .impactMode, .dayMode, .mixGuided) #wbHome {
   display: block;
+}
+#wb :is(.resident, .impactPanel, .dayPanel, .advice):focus {
+  outline: 0;
 }
 #cc #wb #wbHome:hover {
   background: var(--fg-soft);
@@ -1076,6 +1079,10 @@
   #wb :is(.impactPanel, .dayPanel) h2 {
     font-size: 19px;
   }
+  /* The nearest spot stays clear of the map credit above the panel. */
+  #wb #streetPins {
+    --low: calc(100% - var(--sheet, 50%) - 58px - env(safe-area-inset-bottom));
+  }
   /* Below the way out, never on top of it. */
   #wb :is(#lfBadge, #dsBadge) {
     top: calc(max(10px, env(safe-area-inset-top)) + 54px);
@@ -1083,12 +1090,18 @@
 }
 /* The narrowest phones keep the title and the buttons on their lines too. */
 @media (max-width: 374px) {
+  #cc .ccCredit {
+    letter-spacing: -0.3px;
+  }
   #wb .gd h2 {
     font-size: 16px;
     letter-spacing: -0.02em;
   }
   #wb .block .gdTask {
     min-height: 66px;
+  }
+  #wb #dsResults {
+    align-content: start;
   }
   #cc #wb .gd .fgFoot button {
     padding: 4px;

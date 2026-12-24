@@ -1,5 +1,6 @@
 """Check simulated overlap share differences in the standalone build."""
 import os
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -22,7 +23,8 @@ with sync_playwright() as p:
             label = page.inner_text("#rrSpread b")
             print(width,city,label,flush=True)
             if len(vals)>1:
-                assert abs(float(label.split()[-2])-(max(vals)-min(vals)))<=0.051
+                shown = float(re.search(r"([\d.]+)\s*%p", label)[1])
+                assert abs(shown-(max(vals)-min(vals)))<=0.051
                 other = page.locator('#rrSpread [aria-pressed=false]:enabled').first
                 other.click()
                 expect(page.locator("#rrCell")).not_to_have_value("0")

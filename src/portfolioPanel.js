@@ -90,6 +90,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     .join('')
   advice.innerHTML = `<div class="wbRow">${button('Return', t('← 편집', '← Edit', '← 編集'))}${button('Risk', t('취약 구간', 'Gaps', '弱い区間'))}${button('Split', t('분할 비교', 'Compare', '並べて比較'))}</div>
 <div id="pfLimit"><b>${t('추천 예산', 'Limit', '予算の上限')}</b> <select id="pfLimitValue" aria-label="${t('추천 예산', 'Budget limit', '予算の上限')}">${[60, 80, 100, 120, 150, 200].map((n) => '<option>' + n + '</option>').join('')}</select> pt</div>
+<p class="pfScope">${t('그늘, 정류장, 장터, 저류조, 조명에서 고른 세 안입니다.', 'Three plans that choose among shade, bus stops, markets, tanks and lamps.', '日陰、バス停、市場、貯留槽、照明から選んだ3つの案です。')}</p>
 <div id="pfGoals" class="wbRow">${goals
     .slice(0, 3)
     .map((v, i) => button('Goal' + i, v))
@@ -356,7 +357,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
       $('Findings').innerHTML =
         `<b>${goals[goal]} · ${r.cost} / ${$('LimitValue').value} pt</b>
  <p>${reasons[goal]}</p>
- <strong>${t('개선 ', 'Gain ', '改善 ')}${m(r.gain)}</strong><br>${t('취약 구간 중 개선 ', 'Within gaps ', '弱い区間のうち改善 ')}${m(riskLength)}<br>${t('개선율 격차 ', 'Coverage gap ', '改善率の差 ')}${gapOf(r)}
+ <strong>${t('개선 ', 'Gain ', '改善 ')}${m(r.gain)}</strong><br>${t('이 시설들로 조건이 나아진 길의 길이', 'Length of path improved by these sites', 'これらの施設で条件がよくなった道の長さ')}<br>${t('취약 구간 중 개선 ', 'Within gaps ', '弱い区間のうち改善 ')}${m(riskLength)}<br>${t('네 구역 개선율의 최대 차이 ', 'Widest gap between the four areas ', '4区域の改善率の最大差 ')}${gapOf(r)}
  <p>${tank ? t('설치 지점 최대 수심 ', 'Tank cell peak ', '設置地点の最高水深 ') + [engine.base.depth, r.depth].map((d) => (d[tank.k] * 100).toFixed(1)).join(' → ') + ' cm<br>' + t('침수 구간 중 1cm 이상 감소 ', 'Wet paths down ≥1 cm ', '浸水区間のうち1 cm以上減少 ') + m(wetGain) + '<br>' : ''}${counts.map(([v, n]) => v + ' × ' + n).join(' · ')}</p>
  ${r.rows.map((q, i) => '<div class="pfBar">' + zones[i] + ' <meter min="0" max="' + (q.total || 1) + '" value="' + q.gain + '"></meter> ' + (q.total ? ((100 * q.gain) / q.total).toFixed(1) + '%' : '—') + '</div>').join('')}`
     }
@@ -1120,7 +1121,7 @@ export function portfolioPanel(ui, cam, paint, t, capture, name) {
     solve = null
     output = visible = null
     panel.hidden = true
-    ui.classList.remove('mixMode')
+    ui.classList.remove('mixMode', 'mixGuided')
   }
   $('Back').onclick = () => {
     close()

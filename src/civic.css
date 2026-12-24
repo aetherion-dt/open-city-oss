@@ -1091,7 +1091,11 @@
   bottom: 9px;
   left: 50%;
   transform: translateX(-50%);
-  white-space: nowrap;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  padding: 0 4px;
+  text-align: center;
   text-shadow: 0 1px 4px black;
 }
 @media (max-width: 690px) {
@@ -1880,7 +1884,8 @@
   background: #ffe1a3;
   color: #143049;
 }
-#wb.mixMode > :not(.portfolio, .advice, #pfPair, #wbPins, #pfStop, #pfSlate) {
+#wb.mixMode
+  > :not(.portfolio, .advice, #pfPair, #wbPins, #pfStop, #pfSlate, #wbHome) {
   display: none !important;
 }
 #wb .portfolio {
@@ -2014,6 +2019,9 @@
 #pfPair[hidden] {
   display: none !important;
 }
+.pfScope {
+  word-break: keep-all;
+}
 #pfLimit,
 #pfSelectors,
 #pfActions {
@@ -2054,6 +2062,32 @@
 }
 .pfBar meter {
   width: 100%;
+}
+/* The empty part of a bar stays quieter than the filled one. */
+:is(.pfBar, #pfZones, #districtReview) meter {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff24;
+}
+:is(.pfBar, #pfZones, #districtReview) meter::-webkit-meter-inner-element {
+  -webkit-appearance: none;
+  appearance: none;
+}
+:is(.pfBar, #pfZones, #districtReview) meter::-webkit-meter-bar {
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff24;
+}
+:is(.pfBar, #pfZones, #districtReview) meter::-webkit-meter-optimum-value {
+  background: #83ffd0;
+}
+:is(.pfBar, #pfZones, #districtReview) meter::-moz-meter-bar {
+  background: #83ffd0;
 }
 #pfPair {
   position: absolute;

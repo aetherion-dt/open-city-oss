@@ -5,13 +5,15 @@
   const lang = [window.labLocale?.lang, asked, ...(navigator.languages || [])]
     .map((code) => code?.toLowerCase().slice(0, 2)).find((code) => ['ko', 'en', 'ja'].includes(code)) || 'en'
   // A number never parts from its unit at the end of a line.
-  const T = (ko, en, ja) => (lang === 'ko' ? ko : lang === 'ja' ? ja : en).replace(/(\d) (?=[mk]m)/g, '$1\u00a0')
+  const T = (ko, en, ja) => (lang === 'ko' ? ko : lang === 'ja' ? ja : en).replace(/(\d\+?) (?=[mk]m)/g, '$1\u00a0')
   const put = (node, text) => { if (node.textContent !== text) node.textContent = text }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const endpoint = 'https://api-open.data.gov.sg/v2/real-time/api/rainfall'
   const { distance, read, factor, around, neighbours, count } = rainModel
 
   const mm = (tenths) => (tenths / 10).toFixed(1)
+  // With readings missing, the total is only known to be at least this much.
+  const known = (g) => mm(g.total) + (g.missing.length ? '+' : '')
   const km = (value) => value.toFixed(1) + '\u00a0km'
   // One decimal. A second one appears only when rounding would lift a value over 1.5 or 2, the limits used in the text.
   const times = (value) => {
@@ -189,7 +191,7 @@
       const right = ux >= 0
       return `<g class="is-${letter.toLowerCase()}"><circle class="halo" cx="${g.xy[0]}" cy="${g.xy[1]}" r="${r}"/><circle class="ringed" cx="${g.xy[0]}" cy="${g.xy[1]}" r="${r}"/>` +
         `<circle class="badge" cx="${x}" cy="${y}" r="${size}"/><text class="letter" x="${x}" y="${y + size * .37}" font-size="${size * 1.25}">${letter}</text>` +
-        `<text class="sum" x="${x + (right ? 1 : -1) * size * 1.4}" y="${y + size * .55}" text-anchor="${right ? 'start' : 'end'}" font-size="${size * 1.9}">${mm(g.total)} mm</text></g>`
+        `<text class="sum" x="${x + (right ? 1 : -1) * size * 1.4}" y="${y + size * .55}" text-anchor="${right ? 'start' : 'end'}" font-size="${size * 1.9}">${known(g)} mm</text></g>`
     }
     // The line between them shows only where the two rings leave room.
     const from = (radius(a.total) + 5) / long, to = 1 - (radius(b.total) + 5) / long
@@ -212,7 +214,7 @@
     const [high, low] = a.total >= b.total ? [a, b] : [b, a]
     let up = y(high.total) - 7, down = y(low.total) - 7
     if (down - up < 17) { if (y(low.total) + 17 < floor) down = y(low.total) + 17; else up = down - 17 }
-    const name = (g, spot) => `<text class="name" x="${w - edge}" y="${spot.toFixed(1)}" text-anchor="end">${g === a ? 'A' : 'B'} ${mm(g.total)} mm</text>`
+    const name = (g, spot) => `<text class="name" x="${w - edge}" y="${spot.toFixed(1)}" text-anchor="end">${g === a ? 'A' : 'B'} ${known(g)} mm</text>`
     $('curves').setAttribute('viewBox', `0 0 ${w} ${h}`)
     $('curves').innerHTML = (day.late ? `<rect class="late" x="${x(day.late)}" y="${top - 12}" width="${x(last()) - x(day.late)}" height="${floor - top + 12}"/>` : '') +
       [limit / 2, limit].map((v) => `<path class="grid" d="M${edge} ${y(v * 10)}H${w - edge}"/><text x="${edge}" y="${y(v * 10) - 4}">${v}${v === limit ? ' mm' : ''}</text>`).join('') +
@@ -222,9 +224,9 @@
       '<path class="at"/><path class="done is-b"/><path class="done is-a"/><circle class="point is-b" r="5"/><circle class="point is-a" r="5"/>' +
       name(high, up) + name(low, down)
     $('curves').setAttribute('aria-label', T(
-      `누적 강수량. A ${title(a)} ${mm(a.total)} mm, B ${title(b)} ${mm(b.total)} mm`,
-      `Rain added up over time. A ${title(a)} ${mm(a.total)} mm, B ${title(b)} ${mm(b.total)} mm`,
-      `積算雨量。A ${title(a)} ${mm(a.total)} mm、B ${title(b)} ${mm(b.total)} mm`))
+      `누적 강수량. A ${title(a)} ${known(a)} mm, B ${title(b)} ${known(b)} mm`,
+      `Rain added up over time. A ${title(a)} ${known(a)} mm, B ${title(b)} ${known(b)} mm`,
+      `積算雨量。A ${title(a)} ${known(a)} mm、B ${title(b)} ${known(b)} mm`))
     for (const key of ['at', 'done.is-a', 'done.is-b', 'point.is-a', 'point.is-b']) plot[key] = $('curves').querySelector('.' + key)
   }
 
@@ -400,7 +402,7 @@
   holes.map((g) => T(`${title(g)}: 288회 중 ${g.missing.length}회, ${spans(g.missing)}`, `${title(g)}: ${g.missing.length} of 288, ${spans(g.missing)}`, `${title(g)}：288回中${g.missing.length}回、${spans(g.missing)}`)))
   const odd = count(neighbours(saved.gauges.filter((g) => g.id !== 'S907')))
   list(fold('method', T('계산 방법', 'How it is calculated', '計算方法')).querySelector('ul'), [
-    T('하루 강수량은 5분마다 잰 값 288개의 합입니다. 비가 시작된 시각은 합계가 1 mm에 이른 때입니다.', 'A day’s rain is the sum of 288 five-minute readings. “From” is the time the sum reached 1 mm.', '1日の雨量は5分ごとの値288個の合計です。「から」は合計が1 mmに達した時刻です。'),
+    T('하루 강수량은 5분마다 잰 값 288개의 합입니다. ‘13:10에 1 mm 도달’은 합계가 1 mm에 이른 시각입니다.', 'A day’s rain is the sum of 288 five-minute readings. “1 mm by 13:10” is the time the sum reached 1 mm.', '1日の雨量は5分ごとの値288個の合計です。「13:10に1 mm到達」は合計が1 mmに達した時刻です。'),
     T('차이는 많은 쪽을 적은 쪽으로 나눈 배수입니다. 두 곳 모두 1 mm 미만이면 계산하지 않습니다.', 'The factor divides the larger total by the smaller one. It is not calculated when both stay under 1 mm.', '差は多いほうを少ないほうで割った倍率です。どちらも1 mm未満なら計算しません。'),
     T('거리는 공개된 위도와 경도로 잰 직선거리입니다.', 'Distances are straight lines between the published positions.', '距離は公開された緯度・経度による直線距離です。'),
     T('오전에는 비가 거의 없어 시간 막대는 12시에 시작합니다. 20시까지는 5분, 그 뒤는 15분 간격입니다. 합계에는 하루 전체가 들어갑니다.', 'Little rain fell in the morning, so the slider starts at 12:00. It moves in steps of 5 minutes until 20:00 and 15 minutes after that. Totals cover the whole day.', '午前はほとんど降らなかったため、時刻の操作は12時から始まります。20時までは5分、その後は15分刻みです。合計は1日全体です。'),

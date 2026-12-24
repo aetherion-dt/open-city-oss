@@ -160,6 +160,16 @@ with sync_playwright() as play:
     tap(page, 'S109')
     assert (read(page, 'nameA'), read(page, 'nameB'), read(page, 'answer')) == (
         'Ang Mo Kio Avenue 5', 'Ang Mo Kio Avenue 10', '가장 가까운 관측소인데 하루 강수량이 2.2배 달랐습니다.')
+    # A total with missing readings is a lower limit on the card, on the map and in the chart alike.
+    for gauge in gaps:
+        page.select_option('#a', gauge)
+        least = f'{total[gauge]:.1f}+ mm'
+        assert read(page, 'mmA') == least, gauge
+        expect(page.locator('#map')).to_contain_text(least)
+        expect(page.locator('#curves')).to_contain_text(f'A {least}')
+        expect(page.locator('#curves')).to_have_attribute('aria-label', re.compile(re.escape(f'{total[gauge]:.1f}+') + '\u00a0mm'))
+    page.select_option('#a', 'S66')
+    expect(page.locator('#curves')).to_have_attribute('aria-label', re.compile('30.2\u00a0mm'))
     # Any two gauges from the lists. A choice of B stays until the nearest gauge is asked for again.
     page.select_option('#a', 'S902')
     assert read(page, 'nameB') == 'Sembawang Met Station'

@@ -158,6 +158,7 @@ fs.writeFileSync(
         read('src/alignment.css') +
         read('src/multiview.css') +
         read('src/civic.css') +
+        read('src/guide.css') +
         read('src/campus.css') +
         '</style>',
     )

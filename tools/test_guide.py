@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v128")
@@ -33,11 +34,11 @@ with sync_playwright() as p:
         "console", lambda m: errors.append(m.text[:1200]) if m.type == "error" else None
     )
     page.goto(base + "?lang=ko")
-    page.wait_for_selector("#guideEntry")
+    page.wait_for_selector("#fieldLinks")
     snap("home")
     page.set_viewport_size(dict(width=390, height=844))
     snap("home-mobile")
-    page.click("#guideEntry")
+    press(page, "#guideEntry")
     expect(page.locator("#resStep")).to_contain_text("1 / 5", timeout=40000)
     snap("map-mobile")
     page.set_viewport_size(dict(width=1440, height=900))
@@ -89,7 +90,7 @@ with sync_playwright() as p:
             page.click("#resNext")
             page.click("#resAfter")
             snap("street-en")
-        page.click("#resExit")
-        expect(page.locator("#wbGuide")).to_be_visible()
+        page.click("#wbHome")
+        expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
         assert not errors, errors
     browser.close()

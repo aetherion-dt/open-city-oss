@@ -4,6 +4,7 @@ import os
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v153")
@@ -34,9 +35,9 @@ with sync_playwright() as p:
         "console", lambda m: errors.append(m.text[:1200]) if m.type == "error" else None
     )
     page.goto(base + "?lang=ko")
-    page.wait_for_selector("#areaEntry")
+    page.wait_for_selector("#fieldLinks")
     snap("home")
-    page.click("#areaEntry")
+    press(page, "#areaEntry")
     page.wait_for_timeout(1600)
     snap("map")
     page.mouse.click(793, 465)
@@ -91,7 +92,8 @@ with sync_playwright() as p:
         snap(city)
         page.click("#bgUndo")
         expect(page.locator("#bgCity")).to_contain_text("0 /")
-        page.click("#bgExit")
+        page.click("#wbHome")
+        expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(base + "?lang=ko#lab/7/12/sel/cinema/studio/guide/district")
     page.click("#bgNear")

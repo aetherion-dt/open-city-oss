@@ -77,8 +77,11 @@ export function cinema({
     t('침수', 'Flood'),
     t('비행·산책', 'Explore'),
   ]
+  // Every address change reloads the page, so an empty one is the first screen.
+  const home = () =>
+    location.hash ? (location.hash = '') : location.reload()
   const $ = (s) => box.querySelector('#cc' + s)
-  box.innerHTML = `<div class="ccTop"><button id="ccBack">← ${t('지도', 'Map')}</button><strong>${name}</strong><button id="ccLab">${t('정책 실험실', 'Policy studio')}</button><button id="ccLink">${t('장면 링크', 'Copy link')}</button><button id="ccSave">${t('영상 저장', 'Export')} ↗</button></div>
+  box.innerHTML = `<div class="ccTop"><button id="ccHome">${t('← 처음으로', '← Home', '← 最初へ')}</button><button id="ccBack">${t('지도', 'Map', '地図')}</button><strong>${name}</strong><button id="ccLab">${t('정책 실험실', 'Policy studio')}</button><button id="ccLink">${t('장면 링크', 'Copy link')}</button><button id="ccSave">${t('영상 저장', 'Export')} ↗</button></div>
  <div class="ccReview"><small id="ccPhase"></small><h2 id="ccValue"></h2><div id="ccDelta" hidden></div><div id="ccHint"></div><div id="ccLocal" hidden></div><button id="ccPlant" hidden>${t('나무 심어 보기', 'Try planting trees')} ↗</button></div>
  <div class="ccDock"><div id="ccLayers">${modes.map((m, i) => '<button data-cc="' + m + '">' + titles[i] + '</button>').join('')}</div>
  <div id="ccPlan" hidden>
@@ -131,6 +134,11 @@ export function cinema({
     t,
     name,
     paint: () => render(),
+    center: () => {
+      angle = tilt = 0
+      zoom = 1
+    },
+    home,
     leave: () => {
       bench.close()
       choose('shade')
@@ -794,7 +802,10 @@ export function cinema({
       const side = box.clientWidth >= 1050 || box.clientHeight <= 520
       const m = cam.projectionMatrix
       if (side) m.elements[8] = -0.3
-      else m.elements[9] = bench.focus?.editing ? -0.5 : -0.23
+      else
+        m.elements[9] = bench.focus?.editing
+          ? -0.5
+          : -(bench.focus?.lift ?? 0.23)
       cam.projectionMatrixInverse.copy(m).invert()
     }
     cam.updateMatrixWorld()
@@ -1074,7 +1085,7 @@ export function cinema({
     drag = p ? [...p, angle, tilt] : null
   }
   function down(e) {
-    if (bench.guiding) return
+    if (!bench.turning) return
     if (!active || exporting) return
     tap = pointers.size ? null : [e.clientX, e.clientY]
     if (pointers.size >= 2) return
@@ -1099,9 +1110,9 @@ export function cinema({
     render()
   }
   function wheel(e) {
-    if (bench.guiding) return
     if (!active || exporting) return
     e.preventDefault()
+    if (!bench.turning) return bench.wheel(e)
     zoom = Math.min(2, Math.max(0.56, zoom * Math.exp(e.deltaY * 0.001)))
     render()
   }
@@ -1137,6 +1148,7 @@ export function cinema({
     stage.prepend(el)
     returnToMap(edit ? mode : null, $('Line').value)
   }
+  $('Home').onclick = home
   $('Back').onclick = () => close()
   $('Edit').onclick = () => close(true)
   window.addEventListener('keydown', (e) => {
@@ -1149,7 +1161,7 @@ export function cinema({
     play(false)
     const url = new URL(location.href)
     url.search = ''
-    url.searchParams.set('lang', t('ko', 'en'))
+    url.searchParams.set('lang', t('ko', 'en', 'ja'))
     url.hash = shotPath(id, {
       street,
       look,
@@ -1311,7 +1323,7 @@ export function cinema({
           'lamp',
         ].indexOf(location.hash.split('/')[6])
         if (location.hash.split('/')[6] === 'guide')
-          bench.guide(location.hash.split('/')[7])
+          bench.guide(location.hash.split('/')[7], true)
         if (location.hash.split('/')[6] === 'mix')
           bench.combine(location.hash.split('/')[7] === 'compare')
         if (experiment >= 0) bench.preview(experiment)

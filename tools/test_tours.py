@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v158")
@@ -36,19 +37,30 @@ with sync_playwright() as p:
     page.wait_for_selector("#tourStart")
     snap("home")
     page.click("#fieldLinks a:first-child")
-    expect(page.locator("#fgNext")).to_have_attribute("data-guide", "")
-    for name in ("street", "canopy", "result"):
+    path = page.locator("#fgPath button")
+    expect(page.locator("#fgNext")).to_have_attribute("data-guide", "", timeout=40000)
+    panel = page.locator(".resident.field")
+    place = panel.bounding_box()
+    for i, name in enumerate(("street", "canopy", "result"), 1):
         page.click("#fgNext")
+        expect(path.nth(i)).to_have_attribute("aria-current", "step")
         page.wait_for_timeout(250)
+        # The buttons stay under the pointer from the first step to the last.
+        assert panel.bounding_box() == place
         snap(name)
     if os.getenv("MOVIE"):
         with page.expect_download(timeout=180000) as dl:
             page.click("#fgFilm")
         dl.value.save_as(out / dl.value.suggested_filename)
-    page.click("#fgPath button:first-child")
-    page.click("#fgPath button:last-child")
-    page.click("#fgMore")
-    expect(page.locator("#fgTopic")).to_have_value("flood")
+    path.first.click()
+    expect(path.first).to_have_attribute("aria-current", "step")
+    path.last.click()
+    page.click("#fgNext")
+    expect(page.locator("#fgName")).to_contain_text("저류조")
+    assert "/guide/flood" in page.url
+    page.click("#wbHome")
+    expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
+    assert "#lab" not in page.url
     page.goto(base + "?lang=en")
     page.set_viewport_size(dict(width=390, height=844))
     page.select_option("#homeDistrict", "nyc")
@@ -56,15 +68,17 @@ with sync_playwright() as p:
     page.wait_for_timeout(450)
     snap("auto")
     page.click("#fieldLinks a:last-child")
-    expect(page.locator("#fgPlay")).to_contain_text("Pause")
+    expect(page.locator("#fgPlay")).to_contain_text("Pause", timeout=40000)
     assert "/nyc/" in page.url and page.url.endswith("/auto")
     page.click("#fgPlay")
     expect(page.locator("#fgNext")).to_have_attribute("data-guide", "")
     page.click("#fgPlay")
-    expect(page.locator("#fgMore")).to_be_visible(timeout=60000)
+    expect(path.last).to_have_attribute("aria-current", "step", timeout=60000)
     snap("finished")
     page.goto(base + "?lang=ko")
-    page.click("#expertMode")
-    page.wait_for_selector("#wb")
+    press(page, "#policyEntry")
+    page.wait_for_selector("#wbTop")
     snap("expert")
+    page.click("#wbTop")
+    expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
     browser.close()

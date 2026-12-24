@@ -45,8 +45,7 @@ export function blockGuide(ui, renderer, cam, t, paint) {
     ['그늘 부족', '쉴 곳 부족', '정류장 부족'],
     ['Need shade', 'Need seats', 'Need stops'],
   )
-  root.innerHTML = `<div class="resRow"><strong id="bgCity"></strong><button id="bgExit">${t('종료', 'Exit')}</button></div>
- <h2>${t('우리 동네 설계', 'Design a district')}</h2>
+  root.innerHTML = `<div class="resHead"><h2>${t('우리 동네 설계', 'Design a district')}</h2><strong id="bgCity"></strong></div>
  <div class="resRow" id="bgTabs"></div>
  <div id="bgBuild"><div id="bgTools"></div><div class="resRow"><button id="bgApply"></button><button id="bgUndo">${t('취소 ↶', 'Undo')}</button></div></div>
  <div id="bgVotes"><div class="resRow"><select id="bgIssue" aria-label="${t('의견', 'Issue')}"></select><button id="bgVote">${t('의견 표시', 'Mark issue')}</button></div>
@@ -530,7 +529,6 @@ export function blockGuide(ui, renderer, cam, t, paint) {
     ui.classList.remove('tourMode')
     if (redraw) paint()
   }
-  $('Exit').onclick = () => close()
   $('Report').onclick = () => {
     const rows = [
       [t('분석 범위', 'Scope'), ...labels],
@@ -600,7 +598,7 @@ export function blockGuide(ui, renderer, cam, t, paint) {
     const job = (controller = new AbortController()),
       original = after
     const controls = [...root.querySelectorAll('button,select')].filter(
-      (b) => !b.disabled && b !== $('Film') && b !== $('Exit'),
+      (b) => !b.disabled && b !== $('Film'),
     )
     controls.forEach((b) => (b.disabled = true))
     $('Film').textContent = t('취소', 'Cancel')

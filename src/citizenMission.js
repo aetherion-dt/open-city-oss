@@ -7,7 +7,7 @@ export function citizenMission(ui, renderer, t, paint, finish) {
   root.className = 'resident mission'
   root.hidden = true
   ui.append(root)
-  root.innerHTML = `<div class="resRow"><b id="msScore"></b><button id="msPlay"></button><button id="msExit">${t('종료', 'Exit')}</button></div>
+  root.innerHTML = `<div class="resRow"><b id="msScore"></b><button id="msPlay"></button></div>
 <h2>${t('축제 가는 길을 바꿔요', 'Plan a festival day')}</h2>
 <p id="msHint" aria-live="polite"></p>
 <div class="resRow"><select id="msCity" aria-label="${t('지역', 'District')}"></select><select id="msLight" aria-label="${t('거리 연출', 'Lighting')}"><option value="day">${t('낮', 'Day')}</option><option value="wet">${t('비 온 뒤', 'After rain')}</option><option value="night">${t('밤', 'Night')}</option></select></div>
@@ -149,7 +149,6 @@ export function citizenMission(ui, renderer, t, paint, finish) {
     scene = null
     if (redraw) paint()
   }
-  $('Exit').onclick = () => close()
   $('Finish').onclick = () => {
     close()
     finish()

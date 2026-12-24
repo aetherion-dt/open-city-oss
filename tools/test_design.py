@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v148")
@@ -33,9 +34,9 @@ with sync_playwright() as p:
         "console", lambda m: errors.append(m.text[:1200]) if m.type == "error" else None
     )
     page.goto(base + "?lang=ko")
-    page.wait_for_selector("#designEntry")
+    page.wait_for_selector("#fieldLinks")
     snap("home")
-    page.click("#designEntry")
+    press(page, "#designEntry")
     page.wait_for_timeout(1800)
     snap("start")
 

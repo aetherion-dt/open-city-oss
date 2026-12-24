@@ -496,7 +496,7 @@ export function residentStreet(renderer, topic, { id, map }, site, slots = 4) {
     festival = life || topic === 'crowd' || topic === 'mission',
     transit = topic === 'bus'
   const extras = []
-  let water, drains, busSign, shelter, banners
+  let water, level, drains, busSign, shelter, banners
   if (rain) {
     scene.background.set(0x889eae)
     scene.fog.color.set(0x99b2c7)
@@ -533,6 +533,9 @@ export function residentStreet(renderer, topic, { id, map }, site, slots = 4) {
       box(0.98, i * 0.1 + 0.05, -1.1, 0.22, 0.1, 0.13, i % 2 ? cream : 0xe34728)
       box(0.91, i * 0.1 + 0.006, -1.02, i % 5 ? 0.075 : 0.16, 0.012, 0.025, ink)
     }
+    // The earlier water level stays marked on the gauge after the change.
+    level = group()
+    box(0.98, 0, -1.1, 0.36, 0.035, 0.27, 0xffd23f)
     drains = group()
     for (let i = 0; i < 7; i++) {
       box(1.53, 0.028, -i * 4, 0.96, 0.045, 1.64, ink)
@@ -1028,7 +1031,17 @@ export function residentStreet(renderer, topic, { id, map }, site, slots = 4) {
   }
   return {
     road,
-    draw(eye, distance, time, after, length, transition, r, mode = 'day') {
+    draw(
+      eye,
+      distance,
+      time,
+      after,
+      length,
+      transition,
+      r,
+      mode = 'day',
+      turn = 0,
+    ) {
       lighting(mode)
       if (mirror)
         mirror.position.set(
@@ -1105,6 +1118,7 @@ export function residentStreet(renderer, topic, { id, map }, site, slots = 4) {
           camera.fov = portrait ? 79 : 62
         }
       }
+      if (turn) camera.rotateOnWorldAxis(camera.up, turn)
       camera.updateProjectionMatrix()
       if (
         pixelWidth / renderer.getPixelRatio() >= 1050 ||
@@ -1129,9 +1143,11 @@ export function residentStreet(renderer, topic, { id, map }, site, slots = 4) {
         water.visible = depth > 0.001
         water.scale.set(width + 7, 0.035, 80)
         water.position.set(width / 2, depth - 0.017, -30)
-        drains.visible = after
+        drains.visible = level.visible = after
+        level.position.y = r.local[0] / 100
       }
-      if (transit) busSign.visible = r.gain.length ? after : !after
+      if (transit)
+        shelter.visible = busSign.visible = r.gain.length ? after : !after
       extras.forEach(
         (person, i) =>
           (person.visible =

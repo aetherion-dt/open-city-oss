@@ -14,7 +14,18 @@ import { prices, cost, recommend, trial, place, seedTrials } from './trials.js'
 import { dist } from './access.js'
 import { waterHeight } from './policyMetrics.js'
 
-export function workbench({ renderer, box, el, cam, t, name, paint, leave }) {
+export function workbench({
+  renderer,
+  box,
+  el,
+  cam,
+  t,
+  name,
+  paint,
+  center,
+  home,
+  leave,
+}) {
   const ui = document.createElement('section')
   ui.id = 'wb'
   ui.hidden = true
@@ -51,7 +62,7 @@ export function workbench({ renderer, box, el, cam, t, name, paint, leave }) {
   const button = (id, title) =>
     '<button id="wb' + id + '">' + title + '</button>'
   const $ = (id) => ui.querySelector('#wb' + id)
-  ui.innerHTML = `<header>${button('Exit', t('← 돌아가기', '← Back'))}<strong>AETHERION / ${t('정책 실험실', 'Policy studio')}</strong>${button('Compare', t('비교', 'Compare'))}${button('Show', t('발표', 'Present'))}${button('Report', t('제안서 저장', 'Save proposal'))}</header>
+  ui.innerHTML = `<header>${button('Top', t('← 처음으로', '← Home', '← 最初へ'))}${button('Exit', t('3D 도시', '3D city', '3D都市'))}<strong>AETHERION / ${t('정책 실험실', 'Policy studio')}</strong>${button('Compare', t('비교', 'Compare'))}${button('Show', t('발표', 'Present'))}${button('Report', t('제안서 저장', 'Save proposal'))}</header>
  <div class="wbPanel"><small>${esc(name)}</small><h2 id="wbTitle"></h2>
  ${button('Guide', t('▶ 시민의 하루 따라가기', '▶ Follow a resident'))}
  ${button('Mix', t('복합 정책 · 함께 배치하기', 'Combine policies'))}
@@ -128,10 +139,26 @@ export function workbench({ renderer, box, el, cam, t, name, paint, leave }) {
     mix.open(input)
     mix.advise()
   })
-  const field = fieldGuide(ui, renderer, cam, t, paint, (topic) => {
-    if (topic === 'heat' || topic === 'flood')
-      impact.open(input, topic === 'heat' ? 3 : 4)
-    else day.open(input, current().plan)
+  // One way out of every guide: the first screen when a link opened it, or the
+  // studio when it was started from there.
+  let linked = false
+  const wayOut = document.createElement('button')
+  wayOut.id = 'wbHome'
+  wayOut.onclick = exitGuide
+  ui.append(wayOut)
+  function exitGuide() {
+    if (linked) home()
+    else tour.close()
+  }
+  const field = fieldGuide(ui, renderer, cam, t, paint, {
+    place: name,
+    home,
+    center,
+    edit(topic) {
+      if (topic === 'heat' || topic === 'flood')
+        impact.open(input, topic === 'heat' ? 3 : 4)
+      else day.open(input, current().plan)
+    },
   })
   const mission = citizenMission(ui, renderer, t, paint, () => {
     mix.open(input)
@@ -148,7 +175,18 @@ export function workbench({ renderer, box, el, cam, t, name, paint, leave }) {
   const designer = designGuide(ui, renderer, t, paint)
   const district = blockGuide(ui, renderer, cam, t, paint)
   let tour = walkGuide
-  function guide(topic) {
+  // The map credit sits just above whichever panel is open.
+  const heights = new ResizeObserver((entries) => {
+    for (const { target } of entries)
+      if (target.offsetHeight)
+        box.style.setProperty('--sheet', target.offsetHeight + 'px')
+  })
+  ui.querySelectorAll('.resident').forEach((panel) => heights.observe(panel))
+  function guide(topic, link = linked) {
+    linked = link
+    wayOut.textContent = linked
+      ? t('← 처음으로', '← Home', '← 最初へ')
+      : t('← 정책 실험실', '← Policy studio', '← 政策ラボ')
     tour =
       topic === 'district'
         ? district
@@ -163,7 +201,7 @@ export function workbench({ renderer, box, el, cam, t, name, paint, leave }) {
                 : walkGuide
     tour.open(input, topic)
   }
-  $('Guide').onclick = () => guide()
+  $('Guide').onclick = () => guide(undefined, false)
   $('Mix').onclick = () => mix.open(input)
   const impact = impactPanel(ui, cam, paint, t, capture, name)
   $('Impact').onclick = () => impact.open(input)
@@ -572,6 +610,7 @@ export function workbench({ renderer, box, el, cam, t, name, paint, leave }) {
     if (active && slide >= 0 && ['ArrowLeft', 'ArrowRight'].includes(e.key))
       step(slide + (e.key === 'ArrowLeft' ? -1 : 1))
   })
+  $('Top').onclick = home
   $('Exit').onclick = () => leave()
   function target(e) {
     const rect = el.getBoundingClientRect()
@@ -1135,7 +1174,11 @@ document.getElementById('reply').onclick=()=>{const a=document.createElement('a'
     get guiding() {
       return tour.active
     },
-    exitGuide: () => tour.close(),
+    get turning() {
+      return !tour.active || !!tour.free
+    },
+    wheel: (e) => tour.wheel?.(e),
+    exitGuide,
     get street() {
       return tour.street
     },

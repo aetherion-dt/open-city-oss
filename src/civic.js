@@ -11,15 +11,24 @@ import { region, map } from './region'
 import { blocked, sun } from './analysis'
 import { samplePaths, evaluate, suggest, radius, dist } from './access'
 import { syncTheme, isLight } from './theme'
+import { words } from './locale.js'
 import { Vector3 } from 'three'
 export function openCivic({ model, cam, renderer, paint, el }, mode) {
-  const en = document.documentElement.lang === 'en',
-    t = (ko, english) => (en ? english : ko)
+  const en = document.documentElement.lang !== 'ko',
+    t = words
   const names = {
-    sel: t('서울 · 잠실', 'Seoul · Jamsil'),
-    tyo: t('도쿄 · 신주쿠', 'Tokyo · Shinjuku'),
-    nyc: t('뉴욕 · 미드타운', 'New York · Midtown'),
-    sin: t('싱가포르 · 마리나 베이', 'Singapore · Marina Bay'),
+    sel: t('서울 · 잠실', 'Seoul · Jamsil', 'ソウル・蚕室'),
+    tyo: t('도쿄 · 신주쿠', 'Tokyo · Shinjuku', '東京・新宿'),
+    nyc: t(
+      '뉴욕 · 미드타운',
+      'New York · Midtown',
+      'ニューヨーク・ミッドタウン',
+    ),
+    sin: t(
+      '싱가포르 · 마리나 베이',
+      'Singapore · Marina Bay',
+      'シンガポール・マリーナベイ',
+    ),
   }
   const cats = {
     transit: [t('대중교통', 'Transit'), '#54baff', 'T'],

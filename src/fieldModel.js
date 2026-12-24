@@ -34,7 +34,8 @@ export function fieldModel(input, topic, t) {
     }
   }
   if (topic === 'crowd') {
-    const flow = demand(data.baseline, 3000)
+    const people = 3000
+    const flow = demand(data.baseline, people)
     const line = flow.peak?.line
     const site = line
       ? { x: (line[0] + line[2]) / 2, z: (line[1] + line[3]) / 2 }
@@ -42,11 +43,17 @@ export function fieldModel(input, topic, t) {
     const durations = [60, 90, 120]
     return {
       options: durations.map(
-        (d) => '30 → ' + d + t('분 분산', ' min arrival window'),
+        (d) =>
+          t(
+            d + '분에 걸쳐 도착',
+            'Arrive over ' + d + ' minutes',
+            d + '分に分けて到着',
+          ),
       ),
       test: (i) => ({
         site,
         flow,
+        people,
         minutes: durations[i],
         rates: [30, durations[i]].map((m) =>
           line ? Math.ceil(flow.peak.people / m) : null,
@@ -60,7 +67,9 @@ export function fieldModel(input, topic, t) {
     const shade = new Set(points.filter((_, i) => shadows[i]))
     const radii = [12, 6, 9]
     return {
-      options: radii.map((n) => t('그늘 반경 ', 'Shade radius ') + n + ' m'),
+      options: radii.map(
+        (n) => t('그늘 반경 ', 'Shade radius ', '日陰の半径 ') + n + ' m',
+      ),
       test: (i) => ({
         site,
         radius: radii[i],
@@ -74,13 +83,20 @@ export function fieldModel(input, topic, t) {
   }
   const rates = [90, 60, 120]
   return {
-    options: rates.map((n) => n + ' mm/h × 2 h'),
+    options: rates.map((n) =>
+      t(
+        `한 시간에 ${n} mm · 2시간`,
+        `${n} mm an hour for 2 hours`,
+        `1時間に${n} mm · 2時間`,
+      ),
+    ),
     test: (i) => {
       const depth = [[], [{ k: site.k, type: 'tank' }]].map(
         (plan) => storm(b, rates[i], 2, plan).peak,
       )
       return {
         site,
+        rain: rates[i],
         depth,
         local: depth.map((d) => d[site.k] * 100),
         ...changes(points, ...depth.map((d) => (p) => d[b.index(p)] < 0.1)),

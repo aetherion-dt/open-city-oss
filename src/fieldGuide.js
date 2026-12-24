@@ -1,94 +1,68 @@
-import { formatFor, encodeTake } from './record.js'
 import { Vector3 } from 'three'
 import { fieldModel } from './fieldModel.js'
-import { residentStreet } from './residentStreet.js'
+import { action, names, stages, story, tones, topics } from './fieldStory.js'
 import { waterHeight } from './policyMetrics.js'
+import { formatFor, encodeTake } from './record.js'
+import { residentStreet } from './residentStreet.js'
 
-export function fieldGuide(ui, renderer, cam, t, paint, edit) {
-  const topics = ['heat', 'flood', 'bus', 'crowd']
-  const labels = t(
-    ['폭염', '침수', '버스 노선', '행사 인파'],
-    ['Heat', 'Flood', 'Bus routes', 'Crowds'],
-  )
-  const stories = t(
-    [
-      [
-        '한낮에 어디서 쉴까요?',
-        '오후 2시 건물 그림자를 따라가 보세요. 주황색은 햇볕이 드는 길입니다.',
-        '그늘막 추가',
-        '그늘이 생긴 길',
-        '그늘 반경 안의 보행로를 차광한 모형입니다. 기온 변화는 계산하지 않습니다.',
-      ],
-      [
-        '빗물을 모으면 어떻게 될까요?',
-        '파란 물이 고이는 곳에 500㎥ 저류조를 놓습니다. 강우량을 바꿔 보세요.',
-        '저류조 설치',
-        '설치 지점 최대 수심',
-        '2시간 강우 모형 · 실제 침수 예보나 통행 판단에 사용할 수 없습니다.',
-      ],
-      [
-        '버스가 다른 길로 가면?',
-        '한 노선이 다른 노선의 정류장을 따라간다고 가정합니다. 파란 선은 현재 노선입니다.',
-        '노선 변경',
-        '정류장 150m 안의 길',
-        '표시 지점은 예시 보행로입니다. 한 노선만 직선거리로 비교하며 배차·환승은 제외합니다.',
-      ],
-      [
-        '3천 명이 함께 도착한다면?',
-        '30분 동안 행사장으로 모이는 보행 흐름입니다. 굵은 길에 더 많은 사람이 모입니다.',
-        '입장 시간 분산',
-        '가장 붐비는 구간',
-        '연결된 교통 거점별 균등 배분과 최단 경로 가정 · 실제 밀집도나 안전 기준이 아닙니다.',
-      ],
-    ],
-    [
-      [
-        'Where can we rest in the heat?',
-        'Orange paths are sunlit at 14:00. Test a canopy at the marked point.',
-        'Add canopy',
-        'Newly shaded paths',
-        'Full shade inside the radius. No temperature estimate.',
-      ],
-      [
-        'What if we store the rain?',
-        'Blue water marks pooling. Add a 500 m³ tank and vary rainfall.',
-        'Add tank',
-        'Local peak depth',
-        'Two-hour storm model. Not a flood forecast or travel advice.',
-      ],
-      [
-        'What if the bus changes course?',
-        'Replace one service with the stops of another. Blue shows the initial route.',
-        'Switch route',
-        'Paths within 150 m',
-        'Straight-line distance for one service. Other lines, frequency and transfers excluded.',
-      ],
-      [
-        'What if 3,000 arrive together?',
-        'Arrivals over 30 minutes. Thicker lines carry more attendees.',
-        'Stagger arrivals',
-        'Busiest segment',
-        'Equal shares across connected transit nodes and shortest walks. No density or safety estimate.',
-      ],
-    ],
-  )
+// How long each step stays on screen in automatic playback.
+export const seconds = [8, 7, 7]
+// Map framing as [approach, zoom]: the question shows the district, the result
+// comes as close as the changed paths allow.
+const wide = {
+  heat: [0.72, 0.95],
+  flood: [0.72, 0.95],
+  bus: [0.15, 0.66],
+  crowd: [0.6, 0.9],
+}
+const result3 = { ...wide, heat: [1, 0.34], flood: [1, 0.5] }
+const low = [1, 0.13]
+const reach = 14
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const ease = (u) => u * u * (3 - 2 * u)
+
+export function fieldGuide(
+  ui,
+  renderer,
+  cam,
+  t,
+  paint,
+  { place, edit, home, center },
+) {
+  const was = t('변경 전', 'Before', '変更前'),
+    now = t('변경 후', 'After', '変更後')
   const root = document.createElement('section')
   root.hidden = true
   root.className = 'resident field'
-  ui.append(root)
-  root.innerHTML = `<div class="resRow"><b id="fgStep"></b><button id="fgPlay"></button><button id="fgExit">${t('종료', 'Exit')}</button></div>
-<progress max="4"></progress>
-<div id="fgPath"></div>
-<div class="resRow"><select id="fgTopic" aria-label="${t('주제', 'Topic')}"></select><select id="fgOption" aria-label="${t('조건', 'Scenario')}"></select></div>
-<div aria-live="polite"><h2 id="fgTitle"></h2><p id="fgCopy"></p><strong id="fgValue"></strong><div id="fgExtra"></div></div>
-<div class="resRow" id="fgPair"><button id="fgBefore">${t('변경 전', 'Before')}</button><button id="fgAfter">${t('변경 후', 'After')}</button></div>
-<small id="fgNote"></small><div class="resRow"><button id="fgBack"></button><button id="fgNext"></button></div><div id="fgEnd" hidden><button id="fgMore"></button><button id="fgFilm"></button><button id="fgShare" hidden>${t('영상 공유', 'Share video')}</button></div>`
-  const $ = (key) => root.querySelector('#fg' + key)
-  labels.forEach((v, i) => $('Topic').add(new Option(v, topics[i])))
+  root.setAttribute('aria-labelledby', 'fgName')
+  const bar = (key, label) =>
+    `<button id="fg${key}"><span>${label}</span><i><u></u></i><b></b></button>`
+  root.innerHTML = `<div class="fgHead"><p><small id="fgPlace"></small><b id="fgName"></b></p><button id="fgPlay"></button></div>
+<div id="fgPath" role="group" aria-label="${t('단계', 'Steps', 'ステップ')}"></div>
+<div class="fgBody"><div aria-live="polite"><h2 id="fgTitle"></h2><p id="fgCopy"></p><p id="fgFigure"><strong id="fgValue"></strong> <span id="fgUnit"></span></p></div>
+<div id="fgPair" role="group" aria-label="${t('지도에 표시할 상태', 'State shown on the map', '地図に表示する状態')}">${bar('Before', was)}${bar('After', now)}</div>
+<label id="fgCase"><span>${t('조건', 'Setting', '条件')}</span><select id="fgOption"></select></label>
+<p id="fgDetail"></p>
+<small id="fgNote"></small>
+<div id="fgEnd"><button id="fgEdit"></button><button id="fgFilm"></button><button id="fgShare" hidden>${t('영상 공유', 'Share video', '動画を共有')}</button></div></div>
+<div class="fgFoot"><button id="fgBack"></button><button id="fgNext"></button></div>`
+  // Everything drawn over the open part of the scene, beside or above the panel.
+  const over = document.createElement('div')
+  over.hidden = true
+  over.id = 'fgView'
+  over.innerHTML = `<p id="fgKey"></p><div><b id="fgWas">${was}</b></div><div><b id="fgNow">${now}</b></div><p id="fgHint">${t('↔ 끌어서 둘러보기 · ↕ 끌어서 걷기', '↔ Drag to look · ↕ Drag to walk', '↔ ドラッグで見回す · ↕ ドラッグで歩く')}</p><i id="fgLine"></i><input id="fgSplit" type="range" min="0" max="100" aria-label="${t('변경 전과 후 비교', 'Compare before and after', '変更前と後を比べる')}">`
+  ui.append(over, root)
+  const parts = Object.fromEntries(
+    [root, over].flatMap((box) =>
+      Array.from(box.querySelectorAll('[id]'), (el) => [el.id.slice(2), el]),
+    ),
+  )
+  const $ = (key) => parts[key]
   let input,
     topic,
     model,
     result,
+    facts,
     step,
     after,
     playing,
@@ -96,40 +70,61 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
     motion,
     frame,
     last,
-    scene
+    scene,
+    ready,
+    from,
+    fly = null,
+    share = 1,
+    turn = 0,
+    walked = 0,
+    drag = null,
+    stale = false,
+    moved = false,
+    late = 0
+  const seen = new Set()
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-  const street = () => !root.hidden && (step === 1 || step === 2)
-  const num = (n) => Math.round(n).toLocaleString('en-US')
-  const stages = t(
-    ['문제 발견', '현장 확인', '정책 적용', '결과 비교'],
-    ['Explore', 'Visit', 'Apply', 'Compare'],
-  )
-  const stops = stages.map((label, i) => {
+  const below = (i) => i === 1 || i === 2
+  const street = () => !root.hidden && below(step) && fly?.kind !== 'dive'
+  const put = (el, value = '') => {
+    el.hidden = !value
+    if (el.textContent !== value) el.textContent = value
+  }
+  const stops = stages(t).map((label, i) => {
     const b = document.createElement('button')
-    b.textContent = label
+    b.innerHTML = '<i></i><span></span>'
+    b.lastChild.textContent = label
     b.onclick = () => go(i)
     $('Path').append(b)
     return b
   })
-  const widths = [8, 7, 7, 1]
-  let recording, clip
   const autoMode = () => {
     const mode = location.hash.split('/')[8]
     return mode === 'auto' || (mode !== 'guided' && !reduced())
   }
+  const next = () => {
+    const i = topics.indexOf(topic)
+    return [1, 2, 3]
+      .map((n) => topics[(i + n) % topics.length])
+      .find((key) => !seen.has(key))
+  }
+
+  let recording, clip
+  const filmLabel = () => t('전후 영상 저장', 'Save the film', '前後の動画を保存')
   function clearClip() {
     clip = null
     $('Share').hidden = true
-    $('Film').textContent = t('전후 영상 ↓', 'Save film ↓')
+    $('Film').textContent = filmLabel()
   }
-  $('More').onclick = () =>
-    choose(topics[(topics.indexOf(topic) + 1) % topics.length], autoMode())
   $('Share').onclick = async () => {
     try {
       await navigator.share({ files: [clip] })
     } catch (e) {
       if (e.name !== 'AbortError')
-        $('Share').textContent = t('공유 불가', 'Unavailable')
+        $('Share').textContent = t(
+          '공유할 수 없습니다',
+          'Sharing is unavailable',
+          '共有できません',
+        )
     }
   }
   $('Film').onclick = async () => {
@@ -139,21 +134,20 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
     }
     const job = (recording = new AbortController())
     const controls = [...root.querySelectorAll('button,select')].filter(
-      (b) => !b.disabled && b !== $('Film') && b !== $('Exit'),
+      (b) => !b.disabled && b !== $('Film'),
     )
     controls.forEach((b) => (b.disabled = true))
     const title =
-      labels[topics.indexOf(topic)] +
-      ' · ' +
-      $('Option').selectedOptions[0].text
-    const metric = $('Title').textContent + '   ' + $('Value').textContent
-    $('Film').textContent = t('취소', 'Cancel')
+      names(t)[topic] + ' · ' + $('Option').selectedOptions[0].text
+    const metric = $('Title').textContent
+    const cancel = t('취소', 'Cancel', 'キャンセル')
+    $('Film').textContent = cancel
     try {
       if (!clip) {
         const format = await formatFor(1280, 720, false)
         if (!format) throw Error()
         job.signal.throwIfAborted()
-        scene ??= residentStreet(renderer, topic, input, result.site)
+        build()
         const c = document.createElement('canvas')
         c.width = 1280
         c.height = 720
@@ -165,15 +159,7 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
           format,
           (time) => {
             const u = time % 9
-            scene.draw(
-              1.54,
-              Math.min(3, u * 0.45),
-              u,
-              time >= 9,
-              result.radius ? 2 * result.radius : 24,
-              1,
-              result,
-            )
+            shot(time >= 9, Math.min(3, u * 0.45), u)
             const w = el.width,
               h = el.height,
               sw = Math.min(w, (h * 16) / 9),
@@ -194,19 +180,16 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
             ctx.fillRect(0, 630, 1280, 90)
             ctx.fillStyle = '#a8ffe0'
             ctx.font = 'bold 30px system-ui'
-            ctx.fillText(
-              time >= 9 ? t('변경 후', 'After') : t('변경 전', 'Before'),
-              1030,
-              63,
-            )
+            ctx.fillText(time >= 9 ? now : was, 1030, 63)
             ctx.font = 'bold 24px system-ui'
             ctx.fillText(metric, 490, 671, 740)
             ctx.fillStyle = 'white'
             ctx.font = '17px system-ui'
             ctx.fillText(
               t(
-                '예시 거리 · 시나리오 모형',
-                'Illustrative street · scenario model',
+                '예시로 그린 거리 · 모형으로 계산한 값',
+                'Illustrative street · simulated values',
+                '例として描いた通り · モデルの計算値',
               ),
               490,
               700,
@@ -214,8 +197,7 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
             return sheet
           },
           (f) =>
-            ($('Film').textContent =
-              t('취소 ', 'Cancel ') + Math.round(f * 100) + '%'),
+            ($('Film').textContent = cancel + ' ' + Math.round(f * 100) + '%'),
           job.signal,
           { title },
         )
@@ -232,164 +214,198 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 60000)
       $('Share').hidden = !navigator.canShare?.({ files: [clip] })
-      $('Film').textContent = t('다시 저장 ↓', 'Save again ↓')
+      $('Film').textContent = t('다시 저장', 'Save again', 'もう一度保存')
     } catch {
       $('Film').textContent = job.signal.aborted
-        ? t('전후 영상 ↓', 'Save film ↓')
-        : t('영상 생성 불가', 'Video unavailable')
+        ? filmLabel()
+        : t(
+            '영상을 만들 수 없습니다',
+            'Video is unavailable',
+            '動画を作成できません',
+          )
     } finally {
       recording = null
       controls.forEach((b) => (b.disabled = false))
-      if (!root.hidden) paint()
+      if (!root.hidden) {
+        update()
+        paint()
+      }
     }
   }
-  function update() {
-    $('End').hidden = step !== 3
-    $('More').textContent =
-      t('다음 투어 · ', 'Next · ') +
-      labels[(topics.indexOf(topic) + 1) % topics.length]
-    $('Next').toggleAttribute('data-guide', !playing && step !== 3)
 
-    const [question, explain, action, title, limit] =
-      stories[topics.indexOf(topic)]
-    const r = result
-    const value =
-      topic === 'crowd'
-        ? r.rates.map((n) => (n === null ? '—' : num(n))).join(' → ') +
-          t('명/분', ' /min')
-        : topic === 'flood'
-          ? r.local.map((n) => n.toFixed(1)).join(' → ') + ' cm'
-          : topic === 'heat'
-            ? '+' + num(r.plus) + ' m'
-            : [r.start, r.end].map(num).join(' → ') + ' m'
-    const extra =
-      topic === 'bus'
-        ? t('추가 ', 'Gain ') +
-          num(r.plus) +
-          ' m · ' +
-          t('제외 ', 'Loss ') +
-          num(r.minus) +
-          ' m'
-        : topic === 'flood'
-          ? t('수심 10cm 미만으로 바뀐 길 ', 'Newly below 10 cm ') +
-            num(r.plus) +
-            ' m'
-          : topic === 'heat'
-            ? t('전체 그늘길 ', 'Shaded ') +
-              num(r.start) +
-              ' → ' +
-              num(r.end) +
-              ' m'
-            : $('Option').selectedOptions[0].text
-    stops.forEach((b, i) => b.setAttribute('aria-pressed', i === step))
-    $('Step').textContent =
-      (playing ? t('자동 시연', 'Auto') : t('가이드', 'Guide')) +
-      '   ' +
-      (step + 1) +
-      ' / 4'
+  function legend(list = [], state = '') {
+    const items = list.map(([tone, label]) => {
+      const item = document.createElement('span'),
+        chip = document.createElement('i')
+      chip.style.background = tones[tone]
+      chip.className = tone
+      item.append(chip, label)
+      return item
+    })
+    if (state) {
+      const head = document.createElement('b')
+      head.textContent = state
+      items.unshift(head)
+    }
+    $('Key').replaceChildren(...items)
+    $('Key').hidden = !items.length
+  }
+  function update() {
+    const s = story(t, topic, result, step, { ...facts, after })
+    $('Place').textContent =
+      place + ' · ' + t('시뮬레이션', 'Simulation', 'シミュレーション')
+    $('Name').textContent = names(t)[topic]
     $('Play').hidden = step === 3
     $('Play').textContent = playing
-      ? t('Ⅱ 멈춤', 'Ⅱ Pause')
-      : t('▶ 자동', '▶ Play')
-    $('Title').textContent = [
-      question,
-      t('거리에서 보기', 'Street view'),
-      action,
-      title,
-    ][step]
-    $('Copy').textContent =
-      step === 0
-        ? explain
-        : step === 3 && !after
+      ? t('Ⅱ 멈춤', 'Ⅱ Pause', 'Ⅱ 一時停止')
+      : t('▶ 자동 재생', '▶ Play', '▶ 自動再生')
+    stops.forEach((b, i) => {
+      b.toggleAttribute('data-done', i < step || (i === step && !playing))
+      if (i === step) b.setAttribute('aria-current', 'step')
+      else b.removeAttribute('aria-current')
+      b.style.setProperty('--p', 0)
+    })
+    put($('Title'), s.title)
+    put($('Copy'), s.bars ? '' : s.copy)
+    put($('Detail'), s.bars ? s.copy : '')
+    $('Figure').hidden = !s.figure
+    put($('Value'), s.figure?.[0])
+    put($('Unit'), s.figure?.[1])
+    $('Pair').hidden = $('Case').hidden = $('End').hidden = !s.bars
+    if (s.bars) {
+      const top = Math.max(s.bars.before.value, s.bars.after.value) || 1
+      for (const [key, bar] of [
+        ['Before', s.bars.before],
+        ['After', s.bars.after],
+      ]) {
+        const [, track, value] = $(key).children
+        track.firstChild.style.width = (100 * bar.value) / top + '%'
+        value.textContent = bar.label
+        $(key).setAttribute('aria-pressed', after === (key === 'After'))
+      }
+    }
+    put(
+      $('Note'),
+      s.note ||
+        (below(step)
           ? t(
-              '변경 전 지도입니다. 변경 후를 눌러 차이를 확인하세요.',
-              'Baseline map. Choose After to see changes.',
+              '예시로 그린 거리입니다. 실제 건물과 사람이 아닙니다.',
+              'An illustrated street, not the actual buildings or people.',
+              '例として描いた通りです。実際の建物や人ではありません。',
             )
-          : street()
-            ? t(
-                [
-                  '보도에 생긴 그늘',
-                  '10cm 간격 눈금의 수위',
-                  '이 구역의 노선 접근성',
-                  '같은 시간에 모이는 인원',
-                ],
-                [
-                  'Pavement shadows',
-                  'Water level in 10 cm bands',
-                  'Service coverage here',
-                  'People arriving together',
-                ],
-              )[topics.indexOf(topic)] +
-              t(' · 전후 버튼으로 비교하세요.', ' · toggle before and after.')
-            : topic === 'bus'
-              ? t(
-                  '민트는 새로 가까워진 길, 빨강은 멀어진 길입니다.',
-                  'Mint shows coverage gained, red shows coverage lost.',
-                )
-              : topic === 'crowd'
-                ? t(
-                    '총인원은 그대로입니다. 같은 길에 도착 시간을 나눴습니다.',
-                    'Same attendance, spread over a longer window.',
-                  )
-                : t(
-                    '민트색은 조건이 개선된 보행로입니다.',
-                    'Mint highlights improved paths.',
-                  )
-    $('Value').textContent = street()
-      ? (after ? t('변경 후', 'After') : t('변경 전', 'Before')) +
-        ' · ' +
-        (topic === 'flood'
-          ? r.local[+after].toFixed(1) + ' cm'
-          : topic === 'crowd'
-            ? (r.rates[+after] ?? '—') + t('명/분', ' /min')
-            : topic === 'bus'
-              ? r.lines[+after].ref +
-                ' · ' +
-                (!!r.gain.length === after
-                  ? t('150m 이내', 'Within 150 m')
-                  : t('150m 밖', 'Outside 150 m'))
-              : num(after ? r.end : r.start) + ' m' + t(' 그늘길', ' shaded'))
-      : (step === 3 ? '' : title + ' · ') + value
-    $('Extra').textContent =
-      street() && topic !== 'bus' ? title + ' · ' + value : extra
-    $('Pair').hidden = step === 0
-    $('Before').setAttribute('aria-pressed', !after)
-    $('After').setAttribute('aria-pressed', after)
-    $('Note').textContent =
-      (street() ? t('예시 거리 · 연출 장면. ', 'Illustrative street. ') : '') +
-      limit
-    $('Back').disabled = !step
+          : ''),
+    )
+    legend(s.legend, step === 3 ? (after ? now : was) : '')
+    for (const [key, label, side] of [
+      ['Was', was, s.sides?.[0]],
+      ['Now', now, s.sides?.[1]],
+    ])
+      put($(key), label + (side ? ' · ' + side : ''))
+    $('Was').hidden = !below(step)
+    $('Hint').hidden = moved || step !== 1
+    for (const key of ['Now', 'Line', 'Split']) $(key).hidden = step !== 2
     $('Back').textContent =
-      step === 3 ? t('다시 보기', 'Replay') : t('이전', 'Back')
-    $('Next').textContent = [
-      t('거리로 →', 'Enter street →'),
-      action + ' →',
-      t('지도에서 결과 보기', 'Map results'),
-      ['bus', 'crowd'].includes(topic)
-        ? t('도시의 하루 열기', 'Open City Day')
-        : t('직접 배치하기', 'Place on map'),
-    ][step]
-    root.querySelector('progress').value = step + 1
+      step === 3
+        ? t('다시 보기', 'Replay', 'もう一度見る')
+        : t('이전', 'Back', '前へ')
+    $('Back').disabled = !step
+    const key = next()
+    $('Next').textContent =
+      step < 3
+        ? s.next
+        : key
+          ? t('다음: ', 'Next: ', '次: ') + action(t, key) + '\u00a0→'
+          : t('처음 화면으로', 'Back to the start', '最初の画面へ')
+    $('Next').toggleAttribute('data-guide', !playing)
+    $('Edit').textContent = ['heat', 'flood'].includes(topic)
+      ? t('직접 배치하기', 'Place it yourself', '自分で置いてみる')
+      : t('하루 이동 살펴보기', 'See a day of movement', '1日の動きを見る')
+    mark()
+    more()
   }
-  function go(i, auto = false, keep = false) {
-    const previous = step
+  const body = root.querySelector('.fgBody')
+  // Show that the panel continues below its fold.
+  const more = () =>
+    body.toggleAttribute(
+      'data-more',
+      body.scrollHeight - body.scrollTop - body.clientHeight > 8,
+    )
+  body.addEventListener('scroll', more, { passive: true })
+  new ResizeObserver(more).observe(body)
+  // Keep the slider, its line and its spoken value on the same number.
+  function mark() {
+    const v = Math.round(share * 100)
+    $('Split').value = v
+    $('Split').setAttribute(
+      'aria-valuetext',
+      `${was} ${v}%, ${now} ${100 - v}%`,
+    )
+    over.style.setProperty('--at', share)
+  }
+  function build() {
+    clearTimeout(ready)
+    scene ??= residentStreet(renderer, topic, input, result.site)
+  }
+  function drop() {
+    clearTimeout(ready)
+    scene?.dispose()
+    scene = null
+  }
+  // Prepare the street while the first map is being read.
+  function prepare() {
+    clearTimeout(ready)
+    ready = setTimeout(() => !root.hidden && build(), 500)
+  }
+  function fresh() {
+    ui.classList.toggle('streetMode', street())
+    over.classList.toggle('fgStreet', street())
+  }
+  function start(kind, length) {
+    fly = { kind, length, u: 0 }
+    if (kind === 'wipe') share = 1
+  }
+  function advance(delta) {
+    fly.u = Math.min(1, fly.u + delta / fly.length)
+    if (fly.kind === 'wipe') {
+      share = 1 - 0.5 * ease(fly.u)
+      mark()
+    }
+    if (fly.u < 1) return
+    const { kind } = fly
+    fly = null
+    if (kind === 'dive') start('land', 0.9)
+    else if (kind === 'land' && step === 2) start('wipe', 1.1)
+    fresh()
+  }
+  function go(i, auto = false) {
+    from = step
     step = i
     after = i >= 2
     playing = auto && i < 3
-    last = performance.now()
-    if (!(previous === 1 && i === 2) && !keep) motion = 0
     elapsed = 0
-    ui.classList.toggle('streetMode', street())
-    if (street() && !scene)
-      scene = residentStreet(renderer, topic, input, result.site)
+    last = performance.now()
+    drag = fly = null
+    if (!below(from)) motion = turn = walked = 0
+    // The result opens on its own framing, whatever was turned before.
+    if (from === undefined || below(from)) center()
+    if (below(i)) build()
+    share = i === 2 && reduced() ? 0.5 : 1
+    if (!reduced() && from !== undefined && from !== i) {
+      if (below(i) && !below(from)) start('dive', 0.75)
+      else if (!below(i) && below(from)) start('lift', 0.9)
+      else if (i === 2) start('wipe', 1.1)
+    }
+    body.scrollTop = 0
+    fresh()
     update()
     paint()
   }
   function choose(key, auto) {
-    scene?.dispose()
-    scene = null
+    drop()
     topic = key
-    $('Topic').value = key
+    seen.add(key)
+    late = 0
+    step = undefined
     model = fieldModel(input, key, t)
     const path = location.hash.split('/')
     if (path[6] === 'guide' && path[7] !== key) {
@@ -400,75 +416,144 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
       ...model.options.map((v, i) => new Option(v, i)),
     )
     clearClip()
-    result = model.test(0)
+    test(0)
     go(0, auto)
+    prepare()
   }
-  function tick(now) {
+  function test(i) {
+    const site = result?.site
+    result = model.test(i)
+    facts = {
+      date: input.date,
+      total: input.points.reduce((sum, p) => sum + p.m, 0),
+    }
+    if (site !== result.site) drop()
+  }
+  function tick(time) {
     frame = requestAnimationFrame(tick)
-    if (!playing || document.hidden) {
-      last = now
+    const live = street() && !reduced() && late < 5
+    if (
+      document.hidden ||
+      recording ||
+      !(live || fly || playing || stale || drag)
+    ) {
+      last = time
       return
     }
-    if (now - last < 45) return
-    const delta = Math.min(0.25, (now - last) / 1000)
-    elapsed += delta
-    if (street() && !reduced()) motion += delta
-    last = now
-    if (elapsed >= widths[step]) return go(step + 1, true)
-    root.querySelector('progress').value = step + elapsed / widths[step]
-    if (street() && !reduced()) paint()
+    const gap = time - last
+    if (gap < 30) return
+    last = time
+    const delta = Math.min(0.25, gap / 1000)
+    // On a device that cannot keep up, hold the scene still and stay responsive.
+    if (live) late = gap > 180 ? late + 1 : 0
+    const redraw = live || fly || stale
+    stale = false
+    if (live) motion += delta
+    if (fly) advance(delta)
+    if (playing) {
+      elapsed += delta
+      if (elapsed >= seconds[step]) return go(step + 1, true)
+      stops[step].style.setProperty('--p', elapsed / seconds[step])
+    }
+    if (redraw) paint()
   }
   function close(redraw = true) {
     if (root.hidden) return
     recording?.abort()
     clearClip()
     cancelAnimationFrame(frame)
-    root.hidden = true
+    root.hidden = over.hidden = true
     ui.classList.remove('tourMode', 'streetMode')
-    scene?.dispose()
-    scene = null
+    drop()
     if (redraw) paint()
   }
-  $('Topic').onchange = () => choose($('Topic').value, autoMode())
   $('Option').onchange = () => {
-    scene?.dispose()
-    scene = null
     clearClip()
-    result = model.test(+$('Option').value)
-    go(step)
+    test(+$('Option').value)
+    update()
+    paint()
+    prepare()
   }
   $('Play').onclick = () => {
     playing = !playing
     update()
   }
-  $('Exit').onclick = () => close()
-  function switchView(next) {
-    if (step === 3) {
-      after = next
+  for (const key of ['Before', 'After'])
+    $(key).onclick = () => {
+      after = key === 'After'
       update()
       paint()
-    } else go(next ? 2 : 1, false, true)
-  }
-  $('Before').onclick = () => switchView(false)
-  $('After').onclick = () => switchView(true)
-  $('Next').onclick = () => {
-    if (step < 3) go(step + 1, playing)
-    else {
-      close()
-      edit(topic)
     }
+  $('Next').onclick = () => {
+    if (step < 3) return go(step + 1, playing)
+    const key = next()
+    if (key) choose(key, autoMode())
+    else home()
+  }
+  $('Edit').onclick = () => {
+    close()
+    edit(topic)
   }
   $('Back').onclick = () => go(step === 3 ? 0 : step - 1)
+  $('Split').oninput = () => {
+    if (fly?.kind === 'wipe') fly = null
+    if (playing) {
+      playing = false
+      update()
+    }
+    share = $('Split').value / 100
+    mark()
+    stale = true
+  }
+  function move(side, forward) {
+    $('Hint').hidden = moved = true
+    turn = clamp(turn + side, -1, 1)
+    walked = clamp(walked + forward, 0, reach)
+    stale = true
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!street() || e.target.closest?.('input,select,dialog')) return
+    const [side, forward] =
+      {
+        ArrowLeft: [0.1, 0],
+        ArrowRight: [-0.1, 0],
+        ArrowUp: [0, 0.5],
+        ArrowDown: [0, -0.5],
+      }[e.key] || []
+    if (side === undefined) return
+    e.preventDefault()
+    move(side, forward)
+  })
+  // One street camera for the screen, the comparison and the saved film.
+  const shot = (changed, distance, time, down = 1, side = 0) =>
+    scene.draw(
+      1.54,
+      distance,
+      time,
+      changed,
+      result.radius ? 2 * result.radius : 24,
+      down,
+      result,
+      'day',
+      side,
+    )
   const mint = [0.08, 1, 0.68],
     gold = [1, 0.48, 0.08],
     blue = [0.12, 0.55, 1],
     red = [1, 0.12, 0.18]
+  const ends = (p) => [
+    p.x - p.dx / 2,
+    p.z - p.dz / 2,
+    p.x + p.dx / 2,
+    p.z + p.dz / 2,
+  ]
   return {
     topics,
     open(config, key) {
       input = config
-      root.hidden = false
+      root.hidden = over.hidden = false
       ui.classList.add('tourMode')
+      seen.clear()
       choose(key, autoMode())
       frame = requestAnimationFrame(tick)
     },
@@ -479,28 +564,77 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
     get street() {
       return street()
     },
+    // The map can be turned and zoomed while a step is being read.
+    get free() {
+      return !below(step) && !fly
+    },
     get hour() {
       return topic === 'crowd' ? 18 : 14
     },
     get focus() {
       if (root.hidden) return null
-      return {
-        ...result.site,
-        progress: topic === 'bus' ? 0.15 : 0.72,
-        zoom: topic === 'bus' ? 0.66 : 0.95,
+      const frameOf = (i) => (i === 3 ? result3 : wide)[topic]
+      let [progress, zoom] = below(step) ? low : frameOf(step)
+      if (fly && fly.kind !== 'wipe') {
+        const [a, b] =
+          fly.kind === 'dive' ? [frameOf(from), low] : [low, frameOf(step)]
+        const u = ease(fly.u)
+        progress = a[0] + (b[0] - a[0]) * u
+        zoom = a[1] * (b[1] / a[1]) ** u
+      }
+      // Centre the site between the legend and the panel.
+      const lift = Math.max(0, root.offsetHeight - 90) / ui.clientHeight
+      return { ...result.site, progress, zoom, lift }
+    },
+    pointer(e) {
+      if (!street() || recording) return
+      if (e.type === 'pointerdown') {
+        if (drag) return
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
+        renderer.domElement.setPointerCapture(e.pointerId)
+      } else if (drag?.id === e.pointerId) {
+        if (e.type !== 'pointermove') return (drag = null)
+        move((e.clientX - drag.x) * 0.0032, (e.clientY - drag.y) * 0.025)
+        drag.x = e.clientX
+        drag.y = e.clientY
       }
     },
+    wheel(e) {
+      if (street()) move(0, clamp(-e.deltaY * 0.006, -1, 1))
+    },
     render() {
-      const r = result
-      scene.draw(
-        1.54,
-        Math.min(3, motion * 0.45),
-        motion,
-        after,
-        r.radius ? 2 * r.radius : 24,
-        1,
-        r,
-      )
+      const down = fly?.kind === 'land' ? fly.u : 1
+      const draw = (changed) =>
+        shot(
+          changed,
+          Math.min(3, motion * 0.45) + walked,
+          motion,
+          down,
+          turn,
+        )
+      if (step !== 2) return draw(false)
+      const box = over.getBoundingClientRect(),
+        el = renderer.domElement.getBoundingClientRect()
+      const x =
+        share > 0.995
+          ? el.width
+          : share < 0.005
+            ? 0
+            : Math.round(box.left - el.left + 26 + (box.width - 52) * share)
+      renderer.setScissorTest(true)
+      try {
+        for (const [left, right, changed] of [
+          [0, x, false],
+          [x, el.width, true],
+        ])
+          if (right > left) {
+            renderer.setScissor(left, 0, right - left, el.height)
+            draw(changed)
+          }
+      } finally {
+        renderer.setScissorTest(false)
+        renderer.setScissor(0, 0, el.width, el.height)
+      }
     },
     draw(layer, pieces) {
       const r = result
@@ -508,17 +642,11 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
         for (const e of r.flow.edges)
           layer.line(
             ...e.line,
-            4 + ((18 * e.people) / 3000) * (after ? 30 / r.minutes : 1),
+            4 + ((18 * e.people) / r.people) * (after ? 30 / r.minutes : 1),
             after ? mint : gold,
             10,
           )
         return
-      }
-      if (topic === 'bus') {
-        const line = r.lines[+after]
-        for (const s of line.segments)
-          layer.line(...s, 7, after ? mint : blue, 10)
-        for (const p of line.stops) layer.dot(p.x, p.z, 12, blue, 12)
       }
       if (topic === 'flood')
         for (const c of input.b.cells) {
@@ -528,24 +656,25 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
         }
       if (after && topic !== 'bus')
         pieces.mark(r.site, topic === 'heat' ? 'shade' : 'flood', true, false)
-      for (const [list, color, width] of [
-        [r.miss, gold, 3],
-        [r.kept, blue, 3],
-        [r.loss, after ? red : blue, 8],
-        [r.gain, after ? mint : gold, 9],
-      ]) {
-        if (list === r.miss && topic !== 'heat') continue
-        for (const p of list)
-          layer.line(
-            p.x - p.dx / 2,
-            p.z - p.dz / 2,
-            p.x + p.dx / 2,
-            p.z + p.dz / 2,
-            width,
-            color,
-            8,
-          )
-      }
+      // Before the change every path has the same weight, so the map does not
+      // give away which ones will differ.
+      const rows = {
+        heat: [
+          [r.miss, gold],
+          [r.kept, blue],
+          [r.gain, after ? mint : gold],
+        ],
+        flood: [[r.gain, after ? mint : null]],
+        bus: [
+          [r.kept, blue],
+          [r.loss, after ? red : blue],
+          [r.gain, after ? mint : null],
+        ],
+      }[topic]
+      for (const [list, color] of rows)
+        if (color)
+          for (const p of list)
+            layer.line(...ends(p), color === mint || color === red ? 8 : 4, color, 8)
     },
     overlay(ctx, w, h) {
       const r = result
@@ -562,54 +691,63 @@ export function fieldGuide(ui, renderer, cam, t, paint, edit) {
         ctx.lineTo(...xy(s[2], s[3]))
         ctx.stroke()
       }
-      if (topic === 'bus')
-        for (const s of r.lines[+after].segments)
-          line(s, after ? '#006764' : '#176ae7', 4)
+      function flag(p, label, color, under = false) {
+        const [x, y] = xy(p.x, p.z),
+          top = under ? y + 16 : y - 45
+        ctx.fillStyle = color
+        ctx.strokeStyle = '#102c3e'
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.arc(x, y, 9, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+        ctx.font = 'bold 14px system-ui'
+        ctx.textAlign = 'center'
+        const width = ctx.measureText(label).width + 24
+        const center = clamp(x, width / 2 + 5, w - width / 2 - 5)
+        ctx.fillStyle = '#102c3e'
+        ctx.beginPath()
+        ctx.roundRect(center - width / 2, top, width, 29, 10)
+        ctx.fill()
+        ctx.fillStyle = 'white'
+        ctx.fillText(label, center, top + 20)
+      }
+      if (topic === 'bus') {
+        for (const [color, size] of [
+          ['#ffffffd0', 7],
+          [tones.dark, 4],
+        ])
+          for (const s of r.lines[+after].segments) line(s, color, size)
+        ctx.fillStyle = tones.stop
+        ctx.strokeStyle = tones.dark
+        ctx.lineWidth = 3
+        for (const p of r.lines[+after].stops) {
+          ctx.beginPath()
+          ctx.arc(...xy(p.x, p.z), 6, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.stroke()
+        }
+      }
       if (topic === 'crowd')
         for (const e of r.flow.edges)
           line(
             e.line,
             after ? '#067d71' : '#df5b22',
-            2 + ((14 * e.people) / 3000) * (after ? 30 / r.minutes : 1),
+            2 + ((14 * e.people) / r.people) * (after ? 30 / r.minutes : 1),
           )
       if (after && topic !== 'crowd')
-        for (const list of [r.gain, r.loss])
-          for (const p of list)
-            line(
-              [p.x - p.dx / 2, p.z - p.dz / 2, p.x + p.dx / 2, p.z + p.dz / 2],
-              list === r.gain ? '#15ffd0' : '#fa375b',
-              5,
-            )
-      const [x, y] = xy(r.site.x, r.site.z)
-      ctx.fillStyle = after ? '#70f9ce' : '#ffbb55'
-      ctx.strokeStyle = '#102c3e'
-      ctx.lineWidth = 3
-      ctx.beginPath()
-      ctx.arc(x, y, 9, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.stroke()
-      const label =
-        topic === 'bus'
-          ? r.lines[+after].ref +
-            ' · ' +
-            (after === !!r.gain.length
-              ? t('150m 이내', 'Within 150 m')
-              : t('150m 밖', 'Outside 150 m'))
-          : topic === 'crowd'
-            ? (r.rates[+after] ?? '—') + t('명/분', ' /min')
-            : topic === 'flood'
-              ? r.local[+after].toFixed(1) + ' cm'
-              : num(after ? r.end : r.start) + ' m'
-      ctx.font = 'bold 14px system-ui'
-      ctx.textAlign = 'center'
-      const width = ctx.measureText(label).width + 24
-      const center = Math.min(w - width / 2 - 5, Math.max(width / 2 + 5, x))
-      ctx.fillStyle = '#102c3e'
-      ctx.beginPath()
-      ctx.roundRect(center - width / 2, y - 45, width, 29, 10)
-      ctx.fill()
-      ctx.fillStyle = 'white'
-      ctx.fillText(label, center, y - 25)
+        for (const [list, color] of [
+          [r.gain, tones.mint],
+          [r.loss, tones.red],
+        ])
+          for (const p of list) line(ends(p), color, 5)
+      if (topic === 'crowd')
+        flag(input.data.chosen, t('행사장', 'Venue', '会場'), '#fff', true)
+      flag(
+        r.site,
+        story(t, topic, r, step, { ...facts, after }).pin || '',
+        after ? '#70f9ce' : '#ffbb55',
+      )
     },
   }
 }

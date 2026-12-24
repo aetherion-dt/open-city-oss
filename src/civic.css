@@ -2399,7 +2399,16 @@
   border-color: #ffffff42;
 }
 #wb.tourMode
-  > :not(.resident, .missionMap, #wbPins, #streetPins, #dsBadge, #lfBadge) {
+  > :not(
+    .resident,
+    .missionMap,
+    #wbHome,
+    #wbPins,
+    #fgView,
+    #streetPins,
+    #dsBadge,
+    #lfBadge
+  ) {
   display: none !important;
 }
 #wb .resident {
@@ -2561,41 +2570,9 @@
   color: #08393d;
   background: #9cf1d9;
 }
-#wb #fgStep {
-  margin-right: auto;
-  color: #92f4d3;
-  font-size: 12px;
-}
-#cc #wb .field :is(#fgNext, #fgPair button) {
-  flex: 1;
-}
-#cc #wb .field #fgNext {
-  background: #94f3d5;
-  color: #0b3039;
-}
-#wb #fgValue {
-  color: #ffda99;
-  font-size: 15px;
-}
-#wb #fgExtra {
-  margin: 5px 0 8px;
-  color: #94f3d5;
-}
-#cc #wb .field #fgOption {
-  flex: 1.75;
-}
-#wb .field progress {
-  margin: 9px 0;
-}
 @media (max-width: 560px) {
   #journey .intro #fieldLinks a {
     font-size: 11px;
-  }
-  #wb .field {
-    font-size: 13px;
-  }
-  #wb .field progress {
-    margin: 4px 0;
   }
 }
 #journey .intro #missionEntry {
@@ -3019,9 +2996,6 @@
 #cc #wb .block .resRow > * {
   flex: 1;
 }
-#cc #wb .block #bgExit {
-  flex: 0 0 auto;
-}
 #cc #wb .block #bgApply {
   flex: 2;
   background: #a7f7d9;
@@ -3180,23 +3154,6 @@
   font: 600 14px system-ui;
   margin: 16px 0 6px;
 }
-#cc #wb .field #fgNext[data-guide] {
-  background: #a8f8dd;
-  color: #032638;
-  box-shadow: 0 0 0 3px #98ffdb55;
-}
-#cc #wb .field #fgEnd {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-top: 10px;
-}
-#cc #wb .field #fgEnd[hidden] {
-  display: none;
-}
-#cc #wb .field #fgEnd button {
-  white-space: normal;
-}
 @media (max-width: 600px) {
   #journey #tourStart #fieldLinks a {
     padding: 9px;
@@ -3225,22 +3182,6 @@
       opacity: 1;
     }
   }
-}
-#cc #wb #fgPath {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 3px;
-  margin: 8px 0;
-}
-#cc #wb #fgPath button {
-  padding: 4px 0;
-  font: 600 11px system-ui;
-  min-width: 0;
-  letter-spacing: -0.03em;
-}
-#cc #wb #fgPath button[aria-pressed='true'] {
-  background: #98f4d5;
-  color: #0d2c3c;
 }
 .brDiagnosis {
   margin: 12px 0;

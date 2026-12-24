@@ -38,8 +38,24 @@ with sync_playwright() as p:
     page.set_viewport_size(dict(width=390, height=844))
     snap("home-mobile")
     page.click("#fieldLinks a:first-child")
-    page.wait_for_timeout(1600)
-    snap("start")
+    path = page.locator("#fgPath button")
+    scene = page.locator("#fgView")
+
+    def step(i):
+        expect(path.nth(i)).to_have_attribute("aria-current", "step", timeout=40000)
+        page.wait_for_timeout(300)
+
+    def street():
+        # The open part of the scene, without the panel and the labels.
+        box = scene.bounding_box()
+        middle = dict(
+            x=box["x"] + box["width"] * 0.3,
+            y=box["y"] + box["height"] * 0.45,
+            width=box["width"] * 0.4,
+            height=box["height"] * 0.3,
+        )
+        return page.screenshot(clip=middle)
+
     for city in ["sel", "tyo", "sin", "nyc"]:
         if city != "sel":
             page.goto(
@@ -48,30 +64,50 @@ with sync_playwright() as p:
                 + city
                 + "#lab/7/12/"
                 + city
-                + "/cinema/studio/guide/bus"
+                + "/cinema/studio/guide/heat/guided"
             )
-        expect(page.locator("#fgTopic")).to_be_visible(timeout=40000)
         for topic in ["heat", "flood", "bus", "crowd"]:
-            page.select_option("#fgTopic", topic)
+            step(0)
+            assert "/" + city + "/cinema/studio/guide/" + topic in page.url
+            expect(page.locator("#fgPair")).to_be_hidden()
+            expect(page.locator("#fgCase")).to_be_hidden()
+            if city == "sel":
+                snap(topic + "-map")
+            page.click("#fgNext")
+            step(1)
+            expect(page.locator("#fgSplit")).to_be_hidden()
+            if city == "sel":
+                snap(topic + "-before")
+                calm = street()
+                page.keyboard.press("ArrowUp")
+                page.wait_for_timeout(200)
+                assert street() != calm
+                expect(page.locator("#fgHint")).to_be_hidden()
+            page.click("#fgNext")
+            step(2)
+            slider = page.locator("#fgSplit")
+            expect(slider).to_have_value("50")
+            if city == "sel":
+                snap(topic + "-after")
+                slider.press("End")
+                page.wait_for_timeout(200)
+                before = street()
+                slider.press("Home")
+                page.wait_for_timeout(200)
+                expect(slider).to_have_attribute(
+                    "aria-valuetext", "변경 전 0%, 변경 후 100%"
+                )
+                assert street() != before, topic
+            page.click("#fgNext")
+            step(3)
             print(
                 city,
                 topic,
-                page.inner_text("#fgValue"),
-                page.inner_text("#fgExtra"),
+                page.inner_text("#fgTitle"),
+                page.inner_text("#fgPair").split("\n"),
                 flush=True,
             )
             if city == "sel":
-                page.set_viewport_size(dict(width=1440, height=900))
-                page.wait_for_timeout(300)
-                snap(topic + "-map")
-                page.click("#fgNext")
-                snap(topic + "-before")
-                page.click("#fgAfter")
-                snap(topic + "-after")
-                page.set_viewport_size(dict(width=390, height=844))
-                page.wait_for_timeout(300)
-                snap(topic + "-mobile")
-                page.click("#fgNext")
                 snap(topic + "-result")
                 page.click("#fgBefore")
                 expect(page.locator("#fgBefore")).to_have_attribute(
@@ -82,8 +118,18 @@ with sync_playwright() as p:
                     "aria-pressed", "true"
                 )
                 page.set_viewport_size(dict(width=1440, height=900))
+                page.wait_for_timeout(300)
+                snap(topic + "-desktop")
+                page.set_viewport_size(dict(width=390, height=844))
             page.select_option("#fgOption", index=1)
             assert not errors, errors
-        page.click("#fgExit")
-        expect(page.locator("#wbGuide")).to_be_visible()
+            page.click("#fgNext")
+        # All four were seen, so the last button leads home.
+        expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
+        assert "#lab" not in page.url
+    page.goto(base + "?lang=ko#lab/7/12/sel/cinema/studio")
+    page.click("#wbGuide")
+    expect(page.locator("#wbHome")).to_contain_text("정책 실험실")
+    page.click("#wbHome")
+    expect(page.locator("#wbGuide")).to_be_visible()
     browser.close()

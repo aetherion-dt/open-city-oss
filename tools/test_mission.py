@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from steps import press
 
 base = os.getenv("STUDIO_URL", "http://127.0.0.1:8358/").rstrip("/") + "/"
 out = Path(".cache/v138")
@@ -33,12 +34,12 @@ with sync_playwright() as p:
         "console", lambda m: errors.append(m.text[:1200]) if m.type == "error" else None
     )
     page.goto(base + "?lang=ko")
-    page.wait_for_selector("#missionEntry")
+    page.wait_for_selector("#fieldLinks")
     snap("home")
     page.set_viewport_size(dict(width=390, height=844))
     snap("home-mobile")
     page.set_viewport_size(dict(width=1440, height=900))
-    page.click("#missionEntry")
+    press(page, "#missionEntry")
     for city in ["sel", "tyo", "nyc", "sin"]:
         if city != "sel":
             page.select_option("#msCity", city)

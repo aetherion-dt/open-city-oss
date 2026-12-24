@@ -1,0 +1,666 @@
+/* Guided scenarios: one panel of constant size, the scene beside or above it. */
+#wb .field,
+#wbHome,
+#fgView {
+  --fg-sheet: #0b2432;
+  --fg-ink: #f4f8f9;
+  --fg-sub: #c3d5dc;
+  --fg-line: #ffffff30;
+  --fg-soft: #1b3f50;
+  --fg-accent: #94f3d5;
+  --fg-on: #08303a;
+}
+[data-theme='light'] :is(#wb .field, #wbHome, #fgView) {
+  --fg-sheet: #f8fbfb;
+  --fg-ink: #12303f;
+  --fg-sub: #48626f;
+  --fg-line: #12303f33;
+  --fg-soft: #e3edef;
+  --fg-accent: #00685a;
+  --fg-on: #ffffff;
+}
+#cc #wb #wbHome {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  left: 24px;
+  top: 24px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--fg-line);
+  border-radius: 14px;
+  background: var(--fg-sheet);
+  color: var(--fg-ink);
+  font: 650 15px system-ui;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#cc #wb.tourMode #wbHome {
+  display: block;
+}
+#cc #wb #wbHome:hover {
+  background: var(--fg-soft);
+}
+#wb .resident.field {
+  display: flex;
+  flex-direction: column;
+  left: 24px;
+  top: 80px;
+  width: 372px;
+  height: min(564px, calc(100% - 104px));
+  max-height: none;
+  overflow: hidden;
+  padding: 16px 0 0;
+  border-color: var(--fg-line);
+  background: var(--fg-sheet);
+  color: var(--fg-ink);
+  font: 15px/1.55 system-ui;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+:lang(ja) #wb .resident.field {
+  word-break: normal;
+  word-break: auto-phrase;
+}
+#wb .fgHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+}
+#wb .fgHead p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+}
+#wb .fgHead :is(small, b) {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#wb .fgHead small {
+  font: 13px/1.45 system-ui;
+  letter-spacing: 0;
+  color: var(--fg-sub);
+}
+#wb .fgHead b {
+  font: 700 15px/1.45 system-ui;
+  color: var(--fg-accent);
+}
+#cc #wb .field :is(button, select) {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--fg-line);
+  border-radius: 12px;
+  background: var(--fg-soft);
+  color: var(--fg-ink);
+  font: 600 15px/1.35 system-ui;
+  letter-spacing: 0;
+  white-space: normal;
+}
+#cc #wb .field #fgPlay {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#cc #wb .field #fgPath {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 6px 18px 0;
+}
+#cc #wb .field #fgPath button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg-sub);
+  font: 550 13px/1.3 system-ui;
+  text-align: center;
+}
+#cc #wb .field #fgPath button[aria-current] {
+  color: var(--fg-ink);
+  font-weight: 750;
+}
+#fgPath i {
+  overflow: hidden;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--fg-line);
+}
+#fgPath i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: calc(100% * var(--p, 0));
+  background: var(--fg-accent);
+}
+#fgPath [data-done] i::before {
+  width: 100%;
+}
+.fgBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 10px 18px 14px;
+}
+#wb .field #fgTitle {
+  display: block;
+  margin: 0;
+  font: 700 22px/1.35 system-ui;
+  letter-spacing: -0.025em;
+  color: inherit;
+}
+#wb .field :is(#fgCopy, #fgDetail) {
+  margin: 6px 0 0;
+  color: var(--fg-sub);
+}
+#wb .field #fgDetail {
+  margin-top: 10px;
+}
+#wb .field #fgFigure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 12px 0 0;
+  color: var(--fg-sub);
+}
+#wb .field #fgValue {
+  font: 750 28px/1.3 system-ui;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-ink);
+}
+#cc #wb .field #fgPair {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+#cc #wb .field #fgPair button {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  color: inherit;
+  font: 600 14px/1.3 system-ui;
+  text-align: left;
+}
+#cc #wb .field #fgPair button[aria-pressed='true'] {
+  border-color: var(--fg-accent);
+  box-shadow: inset 0 0 0 1px var(--fg-accent);
+  background: var(--fg-soft);
+}
+#fgPair i {
+  height: 10px;
+}
+#fgPair u {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 5px 5px 0;
+  background: var(--fg-sub);
+}
+#fgAfter u {
+  background: var(--fg-accent);
+}
+#cc #wb .field #fgPair b {
+  min-width: 72px;
+  color: inherit;
+  font: 700 15px/1.3 system-ui;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+#fgCase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+#fgCase[hidden] {
+  display: none;
+}
+#fgCase span {
+  flex: none;
+  font-size: 14px;
+  color: var(--fg-sub);
+}
+#cc #wb .field #fgOption {
+  flex: 1;
+  height: 40px;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#wb .field #fgNote {
+  margin: 10px 0 0;
+  font: 13px/1.5 system-ui;
+  letter-spacing: 0;
+  color: var(--fg-sub);
+}
+#cc #wb .field #fgEnd {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+#cc #wb .field #fgShare {
+  grid-column: span 2;
+}
+#wb .fgFoot {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 10px 18px 16px;
+  border-top: 1px solid var(--fg-line);
+}
+#wb .fgFoot::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 34px;
+  margin-bottom: 1px;
+  background: linear-gradient(transparent, var(--fg-sheet));
+  opacity: 0;
+  pointer-events: none;
+}
+.fgBody[data-more] + .fgFoot::before {
+  opacity: 1;
+}
+#cc #wb .fgFoot button {
+  min-height: 48px;
+}
+#cc #wb .field #fgBack:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#cc #wb .field #fgNext {
+  flex: 1;
+  border-color: transparent;
+  background: var(--fg-accent);
+  color: var(--fg-on);
+  font-weight: 700;
+}
+#cc #wb .field #fgNext:not([data-guide]) {
+  background: var(--fg-soft);
+  color: var(--fg-ink);
+}
+#fgView {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 0 396px;
+  pointer-events: none;
+}
+#fgKey {
+  position: absolute;
+  left: 16px;
+  top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  max-width: calc(100% - 40px);
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--fg-line);
+  border-radius: 14px;
+  background: var(--fg-sheet);
+  color: var(--fg-ink);
+  font: 14px/1.4 system-ui;
+}
+#wb #fgKey b {
+  color: var(--fg-accent);
+}
+#fgKey span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#fgKey i {
+  width: 18px;
+  height: 6px;
+  border-radius: 6px;
+}
+#fgKey i:is(.dark, .stop) {
+  box-shadow: 0 0 0 2px #fff;
+}
+#fgKey i.stop {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 3px solid #14324a;
+  border-radius: 50%;
+}
+/* Each label belongs to its half of the street and is cut by the same line. */
+#fgView > div {
+  position: absolute;
+  overflow: hidden;
+  inset: 0 calc(26px + (100% - 52px) * (1 - var(--at))) 0 0;
+}
+#fgView > div + div {
+  inset: 0 0 0 calc(26px + (100% - 52px) * var(--at));
+}
+#wb #fgWas,
+#wb #fgNow {
+  position: absolute;
+  top: 24px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #082433;
+  color: #fff;
+  font: 700 15px/1.4 system-ui;
+  white-space: nowrap;
+}
+#wb #fgWas {
+  left: 16px;
+}
+#wb #fgNow {
+  right: 24px;
+  background: #94f3d5;
+  color: #08303a;
+}
+#fgHint {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: #082433e6;
+  color: #fff;
+  font: 14px/1.4 system-ui;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+#fgView:not(.fgStreet) :is(#fgWas, #fgNow, #fgHint, #fgLine, #fgSplit) {
+  display: none;
+}
+#fgLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(26px + (100% - 52px) * var(--at));
+  width: 4px;
+  margin-left: -2px;
+  background: #fff;
+  box-shadow: 0 0 8px #04202f80;
+}
+#fgView #fgSplit {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 52px;
+  margin: -26px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+#fgSplit::-webkit-slider-runnable-track {
+  height: 52px;
+  background: none;
+}
+#fgSplit::-moz-range-track {
+  height: 52px;
+  background: none;
+}
+#fgSplit::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 52px;
+  height: 52px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #0b6e62
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 7-5 5 5 5M16 7l5 5-5 5'/%3E%3C/svg%3E")
+    center/26px no-repeat;
+  box-shadow: 0 2px 12px #04202f80;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+#fgSplit::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #0b6e62
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 7-5 5 5 5M16 7l5 5-5 5'/%3E%3C/svg%3E")
+    center/26px no-repeat;
+  box-shadow: 0 2px 12px #04202f80;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+#fgSplit:focus-visible {
+  outline: 0;
+}
+#fgSplit:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #ffbf6b;
+  outline-offset: 2px;
+}
+#fgSplit:focus-visible::-moz-range-thumb {
+  outline: 3px solid #ffbf6b;
+  outline-offset: 2px;
+}
+#cc #wb :is(.field button, .field select, #wbHome):focus-visible {
+  outline: 3px solid #ffbf6b;
+  outline-offset: 2px;
+}
+[data-theme='light']
+  #cc
+  #wb
+  :is(.field button, .field select, #wbHome):focus-visible {
+  outline-color: #b35900;
+}
+/* The other guides use the same place, width and control size. */
+#wb .resident:not(.field) {
+  left: 24px;
+  top: 80px;
+  width: 372px;
+  max-height: calc(100% - 104px);
+  padding: 16px 18px;
+}
+#cc #wb .resident:not(.field) :is(button, select) {
+  min-height: 40px;
+  font-size: 14px;
+}
+/* Safari ignores min-height on a select. */
+#cc #wb .resident:not(.field) select {
+  height: 40px;
+}
+#wb .resident:not(.field) h2 {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 21px;
+}
+#wb .resident:not(.field) small {
+  font: 13px/1.5 system-ui;
+  letter-spacing: 0;
+}
+#wb .resident:not(.field) :is(#resStep, #dsResults, #bgMetrics) {
+  font-size: 13px;
+}
+#wb .resHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+#wb .resident:not(.field) .resHead h2 {
+  margin: 0;
+}
+#wb .resHead > :last-child {
+  flex: none;
+  margin: 0;
+  font-size: 13px;
+}
+@media (max-width: 1049px) and (min-height: 521px) {
+  #cc #wb #wbHome {
+    left: 10px;
+    top: max(10px, env(safe-area-inset-top));
+    padding: 0 14px;
+  }
+  #wb .resident.field {
+    inset: auto 10px max(10px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 660px;
+    height: clamp(300px, 52vh, 372px);
+    margin: 0 auto;
+    padding-top: 12px;
+    border-radius: 20px;
+  }
+  #wb .fgHead,
+  .fgBody {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  #cc #wb .field #fgPath {
+    padding: 2px 14px 0;
+  }
+  .fgBody {
+    padding-top: 6px;
+  }
+  #wb .field #fgTitle {
+    font-size: 20px;
+  }
+  #wb .field #fgFigure {
+    margin-top: 8px;
+  }
+  #wb .field #fgValue {
+    font-size: 24px;
+  }
+  #cc #wb .field #fgPair {
+    margin-top: 8px;
+  }
+  #cc #wb .field #fgPair button {
+    min-height: 40px;
+  }
+  #fgCase {
+    margin-top: 8px;
+  }
+  #wb .fgFoot {
+    padding: 8px 14px 12px;
+  }
+  #fgView {
+    inset: 0 0 calc(clamp(300px, 52vh, 372px) + 10px);
+  }
+  #fgKey {
+    left: 10px;
+    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+    max-width: calc(100% - 20px);
+    min-height: 0;
+  }
+  #wb #fgWas,
+  #wb #fgNow {
+    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+  }
+  #wb #fgWas {
+    left: 10px;
+  }
+  #wb #fgNow {
+    right: 10px;
+  }
+}
+@media (max-width: 1049px) and (min-height: 521px) {
+  #wb .resident:not(.field) {
+    inset: auto 10px max(10px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 660px;
+    max-height: 56%;
+    margin: 0 auto;
+    padding: 12px 14px;
+    border-radius: 20px;
+  }
+  #wb .resident:not(.field) h2 {
+    margin-top: 6px;
+    font-size: 19px;
+  }
+  #wb .resHead {
+    margin-bottom: 6px;
+  }
+  /* Below the way out, never on top of it. */
+  #wb :is(#lfBadge, #dsBadge) {
+    top: calc(max(10px, env(safe-area-inset-top)) + 54px);
+  }
+}
+@media (max-width: 1049px) and (min-height: 521px) {
+  #cc:has(.resident:not([hidden])) .ccCredit {
+    bottom: calc(var(--sheet, 50%) + max(10px, env(safe-area-inset-bottom)) + 6px);
+  }
+}
+@media (max-height: 520px) {
+  #cc:has(.resident:not([hidden])) .ccCredit {
+    left: auto;
+    right: 12px;
+    transform: none;
+  }
+  #cc #wb #wbHome {
+    left: 8px;
+    top: 8px;
+    height: 40px;
+  }
+  #wb .resident:not(.field) {
+    left: 8px;
+    top: 54px;
+    width: 42%;
+    max-height: calc(100% - 62px);
+    padding: 10px 12px;
+    border-radius: 16px;
+  }
+  #wb .resident.field {
+    left: 8px;
+    top: 54px;
+    width: 42%;
+    height: calc(100% - 62px);
+    padding-top: 10px;
+    border-radius: 16px;
+  }
+  #wb .field #fgTitle {
+    font-size: 18px;
+  }
+  #cc #wb .field #fgPath {
+    padding-top: 0;
+  }
+  .fgBody {
+    padding-top: 2px;
+  }
+  #wb .fgFoot {
+    padding: 6px 12px 8px;
+  }
+  #cc #wb .fgFoot button {
+    min-height: 42px;
+  }
+  #fgView {
+    inset: 0 0 0 calc(42% + 8px);
+  }
+  #wb :is(#fgKey, #fgWas, #fgNow) {
+    top: 8px;
+  }
+  #wb #fgNow {
+    right: 10px;
+  }
+}

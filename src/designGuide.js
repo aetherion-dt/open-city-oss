@@ -48,8 +48,7 @@ export function designGuide(ui, renderer, t, paint) {
   )
   const options = (list) =>
     list.map((s, i) => '<option value="' + i + '">' + s + '</option>').join('')
-  root.innerHTML = `<div class="resRow"><b id="dsCity"></b><button id="dsExit">${t('종료', 'Exit')}</button></div>
-<h2 id="dsTitle"></h2>
+  root.innerHTML = `<div class="resHead"><h2 id="dsTitle"></h2><b id="dsCity"></b></div>
 <div class="resRow"><select id="dsPerson" aria-label="${t('시민', 'Resident')}">${options(people)}</select><select id="dsBudget" aria-label="${t('예산', 'Budget')}">${[40, 25, 60].map((x) => '<option value="' + x + '">' + t('예산 ', 'Budget ') + x + ' pt</option>').join('')}</select></div>
 <div id="dsEdit">
 <div id="dsTools"></div>
@@ -526,7 +525,7 @@ export function designGuide(ui, renderer, t, paint) {
     const controls = [
       ...root.querySelectorAll('button,select,input'),
       ...spots,
-    ].filter((b) => b !== $('Film') && b !== $('Exit') && !b.disabled)
+    ].filter((b) => b !== $('Film') && !b.disabled)
     controls.forEach((b) => (b.disabled = true))
     $('Film').textContent = t('취소', 'Cancel')
     let msg = ''
@@ -610,7 +609,6 @@ export function designGuide(ui, renderer, t, paint) {
     scene = null
     if (redraw) paint()
   }
-  $('Exit').onclick = () => close()
   return {
     open(input) {
       const route = residentRoutes(input, homes[input.id])[2]

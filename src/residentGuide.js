@@ -22,7 +22,7 @@ export function residentGuide(ui, renderer, cam, t, paint, compare) {
   ]
   const options = (list) =>
     list.map((s, i) => '<option value="' + i + '">' + s + '</option>').join('')
-  root.innerHTML = `<div class="resRow"><b id="resStep"></b><button id="resAuto"></button><button id="resExit">${t('가이드 종료', 'Exit guide')}</button></div>
+  root.innerHTML = `<div class="resRow"><b id="resStep"></b><button id="resAuto"></button></div>
 <progress max="5" value="1"></progress>
 <div aria-live="polite"><h2 id="resTitle"></h2><p id="resCopy"></p></div>
 <div class="resRow"><select id="resWho" aria-label="${t('시민', 'Resident')}">${options(profiles.map((p) => p[0]))}</select><select id="resTrip" aria-label="${t('이동 목적', 'Trip')}">${options(trips)}</select></div>
@@ -169,7 +169,6 @@ export function residentGuide(ui, renderer, cam, t, paint, compare) {
     scene = null
     if (redraw) paint()
   }
-  $('Exit').onclick = () => close()
   $('Auto').onclick = () => {
     auto = !auto
     last = performance.now()

@@ -44,7 +44,7 @@ export function lifeGuide(ui, renderer, t, paint, mission, design) {
     ['버스 대기', '직사광 노출', '집중 구간'],
     ['Bus wait', 'Direct sun', 'Peak flow'],
   )
-  root.innerHTML = `<div class="resRow"><b id="lfCity"></b><button id="lfPlay"></button><button id="lfExit">${t('종료', 'Exit')}</button></div>
+  root.innerHTML = `<div class="resRow"><b id="lfCity"></b><button id="lfPlay"></button></div>
 <div class="resRow"><select id="lfPerson" aria-label="${t('시민 선택', 'Resident')}"></select><button id="lfView"></button></div>
 <div id="lfSteps" class="resRow"></div><progress max="6"></progress>
 <div aria-live="polite"><h2 id="lfTitle"></h2><p id="lfText"></p><div id="lfMetric"></div></div>
@@ -218,7 +218,6 @@ export function lifeGuide(ui, renderer, t, paint, mission, design) {
     close()
     design()
   }
-  $('Exit').onclick = () => close()
   $('Next').onclick = advance
   $('Back').onclick = () =>
     step === 3

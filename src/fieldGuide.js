@@ -491,8 +491,9 @@ export function fieldGuide(
     else home()
   }
   $('Edit').onclick = () => {
+    const shown = result
     close()
-    edit(topic)
+    edit(topic, shown)
   }
   $('Back').onclick = () => go(step === 3 ? 0 : step - 1)
   $('Split').oninput = () => {

@@ -1,3 +1,5 @@
+import { whole } from './impact.js'
+
 // Words and figures of the four guided scenarios. A step only names what the
 // visitor can already see: the outcome stays out of the first two steps.
 export const count = (n) => Math.round(n).toLocaleString('en-US')
@@ -56,7 +58,8 @@ const pair = (a, b, label) => ({
 })
 const metres = (n) => count(n) + ' m'
 export function story(t, topic, r, step, { date, total, after = true }) {
-  return tell[topic](t, r, step, { date, total, after })
+  const shown = 'start' in r ? { ...r, ...whole(r) } : r
+  return tell[topic](t, shown, step, { date, total, after })
 }
 const tell = {
   heat(t, r, step, { date, total }) {
@@ -144,13 +147,13 @@ const tell = {
     }
   },
   flood(t, r, step) {
-    const [before, after] = r.local
+    const [before, after] = r.local.map((n) => +one(n))
     const drop = before - after
     const legend = [
       ['shallow', t('물 10 cm 미만', 'Under 10 cm', '10 cm未満の水')],
       ['deep', t('10 cm 이상', '10 cm or more', '10 cm以上')],
     ]
-    const sides = r.local.map((n) => one(n) + ' cm')
+    const sides = [before, after].map((n) => one(n) + ' cm')
     const note = t(
       '2시간 강우를 가정한 모형입니다. 침수 예보나 통행 판단에 쓸 수 없습니다.',
       'A model of a two-hour storm. Not a flood forecast or travel advice.',

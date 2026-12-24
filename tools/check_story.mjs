@@ -87,6 +87,26 @@ for (const lang of languages) {
 const en = (ko, en_) => en_
 const none = { ...cases.heat[0], end: 611, plus: 0 }
 assert.match(story(en, 'heat', none, 3, facts).title, /No additional/)
-const same = { ...cases.bus[0], start: 700, end: 700 }
+const same = { ...cases.bus[0], start: 700, end: 700, plus: 40, minus: 40 }
 assert.match(story(en, 'bus', same, 3, facts).title, /unchanged/)
-console.log('PASS · three languages, and no outcome before the change is made')
+
+// The figures on one screen add up, also when every one of them is rounded.
+const figures = (text) =>
+  text.match(/[\d,.]+/g).map((n) => Number(n.replaceAll(',', '')))
+const odd = { start: 14271.5, end: 14328.1, plus: 56.6, minus: 0, radius: 12 }
+const heat = story(en, 'heat', odd, 3, facts)
+const { before, after } = heat.bars
+assert.equal(after.value - before.value, figures(heat.title)[0])
+const swap = { start: 100.4, end: 90.6, plus: 20.4, minus: 30.2 }
+const bus = story(en, 'bus', { ...cases.bus[0], ...swap }, 3, facts)
+const [closer, farther] = figures(bus.copy)
+assert.equal(bus.bars.before.value + closer - farther, bus.bars.after.value)
+assert.equal(farther - closer, figures(bus.title)[0])
+const rain = { local: [77.84, 69.55], plus: 0, rain: 90 }
+const flood = story(en, 'flood', rain, 3, facts)
+const [deep] = figures(flood.bars.before.label)
+const [low] = figures(flood.bars.after.label)
+assert.equal((deep - low).toFixed(1), figures(flood.title)[0].toFixed(1))
+console.log(
+  'PASS · three languages, no outcome before the change is made, sums add up',
+)

@@ -1781,116 +1781,16 @@
   color: #132f3d;
   background: #ffdc94;
 }
-#wb.dayMode > :not(.dayPanel) {
+#wb.dayMode > :not(.dayPanel, #wbHome) {
   display: none !important;
-}
-#wb .dayPanel {
-  line-height: 1.5;
-}
-#wb .dayPanel h3 {
-  font: 700 28px/1.2 system-ui;
-  margin: 15px 0 6px;
-  color: var(--mint);
-}
-#dayHour {
-  width: 100%;
-  accent-color: #87e7d2;
-  margin-bottom: 12px;
-}
-#wb .dayPanel label {
-  display: block;
-  margin: 12px 0;
-}
-#wb .dayPanel select {
-  max-width: 65%;
-  padding: 5px;
-  border-radius: 8px;
-}
-#dayTravel,
-#dayLoad {
-  background: #70d9be21;
-  border-radius: 12px;
-  padding: 10px;
-}
-#cc #dayPlay {
-  color: #1d303c;
-  background: #ffda8f;
-}
-#wb .dayPanel #dayClosed {
-  width: auto;
 }
 #cc #wbImpact {
   background: #80f4cd;
   color: #0c3540;
   margin-bottom: 8px;
 }
-#wb.impactMode > :not(.impactPanel, #wbPins) {
+#wb.impactMode > :not(.impactPanel, #wbHome, #wbPins) {
   display: none !important;
-}
-#wb #imModes {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  margin: 12px 0;
-}
-#cc #wb .impactPanel button {
-  min-height: 36px;
-}
-#imOld {
-  width: 100%;
-  margin-bottom: 12px;
-  padding: 7px;
-  border-radius: 8px;
-}
-#imResult {
-  padding: 14px;
-  margin-top: 12px;
-  background: #061a2edb;
-  border-radius: 14px;
-  line-height: 1.7;
-  color: #e6f7fc;
-}
-#imResult strong,
-#imResult em {
-  font: 700 17px system-ui;
-  color: #74ffcf;
-}
-#imResult em {
-  color: #ffa1ab;
-  margin-left: 8px;
-}
-#wb .impactPanel p {
-  line-height: 1.55;
-  margin: 10px 0;
-}
-#imHelp {
-  color: #ffdc94;
-}
-@media (max-width: 1049px) and (min-height: 521px) {
-  #wb #imModes {
-    grid-template-columns: repeat(3, 1fr);
-    margin: 6px 0;
-  }
-  #imResult {
-    margin-top: 6px;
-    padding: 7px 12px;
-  }
-  #wb .impactPanel small {
-    display: block;
-  }
-}
-#cc #imUndo {
-  width: 100%;
-  margin-top: 6px;
-}
-#cc #imUndo[hidden],
-#imOld[hidden] {
-  display: none;
-}
-#cc #imCard {
-  margin-top: 8px;
-  width: 100%;
-  color: #98f4d9;
 }
 #cc #wbMix {
   width: 100%;

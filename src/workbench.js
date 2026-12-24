@@ -146,18 +146,27 @@ export function workbench({
   wayOut.id = 'wbHome'
   wayOut.onclick = exitGuide
   ui.append(wayOut)
+  function from(link) {
+    linked = link
+    wayOut.textContent = linked
+      ? t('← 처음으로', '← Home', '← 最初へ')
+      : t('← 정책 실험실', '← Policy studio', '← 政策ラボ')
+  }
   function exitGuide() {
-    if (linked) home()
-    else tour.close()
+    if (linked) return home()
+    tour.close(false)
+    impact.close()
+    day.close()
+    paint()
   }
   const field = fieldGuide(ui, renderer, cam, t, paint, {
     place: name,
     home,
     center,
-    edit(topic) {
+    edit(topic, { people }) {
       if (topic === 'heat' || topic === 'flood')
         impact.open(input, topic === 'heat' ? 3 : 4)
-      else day.open(input, current().plan)
+      else day.open(input, current().plan, people)
     },
   })
   const mission = citizenMission(ui, renderer, t, paint, () => {
@@ -181,12 +190,8 @@ export function workbench({
       if (target.offsetHeight)
         box.style.setProperty('--sheet', target.offsetHeight + 'px')
   })
-  ui.querySelectorAll('.resident').forEach((panel) => heights.observe(panel))
   function guide(topic, link = linked) {
-    linked = link
-    wayOut.textContent = linked
-      ? t('← 처음으로', '← Home', '← 最初へ')
-      : t('← 정책 실험실', '← Policy studio', '← 政策ラボ')
+    from(link)
     tour =
       topic === 'district'
         ? district
@@ -204,9 +209,17 @@ export function workbench({
   $('Guide').onclick = () => guide(undefined, false)
   $('Mix').onclick = () => mix.open(input)
   const impact = impactPanel(ui, cam, paint, t, capture, name)
-  $('Impact').onclick = () => impact.open(input)
+  $('Impact').onclick = () => {
+    from(false)
+    impact.open(input)
+  }
   const day = dayPanel(ui, t, paint)
-  $('Day').onclick = () => day.open(input, current().plan)
+  $('Day').onclick = () => {
+    from(false)
+    day.open(input, current().plan)
+  }
+  for (const panel of ui.querySelectorAll('.resident, .impactPanel, .dayPanel'))
+    heights.observe(panel)
   const fmt = (n) => (n == null ? '—' : Math.round(n).toLocaleString('en-US'))
   const explanation = () =>
     input.date +
@@ -1165,14 +1178,15 @@ document.getElementById('reply').onclick=()=>{const a=document.createElement('a'
       if (auto) mix.advise()
     },
     preview(mode) {
+      from(true)
       impact.open(input, mode)
     },
     get focus() {
-      return tour.focus || mix.focus || impact.focus
+      return tour.focus || mix.focus || impact.focus || day.focus
     },
     guide,
     get guiding() {
-      return tour.active
+      return tour.active || impact.active || day.active
     },
     get turning() {
       return !tour.active || !!tour.free

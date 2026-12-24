@@ -35,7 +35,7 @@
   pointer-events: auto;
   cursor: pointer;
 }
-#cc #wb.tourMode #wbHome {
+#cc #wb:is(.tourMode, .impactMode, .dayMode) #wbHome {
   display: block;
 }
 #cc #wb #wbHome:hover {
@@ -518,6 +518,199 @@
   margin: 0;
   font-size: 13px;
 }
+/* Placing one facility, and one day of movement: task, result, then options. */
+#wb :is(.impactPanel, .dayPanel) {
+  left: 24px;
+  top: 80px;
+  width: 372px;
+  max-height: calc(100% - 104px);
+  padding: 16px 18px;
+  font: 14px/1.55 system-ui;
+  color: #f4f8f9;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+:lang(ja) #wb :is(.impactPanel, .dayPanel) {
+  word-break: normal;
+  word-break: auto-phrase;
+}
+#wb :is(.impactPanel, .dayPanel) h2 {
+  display: block;
+  margin: 0;
+  font: 700 21px/1.35 system-ui;
+  letter-spacing: -0.02em;
+}
+#wb :is(.impactPanel, .dayPanel) p {
+  margin: 6px 0 0;
+  color: #d1e5ed;
+}
+#wb :is(.impactPanel, .dayPanel) .wbRow {
+  gap: 8px;
+  margin: 10px 0 0;
+}
+#cc #wb :is(.impactPanel, .dayPanel) :is(button, select) {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font: 600 14px/1.3 system-ui;
+}
+#cc #wb :is(.impactPanel, .dayPanel) select {
+  height: 40px;
+}
+#cc #wb :is(.impactPanel, .dayPanel) button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#wb #imResult {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #061a2edb;
+}
+#imResult div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+#wb #imResult b {
+  color: inherit;
+  font: 700 16px/1.7 system-ui;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+#imResult [class] span::before,
+#dayKey i {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 5px;
+  margin-right: 7px;
+  border-radius: 3px;
+  vertical-align: middle;
+  background: #36ffbc;
+}
+#imResult .kept span::before {
+  background: #4896d1;
+}
+#imResult .loss span::before {
+  background: #ff5266;
+}
+#imResult .sun span::before {
+  background: #ff9724;
+}
+#imResult .deep span::before {
+  height: 11px;
+  background: #0b55e0;
+}
+#wb .impactPanel h3 {
+  margin: 14px 0 0;
+  font: 600 13px/1.4 system-ui;
+  color: #bccfd8;
+}
+#wb #imModes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+#cc #wb #imModes button {
+  padding: 6px 4px;
+  font-size: 13px;
+}
+#cc #wb #imOld,
+#cc #wb #imCard {
+  width: 100%;
+  margin-top: 10px;
+}
+#cc #wb #imOld[hidden] {
+  display: none;
+}
+#wb .impactPanel #imDetails,
+#wb .dayPanel #dayPopulation,
+#wb .dayPanel details {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #bccfd8;
+}
+#dayKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 13px;
+}
+#dayKey .bus {
+  background: #29a6ff;
+}
+#dayKey .walk {
+  background: #0df5b8;
+}
+#dayKey .event {
+  background: #ff9724;
+}
+#cc #wb .dayPanel .wbRow button {
+  padding: 6px 4px;
+}
+#wb .dayPanel h3 {
+  flex: 1;
+  margin: 0;
+  font: 700 24px/1.3 system-ui;
+  font-variant-numeric: tabular-nums;
+  color: #94f3d5;
+}
+#cc #wb .dayPanel #dayPlay {
+  flex: none;
+  padding: 6px 12px;
+  background: #94f3d5;
+  color: #0b3039;
+}
+#wb #dayHour {
+  width: 100%;
+  height: 32px;
+  margin: 4px 0 0;
+  accent-color: #87e7d2;
+}
+#wb .dayPanel .wbRow + #dayLoad {
+  margin-top: 12px;
+}
+/* Room for the longest sentence, so nothing jumps while the day plays. */
+#wb :is(#dayLoad, #dayTravel) {
+  min-height: 3.1em;
+}
+#wb #dayBefore:empty {
+  display: none;
+}
+@media (max-width: 374px) {
+  #wb :is(#dayLoad, #dayTravel) {
+    min-height: 4.65em;
+  }
+}
+#wb .dayPanel label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+}
+#wb .dayPanel label span {
+  flex: none;
+}
+#wb .dayPanel .check {
+  min-height: 40px;
+}
+#wb .dayPanel #dayClosed {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #87e7d2;
+}
+#wb .dayPanel summary {
+  padding: 10px 0;
+  color: #94f3d5;
+  cursor: pointer;
+}
 @media (max-width: 1049px) and (min-height: 521px) {
   #cc #wb #wbHome {
     left: 10px;
@@ -595,6 +788,18 @@
     padding: 12px 14px;
     border-radius: 20px;
   }
+  #wb :is(.impactPanel, .dayPanel) {
+    inset: auto 10px max(10px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 660px;
+    max-height: 50%;
+    margin: 0 auto;
+    padding: 12px 14px;
+    border-radius: 20px;
+  }
+  #wb :is(.impactPanel, .dayPanel) h2 {
+    font-size: 19px;
+  }
   #wb .resident:not(.field) h2 {
     margin-top: 6px;
     font-size: 19px;
@@ -608,12 +813,12 @@
   }
 }
 @media (max-width: 1049px) and (min-height: 521px) {
-  #cc:has(.resident:not([hidden])) .ccCredit {
+  #cc:has(:is(.resident, .impactPanel, .dayPanel):not([hidden])) .ccCredit {
     bottom: calc(var(--sheet, 50%) + max(10px, env(safe-area-inset-bottom)) + 6px);
   }
 }
 @media (max-height: 520px) {
-  #cc:has(.resident:not([hidden])) .ccCredit {
+  #cc:has(:is(.resident, .impactPanel, .dayPanel):not([hidden])) .ccCredit {
     left: auto;
     right: 12px;
     transform: none;
@@ -623,7 +828,7 @@
     top: 8px;
     height: 40px;
   }
-  #wb .resident:not(.field) {
+  #wb :is(.resident:not(.field), .impactPanel, .dayPanel) {
     left: 8px;
     top: 54px;
     width: 42%;

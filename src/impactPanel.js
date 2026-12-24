@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { impactModel } from './impact.js'
+import { impactModel, whole } from './impact.js'
 import { snap } from './mobility.js'
 import { waterHeight } from './policyMetrics.js'
 
@@ -13,59 +13,91 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
       '정류장 신설',
       '정류장 이전',
       '보행자 거리',
-      '폭염 · 그늘',
-      '폭우 · 저류',
+      '폭염 · 그늘막',
+      '폭우 · 저류조',
       '야간 조명',
     ],
-    ['New stop', 'Move stop', 'Car-free', 'Shade', 'Rain', 'Lighting'],
+    ['New stop', 'Move stop', 'Car-free', 'Canopy', 'Storage tank', 'Lighting'],
+    ['停留所を新設', '停留所を移す', '歩行者天国', '日よけ', '貯留槽', '夜の照明'],
+  )
+  const prompts = t(
+    [
+      '정류장을 놓을 곳을 누르세요',
+      '정류장을 옮길 곳을 누르세요',
+      '차 없는 거리로 바꿀 곳을 누르세요',
+      '그늘막을 놓을 곳을 누르세요',
+      '저류조를 놓을 곳을 누르세요',
+      '조명을 놓을 곳을 누르세요',
+    ],
+    [
+      'Tap where the stop should go',
+      'Tap where the stop should move',
+      'Tap the street to close to cars',
+      'Tap where the canopy should go',
+      'Tap where the tank should go',
+      'Tap where the lamp should go',
+    ],
+    [
+      '停留所を置く場所を押してください',
+      '停留所を移す場所を押してください',
+      '歩行者天国にする場所を押してください',
+      '日よけを置く場所を押してください',
+      '貯留槽を置く場所を押してください',
+      '照明を置く場所を押してください',
+    ],
   )
   const details = t(
     [
-      '지도에 표시된 버스 노선에 정류장을 가상 신설합니다. 정류장 직선 150m 이내 보행로 길이를 비교합니다.',
-      '이전할 정류장을 선택하고 새 위치를 누르세요. 전체 정류장 기준 150m 접근성입니다.',
-      '선택 지점 근처 보행망 노드에서 보행망을 따라 100m까지 장터 거리로 지정합니다. 30m 이내 상점을 표시합니다. 차량 우회·매출은 계산하지 않습니다.',
-      '14시 건물 그림자에 반경 12m의 가상 그늘을 추가합니다. 기온 변화는 계산하지 않습니다.',
-      '시간당 90mm 강우가 2시간 지속되는 모형에 500㎥ 저류조를 추가합니다. 최대 수심 10cm 미만 보행로를 비교합니다.',
-      '반경 35m 조명 한 곳의 가상 도달 범위입니다. 기존 조명과 벽면 차폐는 제외합니다.',
+      '지도에 표시된 버스 노선 위에 가상 정류장을 놓습니다. 정류장에서 직선으로 150 m 안에 있는 길의 길이를 비교합니다.',
+      '옮길 정류장을 고르고 새 위치를 누르세요. 모든 정류장을 기준으로 직선 150 m 안의 길을 비교합니다.',
+      '누른 곳에서 길을 따라 100 m까지를 장터 거리로 바꿉니다. 30 m 안의 상점을 표시합니다. 차량 우회와 매출은 계산하지 않습니다.',
+      '오후 2시 건물 그림자에 반경 12 m의 가상 그늘을 더합니다. 기온 변화는 계산하지 않습니다.',
+      '한 시간에 90 mm씩 두 시간 내리는 비에 500 m³ 저류조를 더합니다. 가장 깊을 때 물이 10 cm 미만인 길을 비교합니다.',
+      '반경 35 m 조명 한 개가 닿는 길입니다. 이미 있는 조명과 벽에 가리는 빛은 계산하지 않습니다.',
     ],
     [
-      'Snap a proposed stop to mapped bus geometry. Compare paths within 150 m straight-line of any stop.',
-      'Select a stop and tap its new location. Coverage uses 150 m straight-line to any bus stop.',
-      'Designate a market walk within 100 m along paths from the nearest path node. Shops within 30 m are highlighted. No traffic or sales forecast.',
-      'Add a 12 m shade radius to building shadows at 14:00. No temperature estimate.',
-      'Add a 500 m³ tank in a 90 mm/h two-hour storm. Compare paths below 10 cm peak depth.',
-      'Illustrative 35 m lamp radius. Existing lighting and occlusion excluded.',
+      'Snaps a proposed stop to a mapped bus route. Compares paths within 150 m straight-line of any stop.',
+      'Choose a stop, then tap its new location. Compares paths within 150 m straight-line of any stop.',
+      'Turns the streets within 100 m on foot into a market walk. Shops within 30 m are highlighted. No traffic or sales forecast.',
+      'Adds a 12 m shade radius to building shadows at 2 pm. No temperature estimate.',
+      'Adds a 500 m³ tank to a two-hour storm of 90 mm an hour. Compares paths that stay below 10 cm at the peak.',
+      'Paths within 35 m of one lamp. Existing lighting and light blocked by walls are left out.',
+    ],
+    [
+      '地図のバス路線上に仮の停留所を置きます。停留所から直線150 m以内の道の長さを比べます。',
+      '移す停留所を選び、新しい場所を押してください。すべての停留所から直線150 m以内の道を比べます。',
+      '押した場所から道沿いに100 mまでを市場の通りにします。30 m以内の店を示します。車の迂回や売上は計算しません。',
+      '午後2時の建物の影に半径12 mの仮の日陰を加えます。気温の変化は計算しません。',
+      '1時間90 mmの雨が2時間続く場合に500 m³の貯留槽を加えます。最大の水深が10 cm未満の道を比べます。',
+      '半径35 mの照明1つが届く道です。今ある照明や壁でさえぎられる光は計算しません。',
     ],
   )
-  const labels = t(
-    [
-      '정류장 접근',
-      '정류장 접근',
-      '장터 거리',
-      '그늘 구간',
-      '10cm 미만',
-      '조명 범위',
-    ],
-    [
-      'Bus access',
-      'Bus access',
-      'Market walk',
-      'Shaded',
-      'Below 10 cm',
-      'Lamp reach',
-    ],
-  )
+  const near = t('정류장 150 m 안의 길', 'Path near a stop', '停留所150 m以内の道')
+  const labels = [
+    near,
+    near,
+    t('장터 거리', 'Market walk', '市場の通り'),
+    t('그늘진 길', 'Shaded path', '日陰の道'),
+    t('물 10 cm 미만인 길', 'Path below 10 cm', '10 cm未満の道'),
+    t('조명이 닿는 길', 'Lit path', '照明が届く道'),
+  ]
+  // What else is drawn on the map, in the colours of paths() and water().
+  const rest = {
+    3: ['sun', t('햇볕이 드는 길', 'Path in the sun', '日なたの道')],
+    4: ['deep', t('물 10 cm 이상인 곳', '10 cm or more', '水が10 cm以上の場所')],
+  }
   const $ = (id) => panel.querySelector('#im' + id)
   const btn = (id, title) => '<button id="im' + id + '">' + title + '</button>'
-  panel.innerHTML = `<div class="wbRow">${btn('Back', t('← 정책', '← Plans'))}${btn('Focus', t('현장 확대', 'Close-up'))}</div>
+  panel.innerHTML = `<h2 id="imTitle"></h2>
+ <p id="imHelp" role="status"></p>
+ <select id="imOld" aria-label="${t('옮길 정류장', 'Stop to move', '移す停留所')}"></select>
+ <section id="imResult" aria-live="polite"></section>
+ <div class="wbRow">${btn('Before', t('변경 전', 'Before', '変更前'))}${btn('After', t('변경 후', 'After', '変更後'))}</div>
+ <div class="wbRow">${btn('Auto', t('추천 위치', 'Suggested', 'おすすめ'))}${btn('Undo', t('되돌리기', 'Undo', '元に戻す'))}${btn('Focus', '')}</div>
+ <h3>${t('다른 시설로 바꾸기', 'Try something else', 'ほかの施設に変える')}</h3>
  <div id="imModes">${titles.map((s, i) => btn(i, s)).join('')}</div>
- <select id="imOld" aria-label="${t('이전할 정류장', 'Stop to move')}"></select>
- <div class="wbRow">${btn('Before', t('현재', 'Before'))}${btn('After', t('변경 후', 'After'))}${btn('Auto', t('추천 위치', 'Suggest'))}</div>
- <section id="imResult" role="status"></section>
- <button id="imUndo">${t('이전 위치로', 'Undo placement')}</button>
- ${btn('Card', t('전후 비교 이미지 저장 ↓', 'Save comparison ↓'))}
- <p id="imHelp"></p><p id="imDetails"></p>
- <small>${t('독립 시안 · 대안 A/B에 저장되지 않습니다.', 'Separate preview · not saved in A/B.')}</small>`
+ ${btn('Card', t('전후 비교 이미지 저장', 'Save a comparison image', '前後の比較画像を保存'))}
+ <p id="imDetails"></p>`
   const mint = [0.02, 1, 0.68],
     red = [1, 0.13, 0.18]
   let model,
@@ -79,13 +111,18 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
     zoom = false,
     auto,
     previous
-  const m = (v) => Math.round(v).toLocaleString('en-US') + ' m'
-  function focus(on) {
+  const count = (v) => Math.round(v).toLocaleString('en-US')
+  const m = (v) => count(v) + ' m'
+  const signed = (sign, v) => (Math.round(v) ? sign : '') + m(v)
+  function closer(on) {
     zoom = on
     $('Focus').textContent = on
-      ? t('전체 보기', 'Overview')
-      : t('현장 확대', 'Close-up')
+      ? t('전체 보기', 'Overview', '全体を見る')
+      : t('가까이 보기', 'Close-up', '近くで見る')
     $('Focus').setAttribute('aria-pressed', on)
+  }
+  function focus(on) {
+    closer(on)
     cancelAnimationFrame(raf)
     const start = performance.now(),
       from = progress
@@ -102,32 +139,54 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
   function display() {
     $('Before').setAttribute('aria-pressed', before)
     $('After').setAttribute('aria-pressed', !before)
-    $('Undo').hidden = !previous
+    // The button keeps its place, so nothing below it moves after a tap.
+    $('Undo').disabled = !previous
     const r = result
-    $('Result').innerHTML =
-      `<b>${labels[mode]} · ${m(r.start)} → ${m(r.end)}</b><div><strong>＋ ${m(r.plus)}</strong> <em>− ${m(r.minus)}</em></div>${r.shops ? t('주변 상점 ', 'Nearby shops ') + r.shops.length : ''}`
-    if (r.local)
-      $('Result').append(
-        t('설치 지점 최대 수심 ', 'Local peak ') +
-          r.local.map((v) => v.toFixed(1)).join(' → ') +
-          ' cm',
-      )
-    $('Help').textContent =
-      (auto ? t('추천 시안 · ', 'Suggested · ') : '') +
-      t(
-        '모형을 눌러 위치 변경 · 민트 추가 / 빨강 감소',
-        'Tap model to relocate · mint gains / red losses',
-      )
-    $('Details').textContent = details[mode]
+    const row = (label, value, tone = '') =>
+      `<div${tone && ` class="${tone}"`}><span>${label}</span><b>${value}</b></div>`
+    // Nothing is served before a new facility of these two kinds.
+    const fresh = mode === 2 || mode === 5
+    const sum = whole(r)
+    $('Result').innerHTML = [
+      r.local &&
+        row(
+          t('이곳의 가장 깊은 물', 'Deepest water here', 'この場所の最大の水深'),
+          r.local.map((v) => v.toFixed(1)).join(' → ') + ' cm',
+        ),
+      row(
+        labels[mode],
+        count(sum.start) + ' → ' + m(sum.end),
+        fresh ? 'gain' : 'kept',
+      ),
+      !fresh && row(t('늘어난 길', 'Gained', '増えた道'), m(sum.plus), 'gain'),
+      mode === 1 &&
+        row(t('줄어든 길', 'Lost', '減った道'), m(sum.minus), 'loss'),
+      r.shops &&
+        row(t('주변 상점', 'Nearby shops', '近くの店'), r.shops.length),
+      rest[mode] && row(rest[mode][1], '', rest[mode][0]),
+    ]
+      .filter(Boolean)
+      .join('')
+    $('Help').textContent = auto
+      ? t(
+          '지금은 모형이 추천한 자리입니다. 지도의 다른 곳을 누르면 옮겨집니다.',
+          'This is the spot the model suggests. Tap elsewhere on the map to move it.',
+          '今はモデルがすすめる場所です。地図の別の場所を押すと移ります。',
+        )
+      : t(
+          '누른 자리로 옮겼습니다. 다시 눌러 다른 자리와 비교해 보세요.',
+          'Moved to where you tapped. Tap again to compare another spot.',
+          '押した場所に移しました。もう一度押して別の場所と比べてください。',
+        )
     paint()
   }
   function choose(i) {
     cancelAnimationFrame(raf)
     progress = 0
-    zoom = false
-    $('Focus').textContent = t('현장 확대', 'Close-up')
-    $('Focus').setAttribute('aria-pressed', false)
+    closer(false)
     mode = i
+    $('Title').textContent = prompts[i]
+    $('Details').textContent = details[i]
     before = false
     previous = null
     auto = true
@@ -147,10 +206,6 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
     ui.classList.remove('impactMode')
   }
   titles.forEach((_, i) => ($(i).onclick = () => choose(i)))
-  $('Back').onclick = () => {
-    close()
-    paint()
-  }
   $('Card').onclick = () => {
     const prior = before
     const paper = document.createElement('canvas')
@@ -181,7 +236,9 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
         const x = 40 + 870 * i
         ctx.drawImage(capture(true), x, 126, 850, 850)
         text(
-          (i ? t('변경 후', 'After') : t('현재', 'Before')) +
+          (i
+            ? t('변경 후', 'After', '変更後')
+            : t('변경 전', 'Before', '変更前')) +
             '     ' +
             labels[mode] +
             '   ' +
@@ -195,12 +252,21 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
       before = prior
       paint()
     }
-    text($('Result').innerText.replaceAll('\n', '     '), 40, 1030, 31)
+    text(
+      Array.from($('Result').children)
+        .filter((row) => row.lastChild.textContent)
+        .map((row) => [...row.children].map((c) => c.textContent).join(' '))
+        .join('     '),
+      40,
+      1030,
+      31,
+    )
     text(
       mode === 1
         ? t(
-            '정류장 1곳 이전 · 모든 버스 정류장 직선 150m 이내 보행로 길이 · 민트 추가 / 빨강 감소',
-            'Move one stop · paths within 150 m of any bus stop · mint gains / red losses',
+            '정류장 1곳 이전 · 모든 버스 정류장에서 직선 150 m 안의 길 · 민트는 늘어난 길, 빨강은 줄어든 길',
+            'Move one stop · paths within 150 m of any bus stop · mint gained, red lost',
+            '停留所1か所を移動 · すべての停留所から直線150 m以内の道 · 緑は増えた道、赤は減った道',
           )
         : details[mode],
       40,
@@ -250,7 +316,11 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
     const q = mode === 4 || mode < 2 ? p : snap(model.points, p).node
     const next = model.test(mode, q, model.stops[$('Old').selectedIndex])
     if (!next) {
-      $('Help').textContent = t('수면 밖의 지점을 선택하세요.', 'Choose land.')
+      $('Help').textContent = t(
+        '물 위에는 놓을 수 없습니다. 땅을 눌러 주세요.',
+        'It cannot stand on water. Tap a spot on land.',
+        '水の上には置けません。陸地を押してください。',
+      )
       return
     }
     previous = { result, auto }
@@ -376,19 +446,25 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
         ctx.fillStyle = g
         ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius)
       }
-      if (r.old) tag(r.old, t('기존', 'Old') + ' −' + m(r.minus), '#ff98a3', 45)
+      if (r.old)
+        tag(
+          r.old,
+          t('기존', 'Old', '前の場所') + ' ' + signed('−', r.minus),
+          '#ff98a3',
+          45,
+        )
       tag(
         r.site,
         r.local
           ? r.local.map((v) => v.toFixed(1)).join(' → ') + ' cm'
-          : titles[mode] + ' +' + m(r.plus),
+          : titles[mode] + ' ' + signed('+', r.plus),
         '#74ffcf',
         -48,
       )
     } else
       tag(
         r.old || r.site,
-        t('현재', 'Before') + ' · ' + m(r.start),
+        t('변경 전', 'Before', '変更前') + ' · ' + m(r.start),
         '#bbdeff',
         -46,
       )
@@ -402,7 +478,9 @@ export function impactPanel(ui, cam, paint, t, capture, name) {
       return mode === 5 ? 22 : 14
     },
     get focus() {
-      return model ? { ...result.site, progress } : null
+      if (!model) return null
+      const lift = Math.max(0, panel.offsetHeight - 90) / ui.clientHeight
+      return { ...result.site, progress, zoom: 0.8 - 0.3 * progress, lift }
     },
     pointer,
     overlay,

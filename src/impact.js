@@ -35,6 +35,11 @@ export function changes(points, before, after) {
     end: start + plus - minus,
   }
 }
+// Whole metres that still add up: start + gained - lost gives the end shown.
+export function whole({ start, plus, minus = 0 }) {
+  const [a, b, c] = [start, plus, minus].map(Math.round)
+  return { start: a, plus: b, minus: c, end: a + b - c }
+}
 export function projectStop(p, segments) {
   let best,
     gap = Infinity

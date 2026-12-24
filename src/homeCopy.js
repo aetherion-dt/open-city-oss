@@ -25,6 +25,7 @@ export const copy = {
       '그늘막, 저류조, 버스 노선, 입장 시간을 바꾸기 전과 후를 3D 거리와 지도에서 비교합니다. 서울, 도쿄, 뉴욕, 싱가포르의 지도로 계산한 시뮬레이션입니다.',
     what:
       '거리에 그늘막을 놓거나 버스 노선을 바꾸면 무엇이 달라질까요? 바꾸기 전과 후를 3D 거리와 지도에서 비교해 보세요.',
+    back: '← 처음으로',
     ask: '무엇을 바꿔 볼까요?',
     place: '동네',
     way: '보는 방법',
@@ -150,6 +151,7 @@ export const copy = {
       'Compare 3D streets and maps before and after adding a canopy, a storage tank, a new bus route or staggered arrivals. Simulated on maps of Seoul, Tokyo, New York and Singapore.',
     what:
       'What changes when a street gets a canopy or a bus takes another route? Compare before and after, on a 3D street and on the map.',
+    back: '← Home',
     ask: 'What would you like to change?',
     place: 'District',
     way: 'How to watch',
@@ -275,6 +277,7 @@ export const copy = {
       '日よけ、貯留槽、バス路線、入場時間を変える前と後を、3Dの通りと地図で比べます。ソウル、東京、ニューヨーク、シンガポールの地図で計算したシミュレーションです。',
     what:
       '通りに日よけを置いたり、バスの路線を変えたりすると、何が変わるでしょうか。変える前と後を、3Dの通りと地図で比べてみてください。',
+    back: '← 最初へ',
     ask: '何を変えてみますか？',
     place: '地区',
     way: '見かた',

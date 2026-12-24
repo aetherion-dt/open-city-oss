@@ -236,6 +236,7 @@ function say() {
     .querySelector('meta[name="description"]')
     .setAttribute('content', words.about)
   boot.lang = root.lang
+  document.querySelector('.hmBack').textContent = words.back
   for (const node of home.querySelectorAll('[data-say]'))
     node.textContent = words[node.dataset.say]
   district.setAttribute('aria-label', words.place)

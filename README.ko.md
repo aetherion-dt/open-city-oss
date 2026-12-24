@@ -8,7 +8,7 @@
 
 [![두바이 도심을 배경으로 한 Open City 첫 화면](docs/images/open-city-ko.jpg)](https://city.atrn.ai/?lang=ko)
 
-[**폭염 가이드 시작 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/heat/guided) · 첫 화면에서 지역을 고르고 폭염, 침수, 버스 노선, 행사 인파 중 하나를 선택하세요. **가이드 체험**은 직접 단계를 넘기며 조건을 바꿀 수 있습니다. **자동 시연**은 약 22초 후 결과에서 멈춥니다. **전문가 모드**는 정책 실험실로 연결됩니다.
+[**폭염 가이드 시작 ▶**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/guide/heat/guided) · 첫 화면에서 지역을 고르고 폭염, 침수, 버스 노선, 행사 인파 중 하나를 선택하세요. **직접 넘기기**는 직접 단계를 넘기며 조건을 바꿀 수 있습니다. **자동 재생**은 약 22초 후 결과에서 멈춥니다. 첫 화면 아래 **직접 배치하기**에서 정책 실험실을 열 수 있습니다.
 
 ![그늘막을 설치하기 전 잠실 거리 체험](docs/images/tour-ko.jpg)
 

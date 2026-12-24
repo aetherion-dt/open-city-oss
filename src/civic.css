@@ -22,14 +22,14 @@
 }
 #civic :is(button, input, select) {
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   min-width: 0;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 10px;
   color: inherit;
   padding: 0 11px;
-  height: 37px;
+  height: 40px;
 }
 #civic button:hover {
   border-color: var(--accent);
@@ -62,8 +62,35 @@
   font-size: 12px;
   color: var(--sub);
 }
+.cvHead .cvWide {
+  font-size: inherit;
+  color: inherit;
+}
 #cvCity {
   margin-left: auto;
+}
+#civic summary {
+  padding: 11px 0;
+  cursor: pointer;
+}
+#civic .cvHome,
+#civic .cvLang {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  letter-spacing: 0;
+}
+#civic .cvHome {
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 14px;
+}
+#civic .cvHome:hover {
+  border-color: var(--accent);
 }
 #civic .themeSwitch span {
   display: none;
@@ -97,7 +124,7 @@
   bottom: 9px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 11px;
+  font-size: 12px;
   background: var(--panel);
   padding: 6px 10px;
   border-radius: 9px;
@@ -106,7 +133,7 @@
 #cvCredit {
   left: 10px;
   transform: none;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--sub);
 }
 #cvPanel {
@@ -230,9 +257,6 @@
     bottom: 39px;
     left: 0;
   }
-  #cvKey {
-    font-size: 10px;
-  }
 }
 @media (max-width: 800px) {
   #civic .cvHead {
@@ -270,14 +294,14 @@
     margin: 10px 0;
   }
   #cvCredit {
-    font-size: 8px;
+    font-size: 12px;
     left: 50%;
     transform: translateX(-50%);
     padding: 2px 6px;
     bottom: 35px;
   }
   #civic .cvBar > * {
-    height: 31px;
+    height: 40px;
   }
 }
 @media print {
@@ -339,8 +363,8 @@
   gap: 4px;
 }
 #civic .cvZoom button {
-  width: 33px;
-  height: 33px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   font-size: 17px;
 }
@@ -352,16 +376,20 @@
 @media (max-width: 800px) {
   .cvZoom {
     right: 4px;
-    top: 52px;
+    top: 56px;
   }
   #civic #cvBefore {
     left: 4px;
-    top: 52px;
-    font-size: 11px;
-    height: 29px;
+    top: 56px;
+    font-size: 12px;
+    height: 40px;
   }
   #cvCredit {
     bottom: 31px;
+  }
+  #cvKey {
+    bottom: 4px;
+    padding: 4px 10px;
   }
 }
 .htTools {
@@ -393,6 +421,9 @@
 }
 #htResult b {
   color: var(--accent);
+}
+[data-theme='light'] #htResult b {
+  color: #007064;
 }
 #htWeather {
   font-size: 12px;
@@ -536,8 +567,8 @@
   text-align: left;
 }
 #civic #cvOverview {
-  font-size: 12px;
-  height: 32px;
+  font-size: 14px;
+  height: 40px;
 }
 #cvBrief {
   --highlight: var(--accent);
@@ -641,16 +672,38 @@
 @media (max-width: 800px) {
   #civic .cvHead {
     letter-spacing: 0;
-    font-size: 11px;
+    font-size: 13px;
     gap: 5px;
   }
   #civic .cvHead select {
-    max-width: 32%;
-    font-size: 11px;
+    flex: 1;
+    max-width: none;
+    font-size: 13px;
   }
+  #civic .cvHome {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .cvHead .cvWide {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  /* The theme can be switched on the first screen. */
+  #civic .cvHead .themeSwitch {
+    display: none;
+  }
+  #cvKey {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 800px) {
   #civic #cvOverview {
     padding: 0 7px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .brMeta {
     margin: 13px 0 6px;
@@ -806,7 +859,7 @@
 }
 @media (max-width: 630px) {
   #civic #cvPanel .cvTabs button {
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 #nbImpact:not(:empty) {
@@ -918,7 +971,7 @@
   color: white;
   border-radius: 12px;
   font-size: 13px;
-  min-height: 38px;
+  min-height: 40px;
 }
 #cc [hidden] {
   display: none !important;
@@ -1005,7 +1058,7 @@
   letter-spacing: 0;
 }
 .ccCredit {
-  font-size: 10px;
+  font-size: 12px;
   position: absolute;
   bottom: 9px;
   left: 50%;
@@ -1016,7 +1069,7 @@
 @media (max-width: 690px) {
   #civic #cvFilm {
     padding: 0 5px;
-    font-size: 11px;
+    font-size: 13px;
   }
   #civic .cvHead select {
     max-width: 27%;
@@ -1043,11 +1096,11 @@
   #cc :is(button, select) {
     padding: 0 7px;
     font-size: 12px;
-    min-height: 33px;
-    height: 33px;
+    min-height: 40px;
+    height: 40px;
   }
   #ccNote {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.3;
   }
 }
@@ -1059,7 +1112,7 @@
     width: 56vw;
   }
   #cc :is(button, select) {
-    font-size: 11px;
+    font-size: 12px;
     padding: 0 4px;
   }
   #cc .ccReview {
@@ -1090,7 +1143,7 @@
     flex-basis: auto;
   }
   #cc .ccTop {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 #ccLooks {
@@ -1131,7 +1184,7 @@
 }
 @media (max-width: 520px) {
   #cc #ccLooks button {
-    font-size: 11px;
+    font-size: 12px;
     height: 44px;
     flex-direction: column;
     gap: 2px;
@@ -1156,7 +1209,7 @@
     flex-direction: column;
     gap: 3px;
     min-height: 46px;
-    font-size: 11px;
+    font-size: 12px;
   }
   #cc.tabletop .ccDock button {
     padding: 0 3px;
@@ -1258,7 +1311,7 @@
     font-size: 14px;
   }
   #cc.policy #ccHint {
-    font-size: 11px;
+    font-size: 12px;
     margin-top: 3px;
   }
   #ccPlan {
@@ -1289,7 +1342,7 @@
 }
 @media (max-width: 690px) {
   #ccLocal {
-    font-size: 11px;
+    font-size: 12px;
     padding-top: 4px;
     margin-top: 4px;
   }
@@ -1399,7 +1452,7 @@
 #cc #wbBudget {
   margin-left: auto;
   padding: 0 6px;
-  min-height: 28px;
+  min-height: 40px;
 }
 #wbSpend {
   font-size: 13px;
@@ -1417,7 +1470,7 @@
 }
 #cc #wb button {
   padding: 0 8px;
-  min-height: 34px;
+  min-height: 40px;
   font-size: 13px;
 }
 #cc #wb button[aria-pressed='true'] b {
@@ -1517,7 +1570,7 @@
     grid-template-columns: repeat(4, 1fr);
   }
   #cc #wb button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 0 4px;
   }
   #wbTools b {
@@ -1536,7 +1589,7 @@
     margin-right: 92px;
   }
   #wbLegend {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 @media (max-width: 660px) {
@@ -1549,7 +1602,7 @@
     margin-inline: 6px;
   }
   #cc .ccTop button {
-    font-size: 11px;
+    font-size: 12px;
     padding-inline: 5px;
   }
   #wbSpend {
@@ -1583,7 +1636,7 @@
 }
 #cc #wbWeather {
   width: 100%;
-  min-height: 30px;
+  min-height: 40px;
   margin-bottom: 6px;
   font-weight: 600;
   color: #acffe8;
@@ -1635,8 +1688,8 @@
     padding: 6px;
   }
   #cc #wbWeather {
-    height: 28px;
-    min-height: 28px;
+    height: 40px;
+    min-height: 40px;
   }
   #wbLegend {
     padding-top: 3px;
@@ -1670,7 +1723,7 @@
 }
 @media (max-width: 660px) {
   #wbPair figcaption {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 #wbReview {
@@ -1815,7 +1868,7 @@
 }
 #cc #wb .portfolio button {
   padding: 4px;
-  min-height: 34px;
+  min-height: 40px;
 }
 #pfBudget {
   display: flex;
@@ -1912,7 +1965,7 @@
   align-items: center;
   gap: 3px;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
 }
 #pfZones meter {
   width: 24%;
@@ -1950,7 +2003,7 @@
 }
 #cc #wb .advice button {
   padding: 5px 7px;
-  min-height: 36px;
+  min-height: 40px;
   flex: 1;
 }
 #pfFindings {
@@ -2025,7 +2078,7 @@
     font-size: 13px;
   }
   #pfPair figcaption {
-    font-size: 10px;
+    font-size: 12px;
   }
   #pfFindings {
     padding: 9px;
@@ -2063,7 +2116,7 @@
 }
 @media (max-width: 720px) {
   #pfPair figure strong {
-    font-size: 11px;
+    font-size: 12px;
   }
   #pfPair figure + figure {
     padding-left: 3px;
@@ -2096,12 +2149,12 @@
   }
   #pfPair b,
   #pfPair figcaption {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 @media (max-width: 720px) {
   #cc #pfPair button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 4px 9px;
   }
   #pfPair {
@@ -2284,7 +2337,7 @@
   padding: 7px;
   border-radius: 14px;
   border: 1px solid #ffffff40;
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
   pointer-events: none;
 }
@@ -2298,7 +2351,7 @@
   #wb .missionMap {
     top: 9px;
     right: 9px;
-    font-size: 10px;
+    font-size: 12px;
   }
   #wb .missionMap canvas {
     width: 90px;
@@ -2611,7 +2664,7 @@
   font-size: 13px;
 }
 .brDiagnosis small {
-  font-size: 11px;
+  font-size: 12px;
   margin: 3px 0;
 }
 #civic #cvBrief .brDiagnosis button {
@@ -2620,7 +2673,7 @@
   font-size: 12px;
   margin: 2px 0;
   height: auto;
-  min-height: 32px;
+  min-height: 40px;
 }
 #civic #cvBrief .brDiagnosis button[aria-pressed='true'] {
   background: #ffdf77;
@@ -2643,7 +2696,7 @@
 #civic #cvBrief .screeningTour button {
   text-align: center;
   padding: 5px;
-  min-height: 36px;
+  min-height: 40px;
 }
 #civic #cvBrief #screenPlay {
   background: #9deeda;
@@ -2678,8 +2731,8 @@
   padding: 4px 1px;
   text-align: center;
   white-space: normal;
-  font-size: 11px;
-  min-height: 34px;
+  font-size: 12px;
+  min-height: 40px;
 }
 #civic #cvBrief .cellTrial button[aria-pressed='true'] {
   background: #99f4d7;
@@ -2692,7 +2745,7 @@
   font-size: 12px;
 }
 #cvBrief .cellTrial small {
-  font-size: 11px;
+  font-size: 12px;
 }
 #civic.roleMode {
   --bg: #eff5f7;
@@ -2865,7 +2918,7 @@
 }
 #civic #rrSeek {
   width: 100%;
-  height: 36px;
+  height: 40px;
   accent-color: #105ac1;
   padding: 0;
 }
@@ -2961,10 +3014,10 @@
     margin: 5px 0;
   }
   #civic #roleReview #rrSeek {
-    height: 28px;
+    height: 40px;
   }
   #civic.roleMode #cvScenario {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 

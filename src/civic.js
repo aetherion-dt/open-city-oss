@@ -106,7 +106,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
   const today = new Intl.DateTimeFormat('sv-SE', {
     timeZone: region.zone,
   }).format(new Date())
-  root.innerHTML = `<div class="cvHead"><a href="#">◈　OPEN CITY</a><button id="cvOverview">${t('도시 요약', 'Overview')}</button><button id="cvFilm">3D ▶</button><select id="cvCity"  aria-label="District">${Object.entries(
+  root.innerHTML = `<div class="cvHead"><a class="cvHome" href="#">${t('← 처음으로', '← Home', '← 最初へ')}</a><button id="cvOverview">${t('<span class="cvWide">도시&nbsp;</span>요약', 'Overview', '概要')}</button><button id="cvFilm">3D ▶</button><select id="cvCity"  aria-label="District">${Object.entries(
     names,
   )
     .map(([k, n]) => '<option value="' + k + '">' + n + '</option>')
@@ -116,7 +116,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
  <div class="cvLayout"><div id="cvStage">
  <canvas id="cvMap" aria-label="${t('보행로와 시설 지도', 'Walks and amenities')}"></canvas>
  <div class="cvBar"><select id="cvMetric" aria-label="Layer"><option value="shade">${t('보행로 그늘', 'Path shade')}</option><option value="transit">${t('교통 접근성', 'Transit access')}</option><option value="public">${t('편의 접근성', 'Amenity access')}</option><option value="cool">${t('가상 쉼터', 'Trial centers')}</option></select><button id="cvGrid" aria-pressed="true">${t('50m 격자', '50 m grid')}</button><button id="cvVolume">3D</button></div>
- <div id="cvScenario"></div><div class="cvZoom"><button id="cvPlus" aria-label="Zoom in">＋</button><button id="cvMinus" aria-label="Zoom out">−</button><button id="cvFit" aria-label="Fit">⌂</button></div><button id="cvBefore"></button><div id="cvKey"></div><a id="cvCredit" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></div>
+ <div id="cvScenario"></div><div class="cvZoom"><button id="cvPlus" aria-label="${t('확대', 'Zoom in', '拡大')}">＋</button><button id="cvMinus" aria-label="${t('축소', 'Zoom out', '縮小')}">−</button><button id="cvFit" aria-label="${t('전체 보기', 'Fit', '全体を見る')}">⌂</button></div><button id="cvBefore"></button><div id="cvKey"></div><a id="cvCredit" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></div>
  <div id="cvPanel"><div id="cvBrief" hidden></div>
  <div class="cvTabs"><button id="cvDiscover">${t('동네', 'Local')}</button><button id="cvExplore" >${t('시민 탐색', 'Explore')}</button><button id="cvPolicy">${t('정책 실험', 'Policy lab')}</button><button id="cvSun">${t('폭염', 'Heat')}</button><button id="cvRain">${t('침수', 'Flood')}</button></div>
  <div id="cvLocal" hidden></div><button id="cvNext" hidden></button><div id="cvHeat"></div><h2 id="cvTitle"></h2><div id="cvStats"></div>
@@ -301,13 +301,20 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       h = stage.clientHeight,
       dpr = Math.min(2, devicePixelRatio)
     if (!w || !h) return
-    const base = Math.min((w - 22) / width, (h - 122) / width)
+    // Only leave room for what is laid over the map: a chip or the layer bar
+    // on top, the legend below and, on phones, the zoom buttons on the right.
+    const phone = w < 480,
+      top = workspace || (role && !heat.flood) ? 14 : 56,
+      high = h - top - 61,
+      side = phone ? 37 : 0,
+      base = Math.min(w - 22 - side, high) / width
     scale = base * zoom
     const clamp = (f, l) =>
       Math.sign(f) *
       Math.min(Math.abs(f) * scale, Math.max(0, (width * scale - l) / 2))
-    cx = w / 2 - clamp(focus.x, w - 22)
-    cy = h / 2 - clamp(focus.z, h - 122)
+    cx =
+      (w - side * Math.max(0, 1 - (zoom - 1) * 2)) / 2 - clamp(focus.x, w - 22)
+    cy = top + high / 2 - clamp(focus.z, high)
     root.querySelector('.cvZoom').hidden = volume
     $('Before').hidden = volume || !sites.length || !policy
     $('Before').textContent = before
@@ -321,7 +328,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     const light = !!workspace || isLight(),
       mint = light ? '#007e70' : '#58f6cf',
-      hot = weather() === 'heat' ? '#ff6454' : light ? '#c45a17' : '#ffad67'
+      hot = weather() === 'heat' ? '#ff6454' : light ? '#b04d10' : '#ffad67'
     const c = coord(-width / 2, -width / 2),
       size = width * scale
     function circle(x, y, r, color, border) {
@@ -380,7 +387,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     }
     g.save()
     g.beginPath()
-    g.rect(8, workspace ? 8 : 55, w - 16, h - (workspace ? 62 : 110))
+    g.rect(8, top - 6, w - 16, high + 12)
     g.clip()
     g.beginPath()
     g.rect(...c, size, size)
@@ -596,8 +603,9 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       bottom = h - 51
     g.fillStyle = ink
     g.fillRect(left, bottom, bar * scale, 2)
-    label(bar + ' m', left + (bar * scale) / 2, bottom + 9, ink, 10)
-    label('↑ N', Math.min(w - 18, c[0] + size - 13), bottom + 9, ink)
+    label(bar + ' m', left + (bar * scale) / 2, bottom + 10, ink, 12)
+    if (phone) label('↑ N', w - 24, 206, ink, 12)
+    else label('↑ N', Math.min(w - 18, c[0] + size - 13), bottom + 9, ink)
     if (local) {
       $('Key').textContent = district.legend()
       return

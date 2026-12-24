@@ -195,12 +195,12 @@
     height: var(--split);
   }
   .ends {
-    bottom: 64px;
+    bottom: 88px;
     left: 12px;
     right: 12px;
   }
   .ends b {
-    font-size: 10px;
+    font-size: 12px;
     padding: 4px 9px;
   }
   .floorStudy #sceneInfo {

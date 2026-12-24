@@ -121,7 +121,7 @@
 .alignCredit {
   color: var(--ink);
   text-align: center;
-  font: 11px/1.6 system-ui;
+  font: 12px/1.6 system-ui;
 }
 .alignCredit a {
   text-decoration: underline;
@@ -132,7 +132,7 @@
 }
 #alignment .alignData small {
   color: var(--check);
-  font: 650 11px system-ui;
+  font: 650 12px system-ui;
   letter-spacing: 0.13em;
 }
 #alignment h2 {
@@ -183,7 +183,7 @@
   letter-spacing: -0.03em;
 }
 .alignMetrics em {
-  font: 500 11px system-ui;
+  font: 500 12px system-ui;
   letter-spacing: 0;
 }
 #checkBar {
@@ -231,7 +231,7 @@
     padding: 6px 10px 6px 18px;
   }
   .alignHead span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .alignMetrics {
     grid-template-columns: repeat(4, 1fr);
@@ -247,17 +247,17 @@
   }
   .alignMetrics span:after {
     content: ' · px';
-    font-size: 9px;
+    font-size: 12px;
   }
   .alignMetrics span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .alignBlend button {
     font-size: 12px;
     padding: 0 8px;
   }
   .alignCredit {
-    font-size: 10px;
+    font-size: 12px;
   }
   #checkImage {
     max-height: 45dvh;
@@ -268,8 +268,8 @@
 }
 @media (max-width: 630px) {
   #verifyDubai {
-    height: 28px;
-    font-size: 10px;
+    height: 40px;
+    font-size: 12px;
     padding: 0 6px;
   }
   #lab .takeLine:has(#takeCheck:not([hidden])) {
@@ -303,7 +303,7 @@
   border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 0 5px;
-  height: 30px;
+  height: 40px;
 }
 #alignment .checkInspect button[aria-pressed='true'] {
   background: var(--fog);
@@ -418,7 +418,7 @@
     max-height: 45dvh;
   }
   #checkChange {
-    font-size: 11px;
+    font-size: 12px;
   }
   #alignment #checkFly {
     font-size: 12px;

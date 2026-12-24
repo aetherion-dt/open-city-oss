@@ -7,13 +7,13 @@
 #cities .language {
   float: right;
   margin: 1px 0 0 8px;
-  height: 32px;
+  height: 40px;
   background: #80aabd21;
 }
 #lab #labTools .language {
   padding: 0 10px;
   border-radius: 20px;
-  height: 33px;
+  height: 40px;
 }
 .brand:hover {
   text-decoration: none;
@@ -126,8 +126,8 @@
   background: var(--hm-sheet);
   border-bottom: 1px solid var(--hm-line);
 }
-#journey:not(.landing) .hmSite,
-#journey.landing :is(.series, .sep, .labLink, #compare, #explore) {
+#journey:not(.landing) .right .hmSite,
+#journey.landing :is(.hmBack, .series, .sep, .labLink, #compare, #explore) {
   display: none;
 }
 #journey.landing .brand {
@@ -146,6 +146,7 @@
   gap: 6px;
   margin: 0 0 0 auto;
 }
+#journey .hmBack,
 #journey .right .hmSite,
 #homeLanguage {
   font: 600 14px system-ui;
@@ -159,6 +160,7 @@
   padding: 0 10px;
   white-space: nowrap;
 }
+#journey .hmBack,
 #homeLanguage {
   padding: 0 8px;
   background: #0f2738;
@@ -166,6 +168,20 @@
   border: 1px solid #ffffff3d;
   cursor: pointer;
 }
+#journey .hmBack {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  text-shadow: none;
+}
+#journey .hmBack + .brand {
+  margin-left: 14px;
+}
+#journey.landing .hmBack + .brand {
+  margin-left: 0;
+}
+[data-theme='light'] #journey .hmBack,
 [data-theme='light'] #homeLanguage {
   background: #fff;
   color: #12303f;
@@ -615,6 +631,25 @@
 @media (max-width: 359px) {
   .hmSite + .hmSite {
     display: none !important;
+  }
+}
+/* On the photo film the way home stays; other places are listed there. */
+@media (max-width: 1030px) {
+  #journey:not(.landing) .brand {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  #journey:not(.landing) .right {
+    margin: 0 0 0 auto;
+  }
+  #journey:not(.landing) .right .labLink {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  #journey:not(.landing) #homeLanguage {
+    display: none;
   }
 }
 

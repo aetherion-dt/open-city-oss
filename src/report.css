@@ -6,6 +6,9 @@
   height: 42px;
   margin: 0 0 12px;
 }
+[data-theme='light'] #lab #floorReport {
+  color: #fff;
+}
 #reportPreview {
   position: fixed;
   inset: 0;

@@ -46,15 +46,40 @@
   z-index: 4;
 }
 #labHome {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  letter-spacing: 2.5px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-#labHome svg {
-  color: var(--mint);
+#labHome:hover {
+  border-color: var(--mint);
+}
+#labTools a {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  #lab #labTools .themeSwitch {
+    width: 40px;
+    padding: 0;
+  }
+  #lab #labTools .themeSwitch span {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  /* The photo tour is also listed on the first screen. */
+  #labTools #back {
+    display: none;
+  }
 }
 #labTabs {
   display: flex;
@@ -64,7 +89,7 @@
 }
 #labTabs i {
   font:
-    11px ui-monospace,
+    12px ui-monospace,
     monospace;
   margin-right: 8px;
   opacity: 0.67;
@@ -90,7 +115,7 @@
 #work small,
 #sceneInfo small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.8px;
   color: var(--mint);
   font-weight: 600;
@@ -190,7 +215,7 @@
 #lab .dirs button {
   font-size: 12px;
   padding: 0;
-  height: 31px;
+  height: 40px;
 }
 #lab .full {
   display: block;
@@ -328,7 +353,7 @@
 #labCredit {
   bottom: 10px;
   left: 32px;
-  font-size: 10px;
+  font-size: 12px;
   text-shadow: 0 1px 4px #000;
   color: #ddd;
 }
@@ -356,7 +381,7 @@
   display: flex;
   justify-content: space-between;
   color: #9fb3c5;
-  font-size: 11px;
+  font-size: 12px;
   margin: 5px 0 10px;
 }
 .seriesKey b {
@@ -398,9 +423,6 @@
     font-size: 13px;
     flex: 1;
   }
-  #labHome {
-    font-size: 12px;
-  }
   #work {
     top: calc(var(--bar) + var(--split));
     width: 100%;
@@ -420,25 +442,28 @@
   }
   #sceneInfo span,
   #sceneInfo small {
-    font-size: 10px;
+    font-size: 12px;
   }
   #sceneFoot {
-    top: calc(var(--bar) + var(--split) - 54px);
+    top: calc(var(--bar) + var(--split) - 78px);
     bottom: auto;
     left: 10px;
     right: 10px;
   }
   #sceneFoot span,
   #lab #recenter {
-    font-size: 10px;
+    font-size: 12px;
     padding: 6px 9px;
-    height: 30px;
+    height: 40px;
   }
   #labCredit {
     left: 14px;
-    top: calc(var(--bar) + var(--split) - 17px);
+    right: 14px;
+    top: calc(var(--bar) + var(--split) - 3px);
     bottom: auto;
-    font-size: 9px;
+    transform: translateY(-100%);
+    font-size: 12px;
+    line-height: 1.3;
   }
   #work h3 {
     font-size: 20px;
@@ -451,7 +476,7 @@
 @media (max-width: 690px) {
   .labLink {
     padding: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
   #journey .brand,
   #ui .brand {
@@ -469,7 +494,7 @@
   #journey #photo,
   #journey #compare,
   #journey #explore {
-    font-size: 11px;
+    font-size: 12px;
     padding: 0 8px;
   }
 }
@@ -499,7 +524,7 @@
   border-radius: 20px;
   background: transparent;
   padding: 0 12px;
-  height: 32px;
+  height: 40px;
   color: #f2faff;
 }
 #lab #weather button.active {
@@ -534,14 +559,14 @@
     right: 7px;
   }
   #lab #weather button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 0 7px;
-    height: 26px;
+    height: 40px;
   }
   #sceneInfo {
     max-width: 45vw;
   }
   #labCredit {
-    font-size: 8px;
+    font-size: 12px;
   }
 }

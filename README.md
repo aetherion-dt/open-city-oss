@@ -8,7 +8,7 @@ Explore public services, compare shade proposals and fly from a photograph into 
 
 [![Open City at sunset over Downtown Dubai](docs/images/open-city.jpg)](https://city.atrn.ai/?lang=en)
 
-[**Start a guided walk ▶**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide/heat/guided) · Choose a district and explore heat, flooding, bus access or event arrivals. **Guided tour** waits for your input. **Auto play** runs for about 22 seconds and pauses at the results. **Expert tools** opens the policy studio. [Tour controls and export](docs/cinema.md#scenario-tours)
+[**Start a guided walk ▶**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide/heat/guided) · Choose a district and explore heat, flooding, bus access or event arrivals. **Step by step** waits for your input. **Auto play** runs for about 22 seconds and pauses at the results. **Place things yourself** on the first screen leads to the policy studio. [Tour controls and export](docs/cinema.md#scenario-tours)
 
 [**Design a district ▶**](https://city.atrn.ai/?lang=en#lab/7/12/nyc/cinema/studio/guide/district) · Tap a bright path, choose **Tree** and press **Tree here**. Add a bench on another path to see newly served stretches in gold. Compare the street view or import local ballot files in **Votes & rank** to choose the next site. [Model assumptions](docs/cinema.md#district-planning)
 

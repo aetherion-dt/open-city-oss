@@ -37,6 +37,7 @@ import {
 } from './analysis'
 import { bimViewer } from './bim'
 import { energy } from './energy'
+import { words } from './locale.js'
 
 const $ = (id) => document.getElementById(id)
 const esc = (x) =>
@@ -222,7 +223,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     new T.MeshBasicMaterial({ color: 0xffb858, side: T.DoubleSide }),
   )
   scene.add(mass, dot, plate)
-  lab.innerHTML = `<div id="labTop"><a href="#" id="labHome"><svg width="32" height="25" viewBox="0 0 38 34" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 30 18 3l16 27H18l-4-7h12M9 30l9-15 2 3"/></svg>AETHERION</a>
+  lab.innerHTML = `<div id="labTop"><a href="#" id="labHome">${words('← 처음으로', '← Home', '← 最初へ')}</a>
  <div id="labTabs">${tabs.map((v, i) => `<button data-page="${pages[i]}"><i>0${i + 1}</i>${v}</button>`).join('')}</div><div id="labTools"><button class="language" type="button">EN</button><button type="button" class="themeSwitch"></button><a href="#atlas" id="openAtlas">도시 선택</a><a href="#dubai" id="back">실사 투어 ↗</a></div></div>
  <div id="work"><div id="context"></div><div id="panel"></div></div>
  <div id="sceneInfo"></div><div id="weather"><button data-sky="0">낮</button><button data-sky="1">노을</button><button data-sky="2">야경</button><button id="orbit">↻ 비행</button></div><div id="sceneFoot"><span id="legend"></span>${btn('recenter', '⌖ &nbsp;시점 초기화')}</div>

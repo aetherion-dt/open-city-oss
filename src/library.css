@@ -57,7 +57,7 @@
   letter-spacing: -0.04em;
 }
 #library small {
-  font: 650 11px system-ui;
+  font: 650 12px system-ui;
   color: var(--focus);
   letter-spacing: 0.15em;
 }
@@ -102,7 +102,7 @@
 }
 #library select {
   max-width: 68%;
-  height: 34px;
+  height: 40px;
 }
 #library #savePlace button {
   background: #82e3cd;

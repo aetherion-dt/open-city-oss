@@ -83,7 +83,7 @@ body #multiView {
   padding: 14px 22px;
 }
 .mvTop span {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   color: var(--mv-mint);
   font-weight: 650;
@@ -195,7 +195,7 @@ body #multiView {
   background: #83ead7;
   color: #082637;
   padding: 5px;
-  width: 38px;
+  width: 40px;
 }
 .mvControls output {
   min-width: 36px;
@@ -203,7 +203,7 @@ body #multiView {
 .mvFooter {
   display: block;
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 18px;
   padding: 4px 13px;
   margin-top: 9px;
@@ -224,7 +224,7 @@ body #multiView {
     padding: 10px;
   }
   .mvTop span {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 0.075em;
   }
   .mvActions {
@@ -236,7 +236,7 @@ body #multiView {
   #multiView button {
     padding: 5px 8px;
     font-size: 12px;
-    min-height: 30px;
+    min-height: 40px;
     height: auto;
   }
   #multiView #mvClose {
@@ -251,7 +251,7 @@ body #multiView {
     height: 66px;
   }
   .mvCards span {
-    font-size: 11px;
+    font-size: 12px;
     padding: 15px 4px 5px;
   }
   .mvPanel {
@@ -263,14 +263,14 @@ body #multiView {
     margin-top: 8px;
   }
   #multiView .mvStats small {
-    font-size: 10px;
+    font-size: 12px;
     margin-bottom: 4px;
   }
   #mvNote {
-    font-size: 11px;
+    font-size: 12px;
   }
   .mvFooter {
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 @media (max-height: 500px) {
@@ -344,7 +344,7 @@ body.labMode:has(#multiView) #view {
     flex-basis: 45%;
   }
   #mvContours span {
-    font-size: 11px;
+    font-size: 12px;
     bottom: 6px;
   }
 }

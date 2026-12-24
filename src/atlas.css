@@ -27,7 +27,7 @@
 #cities small {
   letter-spacing: 2px;
   font-weight: 600;
-  font-size: 11px;
+  font-size: 12px;
 }
 #cities h2 {
   margin: 10px 0 20px;
@@ -117,12 +117,8 @@
   #labTools {
     gap: 9px;
   }
-  #labHome {
-    font-size: 0;
-    gap: 0;
-  }
   #cities small {
-    font-size: 9px;
+    letter-spacing: 1px;
   }
 }
 @media (max-width: 850px) {
@@ -136,6 +132,7 @@
 }
 #extract summary {
   cursor: pointer;
+  padding: 11px 0;
 }
 #extract input {
   max-width: 100%;
@@ -147,7 +144,7 @@
 #areaStatus:not(:empty) {
   padding-top: 12px;
 }
-@media (min-width: 360px) and (max-width: 850px) {
+@media (min-width: 521px) and (max-width: 850px) {
   #journey:not(.landing) .right:has(#photo[hidden]) .atlasLink {
     display: inline-block;
   }

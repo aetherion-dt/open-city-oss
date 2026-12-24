@@ -28,7 +28,7 @@ button {
     background 0.2s,
     color 0.2s;
   padding: 0 12px;
-  height: 36px;
+  height: 40px;
   letter-spacing: -0.02em;
 }
 button:hover {
@@ -121,13 +121,15 @@ header {
 .series,
 .tag,
 #coords,
-small,
 .meta {
   font:
-    11px 'SF Mono',
+    12px 'SF Mono',
     Menlo,
     monospace;
   letter-spacing: 1.55px;
+}
+small {
+  font-size: 12px;
 }
 .series {
   color: #fffc;
@@ -154,7 +156,7 @@ dialog,
 }
 #hide {
   font-size: 21px;
-  width: 38px;
+  width: 40px;
   padding: 0;
 }
 #headline {
@@ -164,7 +166,7 @@ dialog,
   transition: opacity 0.3s;
 }
 .tag {
-  font-size: 10px;
+  font-size: 12px;
   display: flex;
   gap: 9px;
   align-items: center;
@@ -190,7 +192,7 @@ h1 em {
   color: #ffdfb5;
 }
 #coords {
-  font-size: 10px;
+  font-size: 12px;
   color: #fffd;
 }
 #switch {
@@ -204,7 +206,7 @@ h1 em {
 }
 .btns button {
   color: #e0e8ed;
-  height: 29px;
+  height: 40px;
   border-radius: 8px;
 }
 .btns .on,
@@ -240,7 +242,7 @@ h1 em {
 }
 .zoom button {
   display: block;
-  width: 37px;
+  width: 40px;
   padding: 0;
   font: 20px Arial;
 }
@@ -263,7 +265,7 @@ nav {
 }
 #places button,
 #play {
-  height: 38px;
+  height: 40px;
   border-radius: 10px;
 }
 #play {
@@ -271,7 +273,7 @@ nav {
   font-weight: 650;
 }
 #play span {
-  font-size: 11px;
+  font-size: 12px;
 }
 #hint {
   text-align: center;
@@ -283,7 +285,7 @@ nav {
 .meta {
   justify-content: space-between;
   margin-top: 20px;
-  font-size: 10px;
+  font-size: 12px;
   color: #ebf0f6cf;
   letter-spacing: 0.6px;
 }
@@ -297,7 +299,7 @@ nav {
   background: #061423b0;
   box-shadow: 0 2px 14px #080f1f27;
   height: 25px;
-  font-size: 11px;
+  font-size: 12px;
   border: 1px solid #fff4;
   white-space: nowrap;
 }
@@ -338,7 +340,7 @@ dialog h2 {
 aside small,
 dialog small {
   color: var(--t);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 aside p,
@@ -411,7 +413,7 @@ dialog::backdrop {
     margin: 12px 0;
   }
   .tag {
-    font-size: 8px;
+    font-size: 12px;
   }
   #key {
     top: 114px;
@@ -432,17 +434,17 @@ dialog::backdrop {
   #places button {
     padding: 0 3px;
     font-size: 12px;
-    height: 31px;
+    height: 40px;
   }
   #play {
     width: 100%;
-    height: 30px;
+    height: 40px;
     border-bottom: 1px solid #fff2;
   }
   .meta {
     justify-content: center;
     margin-top: 11px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .zoom {
     bottom: 170px;
@@ -453,13 +455,13 @@ dialog::backdrop {
     padding: 14px 17px;
   }
   .pin {
-    font-size: 10px;
+    font-size: 12px;
   }
   aside h2 {
     font-size: 17px;
   }
   aside p {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 @media (max-height: 560px) {
@@ -529,7 +531,7 @@ aside {
   background: #09182cbd;
   border-radius: 24px;
   padding: 0 18px;
-  height: 39px;
+  height: 40px;
 }
 #journey #explore,
 #window {
@@ -577,6 +579,8 @@ aside {
   text-align: center;
 }
 #sceneLabel {
+  /* Stay beside the button that floats at the right. */
+  display: flow-root;
   font-size: 15px;
   font-weight: 550;
   letter-spacing: 0.02em;
@@ -595,8 +599,8 @@ aside {
 #toggle {
   background: var(--t);
   border-radius: 50%;
-  height: 35px;
-  width: 35px;
+  height: 40px;
+  width: 40px;
   color: #042130;
   font-size: 14px;
   padding: 0;
@@ -617,7 +621,7 @@ aside {
   text-align: right;
 }
 .attribution {
-  font-size: 11px;
+  font-size: 12px;
   color: #fffd;
   margin-top: 14px;
   line-height: 1.5;
@@ -628,17 +632,17 @@ aside {
   .right #info {
     padding: 0 9px;
     font-size: 12px;
-    height: 34px;
+    height: 40px;
   }
   .right {
     gap: 4px;
   }
   .brand {
     letter-spacing: 1px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .attribution {
-    font-size: 9px;
+    font-size: 12px;
     text-wrap: balance;
   }
   .rail {
@@ -650,7 +654,7 @@ aside {
     display: none;
   }
   #ui .brand {
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 #journey #photo {
@@ -689,7 +693,7 @@ aside {
 }
 #drop span,
 #upload .small {
-  font-size: 11px;
+  font-size: 12px;
   color: #bbcad5;
 }
 #sample {
@@ -713,7 +717,7 @@ aside {
   backdrop-filter: blur(16px);
 }
 #details {
-  font-size: 11px;
+  font-size: 12px;
   color: #ecf3fc;
 }
 #resetShot {
@@ -729,7 +733,7 @@ aside {
     gap: 0;
   }
   #journey .right button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 0 8px;
   }
   #estimate {
@@ -779,7 +783,7 @@ aside {
     height: 58px;
   }
   #details {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 

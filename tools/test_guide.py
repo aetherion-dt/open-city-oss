@@ -92,5 +92,6 @@ with sync_playwright() as p:
             snap("street-en")
         page.click("#wbHome")
         expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
+        expect(page.locator("#boot")).to_be_hidden(timeout=40000)
         assert not errors, errors
     browser.close()

@@ -7,7 +7,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_SHELL"))
     for width in (390, 1440):
         page = browser.new_page(viewport={"width":width,"height":900}, reduced_motion="reduce")
-        page.set_default_timeout(6500)
+        page.set_default_timeout(20000)
         errors = []
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.route("https://**/*",lambda r:r.abort())

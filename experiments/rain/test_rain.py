@@ -146,7 +146,7 @@ with sync_playwright() as play:
     assert '관측소 88곳 중 24곳이' in read(page, 'lead')
     assert read(page, 'answer') == '가장 가까운 관측소인데 하루 강수량이 5.4배 달랐습니다.'
     assert [read(page, k) for k in ('nameA', 'mmA', 'fromA', 'nameB', 'mmB', 'fromB', 'whyB')] == [
-        'Kranji Reservoir', '30.2 mm', '13:10부터', 'Kranji Road', '5.6 mm', '13:45부터', '2.6 km 떨어진 곳']
+        'Kranji Reservoir', '30.2 mm', '13:10에 1 mm 도달', 'Kranji Road', '5.6 mm', '13:45에 1 mm 도달', '2.6 km 떨어진 곳']
     assert read(page, 'until') == '하루 동안 내린 비'
     assert [clean(t) for t in page.locator('#bands li span').all_inner_texts()] == ['54곳 중 6곳', '24곳 중 10곳', '10곳 중 8곳']
     assert page.locator('#map .dot').count() == 91 and not requests

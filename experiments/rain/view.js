@@ -241,7 +241,7 @@
       const text = mm(sum) + (before ? '+' : '')
       $('mm' + letter).innerHTML = `${text} <small>mm</small>`
       put($('from' + letter), gone ? T('지금 값 없음', 'no reading now', 'いま欠測') : before ? T('빠진 값 있음', 'has gaps', '欠測あり')
-        : g.start < 0 || g.start > i ? T('1 mm 미만', 'under 1 mm', '1 mm未満') : T(`${day.clocks[g.start]}부터`, `from ${day.clocks[g.start]}`, `${day.clocks[g.start]}から`))
+        : g.start < 0 || g.start > i ? T('1 mm 미만', 'under 1 mm', '1 mm未満') : T(`${day.clocks[g.start]}에 1 mm 도달`, `1 mm by ${day.clocks[g.start]}`, `${day.clocks[g.start]}に1 mm到達`))
       const k = letter.toLowerCase()
       plot['done.is-' + k].setAttribute('d', plot.line(g, at))
       plot['point.is-' + k].setAttribute('cx', plot.x(at))

@@ -278,9 +278,10 @@
 #cvPaper {
   display: none;
 }
-@media (max-width: 1030px) {
+@media (max-width: 1180px) {
+  /* Above the scale of the map. */
   #cvCredit {
-    bottom: 39px;
+    bottom: 60px;
     left: 0;
   }
 }
@@ -374,11 +375,6 @@
 @media (max-height: 650px) {
   #cvPanel {
     padding-top: 10px;
-  }
-  #cvCredit {
-    left: 0;
-    transform: none;
-    bottom: 36px;
   }
 }
 .cvZoom {

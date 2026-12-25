@@ -622,7 +622,8 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     g.restore()
     const ink = light ? '#213c53' : '#d1e3ef',
       bar = zoom >= 3 ? 25 : zoom >= 1.5 ? 50 : 100
-    const left = Math.max(12, c[0]),
+    // On a narrow map the credit line stands to the right of the scale.
+    const left = w <= 800 ? 12 : Math.max(12, c[0]),
       bottom = h - 51
     g.fillStyle = ink
     g.fillRect(left, bottom, bar * scale, 2)

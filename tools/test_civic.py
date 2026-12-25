@@ -95,6 +95,20 @@ with sync_playwright() as p:
     page.locator("#cvHour").fill("1")
     page.click("#cvShade")
     assert report("night")["shadeAfterM"] is None
+    # The source line leaves the scale of the map free: it is drawn 51 px above the
+    # lower edge, and 16 px high.
+    for width, height in [(820, 1180), (1000, 700), (1280, 640), (1080, 800)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        page.goto(base + "?lang=ko#lab/7/12/sin/planner")
+        page.wait_for_url("**/sin/planner")
+        gap = page.locator("#cvCredit").evaluate(
+            """(e) => {
+              const r = e.getBoundingClientRect()
+              const end = e.parentElement.getBoundingClientRect().bottom
+              return [end - r.bottom, end - r.top]
+            }"""
+        )
+        assert gap[0] >= 51 or gap[1] <= 36, (width, gap)
     page.set_viewport_size(dict(width=390, height=844))
     for code in ["sel", "sin", "tyo", "nyc"]:
         page.goto(base + "?lang=en#lab/7/12/" + code + "/policy")

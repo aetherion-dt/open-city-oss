@@ -658,13 +658,13 @@ export function workbench({
     tool = -1
     update()
   }
-  $('Show').onclick = () => {
-    if (slide < 0) step(0)
-    else {
-      slide = -1
-      select(1)
-    }
+  function stopShow(plan = selected || 1) {
+    if (!active || slide < 0) return false
+    slide = -1
+    select(plan)
+    return true
   }
+  $('Show').onclick = () => stopShow(1) || step(0)
   $('Prev').onclick = () => step(slide - 1)
   $('Next').onclick = () => step(slide + 1)
   window.addEventListener('keydown', (e) => {
@@ -1270,6 +1270,7 @@ document.getElementById('reply').onclick=()=>{const a=document.createElement('a'
     },
     wheel: (e) => tour.wheel?.(e),
     exitGuide,
+    stopShow,
     get street() {
       return tour.street
     },

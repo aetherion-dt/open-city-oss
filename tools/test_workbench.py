@@ -236,6 +236,11 @@ with sync_playwright() as p:
         page.keyboard.press("ArrowRight")
     expect(page.locator("#wbPair")).to_be_visible()
     page.click("#wbShow")
+    # Escape ends the presentation and leaves the plan on the screen.
+    page.click("#wbShow")
+    page.keyboard.press("Escape")
+    expect(page.locator("#wbEditor")).to_be_visible()
+    expect(page.locator("#wbStep")).to_be_hidden()
     page.click("#wbExit")
     expect(page.locator("#ccLab")).to_be_visible()
     page.click("#ccLab")

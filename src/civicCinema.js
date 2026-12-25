@@ -1193,7 +1193,7 @@ export function cinema({
   $('Edit').onclick = () => close(true)
   window.addEventListener('keydown', (e) => {
     if (active && !document.querySelector('#movie[open]') && e.key === 'Escape')
-      close()
+      if (!bench.stopShow()) close()
   })
   new ResizeObserver(resize).observe(box)
   let notice

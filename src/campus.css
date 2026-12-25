@@ -276,6 +276,36 @@ body.campus {
 .cpPlan {
   max-height: 390px;
 }
+/* The instruction and its buttons stay on the screen together. */
+.cpNow {
+  position: sticky;
+  bottom: 0;
+  background: #eff4f7;
+}
+.cpNow .cpDock {
+  position: static;
+}
+#cpGuide > div {
+  display: grid;
+}
+#cpGuide h2 {
+  grid-area: 1 / 1;
+}
+.cpLater {
+  visibility: hidden;
+}
+@media (min-width: 640px) and (max-height: 880px) {
+  .campus .cpRoot:has(#cpDrawing),
+  #entryGuide:has(+ .cpRoot #cpDrawing) {
+    max-width: 900px;
+  }
+  .cpWalk {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    align-items: end;
+  }
+}
 @media (max-width: 720px) {
   .cpRoot {
     padding: 18px 16px;
@@ -312,6 +342,9 @@ body.campus {
   }
   .cpRoot .cpDock {
     background: #eff4f7;
+  }
+  .cpNow .cpCard {
+    margin-top: 0;
   }
   .cpCard .cpDock {
     background: white;
@@ -554,5 +587,31 @@ body.campus {
 @media (max-width: 340px) {
   #entryGuide div {
     font-size: 12px;
+  }
+}
+/* A short phone shows the plan, the instruction and the buttons at once. */
+@media (max-width: 720px) and (max-height: 740px), (max-height: 480px) {
+  .cpRoot:has(#cpDrawing) {
+    padding-top: 10px;
+  }
+  .cpRoot:has(#cpDrawing) > .cpEyebrow {
+    display: none;
+  }
+  .cpRoot:has(#cpDrawing) h1 {
+    margin: 0 0 4px;
+  }
+  .cpRoot:has(#cpDrawing) h1 + p {
+    margin: 0;
+  }
+  .cpRoot .cpPlan {
+    max-height: 190px;
+    margin: 6px auto;
+  }
+  .cpNow .cpCard {
+    padding: 10px 14px;
+  }
+  #cpGuide h2 {
+    font-size: 19px;
+    margin: 2px 0;
   }
 }

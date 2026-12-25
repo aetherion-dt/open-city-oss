@@ -98,5 +98,33 @@ with sync_playwright() as p:
         expect(page.locator("#fieldLinks")).to_be_visible(timeout=40000)
         assert "role=" not in page.url, page.url
         page.close()
+    # The sentence of each step is in view with its buttons, which never move.
+    for width, height in [
+        (1280, 720),
+        (1440, 900),
+        (820, 1180),
+        (390, 844),
+        (320, 640),
+        (844, 390),
+    ]:
+        page = browser.new_page(viewport=dict(width=width, height=height))
+        for lang in ["ko", "en", "ja"]:
+            for place in ["hall", "studio", "lounge", "office"]:
+                page.goto(base + f"visit.html?lang={lang}&to={place}")
+                tops = []
+                for step in range(3):
+                    line, dock = page.evaluate(
+                        """() => ['#cpGuide h2:not(.cpLater)', '.cpDock'].map((s) => {
+                          const r = document.querySelector(s).getBoundingClientRect()
+                          return [r.top, r.bottom]
+                        })"""
+                    )
+                    case = (width, lang, place, step, line, dock)
+                    assert line[0] > 0 and line[1] <= dock[0], case
+                    assert dock[1] <= height + 1, case
+                    tops.append(dock[0])
+                    page.click("#cpGo")
+                assert max(tops) - min(tops) < 1, (width, lang, place, tops)
+        page.close()
     browser.close()
 print("PASS campus pages, way back and first action")

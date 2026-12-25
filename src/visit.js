@@ -133,10 +133,11 @@ export function startGuest(root) {
   }
   let step = 0
   root.innerHTML = `<div class="cpEyebrow">OPEN CITY　 /　 ${say('방문 안내', 'Visitor guide', '来訪案内')}</div><h1>${place.building} · ${place.name}</h1>
- <p>${say('남문 출발', 'From the south gate', '南門から')}　·　${say('1층', 'Floor 1', '1階')}　·　${say(`약 ${place.distance}m`, `about ${place.distance} m`, `約${place.distance} m`)}</p><div id="cpDrawing"></div>
- <div class="cpCard" role="status" id="cpGuide"></div>
+ <p>${say('남문 출발', 'From the south gate', '南門から')}　·　${say('1층', 'Floor 1', '1階')}　·　${say(`약 ${place.distance}m`, `about ${place.distance} m`, `約${place.distance} m`)}</p>
+ <div class="cpWalk"><div id="cpDrawing"></div>
+ <div class="cpNow"><div class="cpCard" role="status" id="cpGuide"></div>
+ <div class="cpDock"><button id="cpBack">${say('이전', 'Back', '戻る')}</button><button id="cpGo" class="primary"></button></div></div></div>
  <p class="cpNote">${say('가상 단지 예시입니다. 실제 위치·출입 권한과 연동되지 않습니다.', 'A fictional site, not connected to a real place or to access rights.', '架空の施設の例です。実際の場所や入館の権限とはつながっていません。')}</p>
- <div class="cpDock"><button id="cpBack">${say('이전', 'Back', '戻る')}</button><button id="cpGo" class="primary"></button></div>
  <details class="cpDest"><summary id="destChange">${say('다른 목적지로 다시 시작', 'Start again with another destination', '別の行き先で最初から')}</summary>${menu}</details>`
   const next = root.querySelector('#cpGo'),
     back = root.querySelector('#cpBack')
@@ -146,7 +147,8 @@ export function startGuest(root) {
       '<b>' +
       say('안내 ', 'Step ', '案内 ') +
       (step + 1) +
-      ' / 3</b><h2>' +
+      ' / 3</b><div>' +
+      // All three keep their room, so the buttons below stay where they are.
       [
         say(
           '남문에서 중앙 광장으로 직진하세요.',
@@ -163,8 +165,10 @@ export function startGuest(root) {
           `Look for the sign “${place.name}” at the ${place.landmark}.`,
           `${place.landmark}で「${place.name}」の表示を確認してください。`,
         ),
-      ][step] +
-      '</h2>'
+      ]
+        .map((line, i) => `<h2${i === step ? '' : ' class="cpLater"'}>${line}</h2>`)
+        .join('') +
+      '</div>'
     back.disabled = !step
     next.textContent =
       step === 2

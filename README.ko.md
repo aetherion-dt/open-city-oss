@@ -75,7 +75,7 @@ C-48-L200을 검색해 단지 전체에서 개별 설비까지 이동할 수 있
 
 실제 설비에 명령을 전송하지 않습니다.
 
-[![단지 운영과 현장 점검](docs/campus.jpg)](https://city.atrn.ai/?role=desk&scale=100)
+[![단지 운영과 현장 점검](docs/campus-ko.jpg)](https://city.atrn.ai/?role=desk&scale=100)
 
 ## 격자별 대안 비교 · V161
 
@@ -117,7 +117,7 @@ C-48-L200을 검색해 단지 전체에서 개별 설비까지 이동할 수 있
 
 | 나무 심기 | 빗물 저류 |
 | --- | --- |
-| [![나무 심기](docs/images/policy-trees.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/trees) | [![빗물 저류](docs/images/policy-water.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/flood) |
+| [![나무 심기](docs/images/policy-trees-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/trees) | [![빗물 저류](docs/images/policy-water-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/flood) |
 
 ## 잠실을 보는 세 가지 시선 · V79–83
 
@@ -133,15 +133,15 @@ C-48-L200을 검색해 단지 전체에서 개별 설비까지 이동할 수 있
 
 | [자연색](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/street) | [판화](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/print) |
 | --- | --- |
-| [![자연색](docs/images/street-natural.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/street) | [![판화](docs/images/street-print.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/print) |
+| [![자연색](docs/images/street-natural-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/street) | [![판화](docs/images/street-print-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/print) |
 
 ## 3D로 보는 도시 변화 · V69–73
 
 대중교통과 도보 5·10·15분 생활권을 살펴보세요. 행사 통제, 그늘막, 빗물 저류시설의 효과를 같은 구도에서 비교하고 영상으로 저장할 수 있습니다. 움직이는 점은 가상의 이동을 표현합니다. [조작법과 가정](docs/cinema.md)
 
-[![Jamsil · 3D](docs/images/civic-flight.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/sky)
+[![Jamsil · 3D](docs/images/civic-flight-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/sky)
 
-[![Jamsil · 3D로 보는 도시 변화](docs/images/civic-motion.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/event)
+[![Jamsil · 3D로 보는 도시 변화](docs/images/civic-motion-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/event)
 
 ## 동네 발견과 행사 계획 · V64–68
 
@@ -219,13 +219,13 @@ C-48-L200을 검색해 단지 전체에서 개별 설비까지 이동할 수 있
 
 [싱가포르 예시](https://city.atrn.ai/?lang=ko#lab/7/12/sin/views)에서 외벽 투영과 윤곽 보기를 비교하세요. [서울](https://city.atrn.ai/?lang=ko#lab/7/12/sel/views)과 [뉴욕](https://city.atrn.ai/?lang=ko#lab/7/12/nyc/views)에서는 같은 건물이 보이는 주간 JPG 2~4장을 브라우저에서 처리합니다. 높이 보정은 현재 화면에만 적용합니다. 싱가포르 사진 두 장에서 비교한 180개 지점 중 141개가 화면 높이의 5% 이내로 일치했습니다. 위치·높이의 실측 정확도와 다른 도시의 실사진 성능은 미검증입니다. [검증 방법과 한계](docs/benchmark.md)
 
-![싱가포르 외벽 투영](docs/images/marina-views.jpg)
+![싱가포르 외벽 투영](docs/images/marina-views-ko.jpg)
 
 ## 다중 사진 정합과 외벽 투영 · V28
 
 [두바이 사진 두 장을 겹쳐 보기](https://city.atrn.ai/?lang=ko#views)에서 **사진별 색상**을 누르면 건물마다 어느 사진을 사용했는지 보입니다. 사진 A와 B를 눌러 시점을 바꾸고 재생 버튼으로 두 시점 사이를 이동해 보세요. 외벽 투영을 0%로 낮추면 원래의 3D 모델과 비교할 수 있습니다.
 
-[![두바이 건물에 사진별로 표시된 외벽 출처](docs/images/multiview.jpg)](https://city.atrn.ai/?lang=ko#views)
+[![두바이 건물에 사진별로 표시된 외벽 출처](docs/images/multiview-ko.jpg)](https://city.atrn.ai/?lang=ko#views)
 
 *Dubai [A](https://commons.wikimedia.org/wiki/File:Dubai,_view_from_The_Hotel_Address_-_panoramio_-_7777777kz.jpg) + [B](https://commons.wikimedia.org/wiki/File:Dubai,_view_from_The_Hotel_Address_-_panoramio_-_7777777kz_%281%29.jpg) © 7777777kz, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), resized and projected. Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.*
 
@@ -237,7 +237,7 @@ C-48-L200을 검색해 단지 전체에서 개별 설비까지 이동할 수 있
 
 [두바이 보정 전후 비교](https://city.atrn.ai/?lang=ko#alignment)에서 **보정 전**과 **보정 후**를 번갈아 누르고 실사와 3D를 겹쳐 보세요. **보정 시점으로 비행**을 누르면 같은 사진에서 출발합니다. 로컬 스튜디오에서는 두바이 기준 사진과 충분히 겹치는 사진을 열면 위치·방향·화각과 렌즈 왜곡을 자동으로 보정합니다. 웹 데모는 공개 사진으로 미리 계산한 결과를 담고 있습니다.
 
-[![두바이 호텔 사진과 3D 모델을 겹쳐 보며 확인하는 카메라 자동 보정 결과](docs/images/alignment-refined.jpg)](https://city.atrn.ai/?lang=ko#alignment)
+[![두바이 호텔 사진과 3D 모델을 겹쳐 보며 확인하는 카메라 자동 보정 결과](docs/images/alignment-refined-ko.jpg)](https://city.atrn.ai/?lang=ko#alignment)
 
 *사진 © [7777777kz](https://commons.wikimedia.org/wiki/File:Dubai,_view_from_The_Hotel_Address_-_panoramio_-_7777777kz_%281%29.jpg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), 크기 조정 및 모델 합성. 지도 © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright), ODbL.*
 
@@ -411,7 +411,7 @@ Node.js 22 이상에서 `npm ci`, `npm run build`, `npm test`를 차례로 실�
 
 | 뉴욕 · 미드타운 | 도쿄 · 신주쿠 |
 | --- | --- |
-| ![엠파이어 스테이트 빌딩](docs/images/nyc.jpg) | ![도쿄 일조 분석](docs/images/tyo-sun.jpg) |
+| ![미드타운 126 Madison Avenue 38층 전망](docs/images/nyc.jpg) | ![도쿄 일조 분석](docs/images/tyo-sun.jpg) |
 
 - **지도에서 다른 지역 선택**을 누르면 OpenStreetMap에서 화면에 필요한 타일을 받습니다. 지도를 움직이거나 좌표를 입력하고 정사각형 한 변을 400 m, 800 m, 1.2 km 중에서 선택합니다. **선택 영역으로 3D 도시 생성**을 누르면 [OpenFreeMap](https://openfreemap.org/)에서 주변 벡터 타일을 받아 변환합니다. 실패하면 선택 범위로 Overpass를 조회합니다. 지도 바로 이동은 시작 위치만 바꿉니다. 다른 도시로 지도를 옮기거나 좌표를 입력해도 됩니다. 공개 서버의 혼잡, 지도 누락, 형상 수 제한으로 실패할 수 있습니다.
 - **로컬 .osm 파일 열기**는 경계가 있는 OSM XML을 브라우저 안에서 처리합니다. 16 MB 이하, 각 변 2.4 km 이하가 기준입니다. 최근에 생성한 한 장면을 탭의 세션 저장소에 보관합니다. 이 장면의 주소만 다른 사람에게 보내면 재현되지 않습니다.

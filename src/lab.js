@@ -1075,6 +1075,10 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       )
     const scroll = $('work').scrollTop,
       used = again(document.activeElement)
+    // A new date field would start at its first part again. Where the browser can move
+    // the field without losing the keyboard, the one in use stays.
+    const dated = $('panel').querySelector('input[type=date]:focus')
+    if (dated && $('work').moveBefore) $('work').moveBefore(dated, null)
     if (page !== 11) bim.place(scene, null, 0)
     if (page !== 18 && lastPage === 18) {
       U.sun.value.copy(original)
@@ -1123,6 +1127,13 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       )
     lastPage = page
     $('work').scrollTop = scroll
+    if (dated) {
+      const fresh = $('panel').querySelector('input[type=date]')
+      if (dated.isConnected && fresh) {
+        fresh.parentNode.moveBefore(dated, fresh)
+        fresh.remove()
+      } else dated.remove()
+    }
     if (used) $('panel').querySelector(used)?.focus({ preventScroll: true })
     history.replaceState(
       null,

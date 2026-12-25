@@ -97,6 +97,12 @@ with sync_playwright() as p:
     page.reload()
     expect(page.locator("#nbTitle")).to_have_text("東京都庁 北展望室")
     expect(page.locator("#nbList")).to_contain_text("東京都庁 南展望室")
+    # The keyboard stays in the list that is written again after a choice.
+    page.locator("#nbList button").nth(2).focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate(
+        "document.activeElement === document.querySelector('#nbList [aria-pressed=true]')"
+    )
     page.goto(base + "?lang=ko#lab/7/12/tyo/local/events")
     page.reload()
     expect(page.locator("#nbEvent")).to_be_visible()

@@ -239,6 +239,7 @@ export function start() {
     get('Cancel').onclick = () => {
       draft = null
       field(say('선택을 취소했습니다.', 'Selection cleared.', '選択を取り消しました。'))
+      get('Cancel').focus()
     }
     function commit(value, revert) {
       const current = records()
@@ -282,6 +283,7 @@ export function start() {
               'このブラウザーに点検を記録しました。',
             ),
       )
+      get(revert ? 'Done' : 'Undo').focus()
     }
     get('Commit').onclick = () => commit(draft, false)
     get('Undo').onclick = () => commit(undo, true)

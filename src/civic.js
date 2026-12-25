@@ -1352,6 +1352,9 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
         active = null
         volume = false
         list()
+        $('Results').children[options.indexOf(p)]?.focus({
+          preventScroll: true,
+        })
         refresh()
         $('Info').scrollIntoView({ block: 'nearest' })
       }

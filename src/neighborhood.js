@@ -311,7 +311,21 @@ export function neighborhood({ box, id, source, points, t, refresh, zone }) {
     )
   }
   const routeName = (p) => name(p) + ' · ' + fmt(dist(chosen, p))
+  // The lists are written again, so the keyboard returns to the chosen row.
   function update() {
+    const used = document.activeElement,
+      group = ['List', 'Filters', 'Agenda'].map($).find((e) => e.contains(used)),
+      rows = () => [...group.querySelectorAll('button')],
+      at = group ? rows().indexOf(used) : -1
+    write()
+    if (at < 0) return
+    const now = rows()
+    ;(
+      now.find((b) => b.getAttribute('aria-pressed') === 'true') ??
+      now[Math.min(at, now.length - 1)]
+    )?.focus({ preventScroll: true })
+  }
+  function write() {
     $('Impact').textContent = ''
     const list = $('List'),
       result = $('Result'),

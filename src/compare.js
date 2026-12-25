@@ -270,7 +270,7 @@ export function compareFloors({
             '관측점이 신축안 내부여서 현재 화면만 표시합니다. 높이나 위치를 바꿔 보세요.',
           )
         : '') +
-      '<div class="metrics readings">' +
+      '<div class="metrics held readings">' +
       measure('수평 개방률', a.openPct, c?.openPct, percent, '%p') +
       measure(
         '직사광 · 분',

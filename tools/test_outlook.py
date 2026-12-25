@@ -94,6 +94,59 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 390, "height": 844})
     snap("mobile")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    # A key moves a control and keeps it, the panel stays and the result is in view.
+    state = """(id) => {
+      const box = (s) => document.querySelector(s).getBoundingClientRect()
+      const [work, used, held] = ['#work', '#' + id, '#panel .held'].map(box)
+      return {
+        focus: document.activeElement.id,
+        top: document.querySelector('#work').scrollTop,
+        seen: held.top >= work.top - 1 && held.bottom <= work.bottom + 1 &&
+          (used.top >= held.bottom || used.bottom <= held.top),
+      }
+    }"""
+    for width, height in [(390, 844), (1280, 720)]:
+        page.set_viewport_size({"width": width, "height": height})
+        for tab, ids in [
+            (10, ["h", "w"]),
+            (12, ["temp", "store"]),
+            (18, ["floor", "studyHeight", "minView"]),
+        ]:
+            page.click(f'[data-page="{tab}"]')
+            for id in ids:
+                slider = page.locator("#" + id)
+                slider.evaluate("e => e.scrollIntoView({ block: 'center' })")
+                slider.focus()
+                first, top = float(slider.input_value()), page.evaluate(state, id)["top"]
+                for _ in range(3):
+                    page.keyboard.press("ArrowLeft")
+                now = page.evaluate(state, id)
+                step = float(slider.get_attribute("step"))
+                assert abs(first - float(slider.input_value()) - 3 * step) < 0.01, (id, first)
+                assert now["focus"] == id and now["seen"], (width, id, now)
+                assert abs(now["top"] - top) < 1, (width, id, top, now)
+        page.locator('[data-dir="5"]').focus()
+        page.keyboard.press("Enter")
+        assert page.evaluate("document.activeElement.dataset.dir") == "5"
+    # The hours stand below the strip of direct sun.
+    strip, hours = page.evaluate(
+        """() => ['.daily i', '.daily + .tick'].map((s) =>
+          document.querySelector(s).getBoundingClientRect()).map((r) => [r.top, r.bottom])"""
+    )
+    assert hours[0] >= strip[1], (strip, hours)
+    # The open page is named in full on a phone, also after a change of language.
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.click('[data-page="7"]')
+    page.click('[data-page="18"]')
+    for lang in ["ja", "en", "ko"]:
+        page.locator("#labTools .language select").select_option(lang)
+        page.wait_for_timeout(200)
+        cut = page.evaluate(
+            """() => document.querySelector('#labTabs .active').getBoundingClientRect().right -
+              document.querySelector('#labTabs').getBoundingClientRect().right"""
+        )
+        assert cut < 1, (lang, cut)
+    page.set_viewport_size({"width": 390, "height": 844})
     page.click('[data-page="7"]')
     assert not page.locator("#comparison").is_visible()
     page.click("#floorStudy")

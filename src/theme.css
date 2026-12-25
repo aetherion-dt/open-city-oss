@@ -72,7 +72,11 @@ header .right .themeSwitch,
   border-color: var(--ocean);
   color: #fff;
 }
+[data-theme='light'] #lab .held {
+  background: #f9fcfdf7;
+}
 [data-theme='light'] #lab .metrics > div,
+[data-theme='light'] #lab .held > div,
 [data-theme='light'] #element,
 [data-theme='light'] .compareBox {
   background: #ebf3f6;

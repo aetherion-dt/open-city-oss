@@ -84,6 +84,8 @@ const range = (key, label, v, lo, hi, step = 1, unit = '') =>
   `<label>${label}<b id="${key}Val">${v}${unit}</b><input aria-label="${label}" type="range" min="${lo}" max="${hi}" value="${v}" step="${step}" id="${key}"></label>`
 const stat = (k, v) => `<div><small>${k}</small><strong>${v}</strong></div>`
 const stats = (...v) => '<div class="metrics">' + v.join('') + '</div>'
+// Results that a slider changes stay in view while the panel scrolls.
+const held = (...v) => '<div class="metrics held">' + v.join('') + '</div>'
 const note = (t) => '<p class="lnote">' + t + '</p>'
 const ramp = (x) => {
   const f = Math.max(0, Math.min(1, x)) * 2,
@@ -104,6 +106,16 @@ const clock = (h) =>
   String(Math.floor(h)).padStart(2, '0') +
   ':' +
   String(Math.round((h % 1) * 60)).padStart(2, '0')
+// Every change draws the panel again. This finds the used control in the new one.
+// A date is left out: its focus would jump back to the first part of the date.
+const again = (el) => {
+  if (!el?.closest('#panel') || el.type === 'date') return null
+  if (el.id) return '#' + el.id
+  const [key, value] = Object.entries(el.dataset)[0] ?? []
+  return key
+    ? `[data-${key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}="${value}"]`
+    : null
+}
 export async function startLab({ el, scene, cam, renderer, model, paint }) {
   const lab = $('lab'),
     U = model.U
@@ -724,7 +736,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       range('hour', zoneLabel(date), hour, 0, 23.75, 0.25) +
       btn('runSun', timer ? '시간 정지 Ⅱ' : '하루 재생 ▶', 'full') +
       floorSelect() +
-      stats(
+      held(
         stat('일일 직사광', num(hours, 2) + ' h'),
         stat('선택 시각', s[1] <= 0 ? '밤' : lit ? '직사광' : '그늘'),
       ) +
@@ -842,7 +854,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       '<h4>변경 영향 · ' +
       count +
       '개 관측점</h4>' +
-      stats(
+      held(
         stat('조망 감소 / 증가', lost + ' / ' + gain),
         stat('일조 감소 / 증가', shade + ' / ' + bright),
       ) +
@@ -1022,7 +1034,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     )
     $('legend').innerHTML = '<i class="spectrum"></i> 전력 밀도 0 – 85+ W/m²'
     $('panel').innerHTML =
-      stats(stat('기준 피크 MW', num(peak)), stat('운전 후 MW', num(lower))) +
+      held(stat('기준 피크 MW', num(peak)), stat('운전 후 MW', num(lower))) +
       `<h4>최대 수요 ${pct(peak, lower)}% 감소 · 모의 결과</h4>
     <svg id="curve" viewBox="0 0 276 110"><path d="M0 54H276 M0 104H276" stroke="#324559"/>${line(before, '#ffac71')}${line(forecast, '#d0dcea', '2 3')}${line(after, '#61ead5')}<line x1="${h * 12}" x2="${h * 12}" y1="0" y2="104" stroke="#ffffff85"/></svg>
     <div class="tick"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
@@ -1061,7 +1073,8 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       .forEach((b) =>
         b.classList.toggle('active', +b.dataset.sky === lightingMode),
       )
-    const scroll = $('work').scrollTop
+    const scroll = $('work').scrollTop,
+      used = again(document.activeElement)
     if (page !== 11) bim.place(scene, null, 0)
     if (page !== 18 && lastPage === 18) {
       U.sun.value.copy(original)
@@ -1091,10 +1104,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     $('labTabs')
       .querySelectorAll('button')
       .forEach((b) => b.classList.toggle('active', +b.dataset.page === page))
-    if (lastPage !== page)
-      $('labTabs')
-        .querySelector('.active')
-        .scrollIntoView({ inline: 'nearest', block: 'nearest' })
+    if (lastPage !== page) requestAnimationFrame(showTab)
     if (page === 7 || page === 8) {
       if (page === 8 && (!U.sun.value.equals(original) || lastPage !== 8)) {
         U.sun.value.copy(original)
@@ -1113,6 +1123,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       )
     lastPage = page
     $('work').scrollTop = scroll
+    if (used) $('panel').querySelector(used)?.focus({ preventScroll: true })
     history.replaceState(
       null,
       '',
@@ -1126,6 +1137,16 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     geoChanged = true
   }
   let lastPage = 0
+  // The names have their final width once they are in the chosen language.
+  function showTab() {
+    $('labTabs')
+      .querySelector('.active')
+      ?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+  }
+  new MutationObserver(showTab).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+  })
   function reset() {
     if (page === 18) {
       study.state.percent = 50

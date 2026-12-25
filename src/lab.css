@@ -100,6 +100,7 @@
   width: var(--panel);
   padding: 28px 24px 40px;
   overflow: auto;
+  overflow-anchor: none;
   background: linear-gradient(160deg, #132637, #0c1928 56%);
   border-left: 1px solid #314254;
   scrollbar-width: thin;
@@ -231,6 +232,25 @@
   border-radius: 12px;
   padding: 14px;
   overflow-wrap: anywhere;
+}
+/* The panel is taller than the screen: its results stay at the edge. */
+@media (min-height: 560px) {
+  #work:has(.held) {
+    scroll-padding: 110px 0;
+  }
+  #lab .held {
+    position: sticky;
+    z-index: 2;
+    top: -28px;
+    bottom: -40px;
+    margin: 4px -24px;
+    padding: 8px 24px;
+    background: #0f1f2ef7;
+    backdrop-filter: blur(14px);
+  }
+  #lab .held > div {
+    background: #0a1826;
+  }
 }
 #work .metrics small,
 #work .row small,
@@ -429,6 +449,12 @@
     width: 100%;
     padding: 14px 20px 60px;
     border-left: none;
+  }
+  #lab .held {
+    top: -14px;
+    bottom: -60px;
+    margin: 4px -20px;
+    padding: 8px 20px;
   }
   .labMode #view {
     height: var(--split);

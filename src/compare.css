@@ -94,9 +94,7 @@
   color: #ac451a;
 }
 #lab .daily {
-  display: flex;
   gap: 1px;
-  height: 13px;
 }
 .daily i {
   flex: 1;

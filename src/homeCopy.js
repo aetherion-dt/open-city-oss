@@ -306,7 +306,7 @@ export const copy = {
     heatAsk: '昼間に日陰になる道はどれだけ増えるでしょうか',
     floodTag: '大雨',
     floodName: '貯留槽を置く',
-    floodAsk: '通りにたまった水はどれだけ下がるでしょうか',
+    floodAsk: '通りにたまった水はどれだけ\u200b下がるでしょうか',
     busTag: 'バス',
     busName: 'バス路線を変える',
     busAsk: 'バス停に近くなる道、遠くなる道はどこでしょうか',

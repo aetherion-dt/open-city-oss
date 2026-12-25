@@ -50,6 +50,11 @@ const examples = {
     'https://www.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/company-information/media-centre/factsheets/spectra-light-and-water-show.pdf',
   ],
 }
+// The map data gives these two places in Tokyo a Korean name only.
+const japanese = {
+  'node/2388566136': '東京都庁 北展望室',
+  'node/2388566137': '東京都庁 南展望室',
+}
 export function neighborhood({ box, id, source, points, t, refresh, zone }) {
   const data = districts[id],
     nodes = network(source, points),
@@ -91,7 +96,11 @@ export function neighborhood({ box, id, source, points, t, refresh, zone }) {
   }
   const name = (p) =>
     // The first name is the local one: Japanese in Tokyo.
-    t(p.name, p.en, id === 'tyo' ? p.name : p.en) ||
+    t(
+      p.name,
+      p.en,
+      japanese[p.ref] || (id === 'tyo' ? p.name : p.en),
+    ) ||
     p.name ||
     p.en ||
     {

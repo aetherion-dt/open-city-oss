@@ -224,9 +224,16 @@ export function planTake(shot, region) {
       const [px, pz, r, f, turn] = at(t)
       let clearance = 0
       for (const [enter, lift] of requirements) {
+        // The camera only moves sideways after the first two seconds. A lift needed from
+        // the start is spread over them, so the view leaves the photograph without a hop.
         clearance = Math.max(
           clearance,
-          lift * smooth(Math.max(begin, enter - 4.8), enter, t),
+          lift *
+            smooth(
+              Math.max(begin, enter - 4.8),
+              Math.max(enter, begin + 1.8),
+              t,
+            ),
         )
       }
       const rise =

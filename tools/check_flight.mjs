@@ -117,6 +117,28 @@ function verify(model, shot) {
   }
 }
 verify(region, { ...pose, method: 'skyline' })
+{
+  // The photo comparison stops at the exact moment the photograph gives way to the model.
+  const model = JSON.parse(fs.readFileSync('data/sin.json'))
+  const shot = {
+    x: -390.811,
+    y: 4,
+    z: -370.833,
+    bearing: 115.2,
+    pitch: 6.2,
+    method: 'facade',
+  }
+  verify(model, shot)
+  const route = planTake(shot, model)
+  const q = route.camera(4.15)
+  assert(Object.values(q).every(Number.isFinite))
+  assert.equal(q.y, route.launch)
+  for (let n = 0, y = route.launch; n <= 18 * 60; n++) {
+    const next = route.camera(n / 60).y
+    assert(Math.abs(next - y) < 1, 'camera height jumps at ' + n / 60)
+    y = next
+  }
+}
 for (const [city, index] of [
   ['sel', 12],
   ['sin', 10],

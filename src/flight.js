@@ -1,7 +1,7 @@
 // Tangent-continuous motion. Keep the orbit above a conservative envelope
 // of nearby footprints, including the approach and departure arc.
 export function smooth(a, b, t) {
-  const f = Math.max(0, Math.min(1, (t - a) / (b - a)))
+  const f = Math.max(0, Math.min(1, (t - a) / Math.max(1e-9, b - a)))
   return f * f * (3 - 2 * f)
 }
 export function cruise(start, buildings) {

@@ -254,7 +254,7 @@ export function fieldGuide(
   function update() {
     const s = story(t, topic, result, step, { ...facts, after })
     $('Place').textContent =
-      place + ' · ' + t('시뮬레이션', 'Simulation', 'シミュレーション')
+      t('시뮬레이션', 'Simulation', 'シミュレーション') + ' · ' + place
     $('Name').textContent = names(t)[topic]
     $('Play').hidden = step === 3
     $('Play').textContent = playing
@@ -699,6 +699,7 @@ export function fieldGuide(
         ctx.arc(x, y, 9, 0, Math.PI * 2)
         ctx.fill()
         ctx.stroke()
+        if (!label) return
         ctx.font = 'bold 14px system-ui'
         ctx.textAlign = 'center'
         const width = ctx.measureText(label).width + 24
@@ -743,7 +744,7 @@ export function fieldGuide(
         flag(input.data.chosen, t('행사장', 'Venue', '会場'), '#fff', true)
       flag(
         r.site,
-        story(t, topic, r, step, { ...facts, after }).pin || '',
+        story(t, topic, r, step, { ...facts, after }).pin,
         after ? '#70f9ce' : '#ffbb55',
       )
     },

@@ -1,6 +1,7 @@
 """Check district guides and matched street views in Chromium."""
 
 import os
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -38,6 +39,8 @@ with sync_playwright() as p:
     page.set_viewport_size(dict(width=390, height=844))
     snap("home-mobile")
     page.click("#fieldLinks a:first-child")
+    # Said first, so that a long name of a district cannot push it out.
+    expect(page.locator("#fgPlace")).to_contain_text(re.compile("^시뮬레이션 · "))
     path = page.locator("#fgPath button")
     scene = page.locator("#fgView")
 
@@ -139,4 +142,23 @@ with sync_playwright() as p:
     expect(page.locator("#wbHome")).to_contain_text("정책 실험실")
     page.click("#wbHome")
     expect(page.locator("#wbGuide")).to_be_visible()
+    # No empty label stands over the site while the view goes down to the street.
+    page = browser.new_page(viewport=dict(width=390, height=844))
+    page.set_default_timeout(16000)
+    page.add_init_script(
+        """window.labels = []
+        const { fillText } = CanvasRenderingContext2D.prototype
+        CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+          window.labels.push(text)
+          return fillText.call(this, text, ...rest)
+        }"""
+    )
+    page.goto(base + "?lang=en#lab/7/12/tyo/cinema/studio/guide/bus/guided")
+    path = page.locator("#fgPath button")
+    step(0)
+    page.wait_for_function("window.labels.includes('Street to visit')")
+    page.click("#fgNext")
+    step(1)
+    page.wait_for_timeout(1500)
+    assert "" not in page.evaluate("window.labels")
     browser.close()

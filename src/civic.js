@@ -7,6 +7,7 @@ import { neighborhood, localViews } from './neighborhood.js'
 import { renderBrief, roles } from './brief.js'
 import { heatLab } from './heat.js'
 import data from '../data/civic.json'
+import jamsilJa from './jamsil-ja.json'
 import { region, map } from './region'
 import { blocked, sun } from './analysis'
 import { samplePaths, evaluate, suggest, radius, dist } from './access'
@@ -84,7 +85,10 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
       kind,
       code: type,
       // The first name is the local one: Japanese in Tokyo.
-      name: (en && !(tongue === 'ja' && id === 'tyo') ? english : ko) || ko,
+      name:
+        (tongue === 'ja' && id === 'sel' && jamsilJa[ko]) ||
+        (en && !(tongue === 'ja' && id === 'tyo') ? english : ko) || ko,
+      localName: ko,
       type: labels[types.indexOf(type)] || type.replaceAll('_', ' '),
       ref,
     }))
@@ -1335,7 +1339,7 @@ export function openCivic({ model, cam, renderer, paint, el }, mode) {
     const options = places.filter(
       (p) =>
         (q || visible.has(p.kind)) &&
-        (p.name + ' ' + p.type + ' ' + cats[p.kind][0])
+        ([p.name, p.localName, p.type, cats[p.kind][0]].join(' '))
           .toLowerCase()
           .includes(q),
     )

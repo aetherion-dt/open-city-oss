@@ -1,0 +1,8 @@
+# Open City
+
+- [Open City](https://city.atrn.ai/) — Compare proposed changes to a city block on a map and in a 3D scene. The scenarios are simulations, not forecasts.
+- [Bus route walkthrough](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/guide/bus/guided) — Change a bus route in Jamsil, Seoul. Compare the original and proposed road segments.
+- [Heat and flooding](https://city.atrn.ai/?lang=en) — Choose a district to explore shade and surface water in simplified scenarios.
+- [한국어](https://city.atrn.ai/?lang=ko) — 서울 잠실 등 여러 지역의 변화 전후를 지도와 3D로 비교합니다.
+- [日本語](https://city.atrn.ai/?lang=ja) — 地区を選んで、変更前と変更後の街路を地図と3Dで比較できます。
+- [Project guide](https://labs.atrn.ai/city/) · [Code](https://github.com/aetherion-dt/open-city-oss)

@@ -76,9 +76,13 @@ const icons = web
 if (web)
   for (const file of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'])
     fs.copyFileSync('brand/' + file, webDir + '/' + file)
+// Local exports remain self-contained and do not load visit measurement.
+const visits = web ? '<script>' + read('tools/visits.js') + '</script>' : ''
+if (web) fs.copyFileSync('llms.txt', webDir + '/llms.txt')
 const guestPage =
   '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
   icons +
+  visits +
   '<title>방문 안내</title><style>' +
   read('src/campus.css') +
   '</style></head><body class="campus"><main class="cpRoot"></main><script>' +
@@ -165,7 +169,7 @@ fs.writeFileSync(
         ? '<head><meta name="robots" content="noindex">'
         : '<head>',
     )
-    .replace('<!--icons-->', () => icons)
+    .replace('<!--icons-->', () => icons + visits)
     .replace(
       '<!--css-->',
       () =>

@@ -10,6 +10,14 @@ Choose **Largest cumulative gap on timeline** to pause at the first displayed ti
 
 The comparison uses cumulative readings at slider positions only. It can miss peaks before noon or between the coarser evening steps. It is unavailable if either gauge has missing readings in the loaded period. The latest readings use their own observation window.
 
+## Follow a shower across gauges
+
+Select **Explore 5-minute rain on map**. From the end of the day it jumps to the earliest displayed time when A recorded its largest positive increase over the preceding five minutes. Use the arrows, replay or the slider to compare A and B. The cards and curves remain cumulative. **Return to totals** restores the original map at the same time.
+
+At 13:40 Kranji Reservoir recorded 10.4 mm in five minutes, up 7.0 mm. Kranji Road recorded zero. Advance once to 13:45: the first gauge fell to 2.6 mm and the second rose to 2.0 mm.
+
+Columns represent nonzero readings. Teal indicates an increase, orange a decrease. The map clips tall columns at its upper edge. Read the exact amounts and changes below it. A cross means a missing reading, and a question mark means the previous reading was unavailable. The arrows change displayed times, which are farther apart late in the day. Differences still use adjacent raw five-minute readings. The display shows where rain was measured; it does not infer a storm track between gauges.
+
 ## What this day shows
 
 | Distance to the nearest gauge | Gauges | Differ by a factor of two or more |

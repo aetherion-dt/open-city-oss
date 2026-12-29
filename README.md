@@ -175,7 +175,9 @@ Each indicator uses the same total sampled path length. They overlap. The highli
 
 ## When did nearby gauges differ most?
 
-[Singapore rainfall replay](experiments/rain/README.md) follows 91 gauges on 10 December 2026. Choose two stations and jump to their widest cumulative gap on the timeline. The map and both curves move together. Kranji Reservoir led Kranji Road by 26.0 mm at 14:15 Singapore time.
+[Singapore rainfall replay](experiments/rain/README.md) follows 91 gauges on 10 December 2026. Choose two stations and jump to their widest cumulative gap on the timeline. The map and both curves move together. Kranji Reservoir led Kranji Road by 26.0 mm at 14:15 Singapore time. Switch to the five-minute map to replay local increases and decreases and compare both gauges at each step.
+
+<img src="docs/images/rain-pulse.png" width="1100" alt="Kranji Reservoir and Kranji Road at the same five-minute rainfall interval">
 
 ## Which paths could flood?
 

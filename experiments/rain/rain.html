@@ -57,6 +57,24 @@
 /* Map */
 #rain #station{position:relative;border-radius:11px;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;background:var(--sea)}
 #rain #map{display:block;width:100%;aspect-ratio:1.607;background:var(--sea);font:700 13px system-ui,-apple-system,sans-serif}
+#rain #app #pulse{width:100%;margin-top:6px}
+#rain #app #pulse[aria-expanded=true]{background:var(--ink);color:var(--card)}
+#pulseKeys{display:grid;grid-template-columns:46px 1fr 46px 46px;gap:6px}
+#pulseKey,#readings{text-align:center;font:600 13px/1.5 system-ui;padding:6px 0;font-variant-numeric:tabular-nums}
+#pulsePanel[hidden],#station.active #legend,#station.active .links{display:none}
+#station.active #map .dot{opacity:1}
+#map .shaft{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+#map .shaft.up{stroke:#008f83}
+#map .shaft.down{stroke:#cb582b}
+#map .shaft.unknown{stroke-dasharray:1 6}
+#map .dot:not([data-trend]) :is(.cap,.shaft){display:none}
+#map .cap{fill:var(--card);stroke:var(--ink);stroke-width:1}
+#map .glint{stroke:white;stroke-width:1.4;opacity:.55}
+#map .shaft{filter:drop-shadow(1px 2px 1px #123b5338)}
+#map .dot:not([data-trend]) .glint{display:none}
+#rain #app #pulseKeys .btn{padding-inline:4px}
+#readings{min-height:32px}
+@media(prefers-reduced-motion:no-preference){#map .shaft{transition:stroke 95ms linear}}
 #map .edge{fill:none;stroke:var(--coast);stroke-width:2.5;stroke-linejoin:round}
 #map .land{fill:var(--land);stroke:var(--land);stroke-width:1;stroke-linejoin:round}
 #map .dot circle{stroke:var(--land);stroke-width:1}
@@ -196,6 +214,11 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase!important}
 </section>
 <section class="panel where">
 <div id="station" tabindex="0" role="group"><svg id="map" role="img"></svg><div id="legend" aria-hidden="true"></div><div id="tip" hidden></div></div>
+<button type="button" class="btn" id="pulse" aria-expanded="false" aria-controls="pulsePanel map"></button>
+<div id="pulsePanel" hidden>
+<div id="readings" role="status"></div>
+<div id="pulseKeys"><button class="btn" id="earlier">←</button><button class="btn main" id="rise"></button><button class="btn" id="later">→</button><button class="btn" id="pulsePlay"></button></div>
+<div id="pulseKey"></div></div>
 <div class="chips"><button class="btn" id="nearest" type="button"></button><button class="btn" id="mark" type="button" aria-pressed="false"></button></div>
 </section>
 <section class="panel when">

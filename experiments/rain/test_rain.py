@@ -389,6 +389,27 @@ with sync_playwright() as play:
             if width in (390, 820, 1440):
                 view.set_viewport_size(dict(width=width, height={390:844,820:1180,1440:900}[width]))
                 view.emulate_media(reduced_motion='reduce')
+                activate = view.tap if width == 390 else view.click
+                activate('#pulse')
+                assert view.input_value('#time') == '20'
+                assert read(view, 'readings') == '13:40 · A 10.4 mm ↑7.0 · B 0.0 mm ='
+                assert view.get_attribute('.dot[data-id="S66"]', 'data-trend') == 'up'
+                activate('#later')
+                assert read(view, 'readings') == '13:45 · A 2.6 mm ↓7.8 · B 2.0 mm ↑2.0'
+                assert view.get_attribute('.dot[data-id="S66"]', 'data-trend') == 'down'
+                activate('#pulsePlay')
+                activate('#rise')
+                assert view.input_value('#time') == '20'
+                assert view.inner_text('#pulsePlay') == '▶'
+                activate('#earlier')
+                assert view.input_value('#time') == '19'
+                view.select_option('#a', 'S224')
+                view.press('#time', 'Home')
+                assert view.locator('.dot.gone[data-id="S224"]').count() == 1
+                assert 'A 0.0' not in read(view, 'readings')
+                assert view.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                activate('#pulse')
+                assert view.locator('#pulsePanel').is_hidden()
                 for left, right, step, label in [('S66','S211','27','14:15 · A +26.0 mm'),
                                                   ('S227','S902','51','16:15 · B +68.6 mm')]:
                     view.select_option('#a', left)

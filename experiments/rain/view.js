@@ -168,7 +168,13 @@
       order.map((g) => `<g class="dot" transform="translate(${g.xy.map((v) => v.toFixed(1))})"><circle r="0"/>${g.missing.length ? `<path d="M-4-4 4 4M4-4-4 4"/>` : ''}</g>`).join('') +
       '<g id="pair"></g>'
     dots = order.map((gauge, i) => ({ gauge, node: $('map').querySelectorAll('.dot')[i] }))
-    for (const dot of dots) { dot.node.dataset.id = dot.gauge.id; dot.ring = dot.node.firstChild; dot.twice = twice.has(dot.gauge) }
+    for (const dot of dots) {
+      dot.node.dataset.id = dot.gauge.id
+      dot.ring = dot.node.firstChild
+      dot.twice = twice.has(dot.gauge)
+      dot.node.insertAdjacentHTML('beforeend', '<line class="shaft"/><line class="glint" x1="-1" x2="-1"/><ellipse class="cap" rx="2.5" ry="1.6"/>')
+      ;[dot.shaft, dot.glint, dot.cap] = [...dot.node.children].slice(-3)
+    }
     $('map').classList.toggle('marked', marked)
     const n = twice.size
     put($('mark'), T(`2배 이상 다른 ${n}곳 표시`, `Mark the ${n} that differ 2×`, `2倍以上の${n}か所を表示`))
@@ -242,12 +248,71 @@
     for (const key of ['at', 'done.is-a', 'done.is-b', 'point.is-a', 'point.is-b']) plot[key] = $('curves').querySelector('.' + key)
   }
 
+  // Columns encode a single interval. Direction always uses the previous raw sample.
+  let pulse = false, rise = -1
+  const change = (g, i) => i && !g.missing.includes(i) && !g.missing.includes(i - 1)
+    ? Math.round(g.mm[i] * 10) - Math.round(g.mm[i - 1] * 10) : null
+  const reading = (g, i) => {
+    if (g.missing.includes(i)) return T('결측', 'Missing', '欠測')
+    const d = change(g, i)
+    return mm(Math.round(g.mm[i] * 10)) + ' mm ' + (d === null ? '?' : d === 0 ? '=' : (d > 0 ? '↑' : '↓') + mm(Math.abs(d)))
+  }
+  function preparePulse() {
+    rise = -1
+    let best = 0
+    day.steps.forEach((i, s) => {
+      const d = change(a, i)
+      if (d > best) { rise = s; best = d }
+    })
+    $('rise').disabled = rise < 0
+    put($('rise'), rise < 0 ? T('A 증가 기록 없음', 'No observed rise at A', 'Aの増加記録なし') :
+      T('A 최대 증가', 'A · biggest rise', 'A 最大の増加') + ' → ' + day.clocks[day.steps[rise]])
+    $('mark').disabled = pulse || !dots.some(d => d.twice)
+  }
+  $('earlier').ariaLabel = T('이전 시점', 'Previous time', '前の時点')
+  $('later').ariaLabel = T('다음 시점', 'Next time', '次の時点')
+  put($('pulseKey'), T('기둥 높이 · 5분 강수량 (mm) · 직전 5분 대비 청록 ↑ 증가 · 주황 ↓ 감소 · × 결측 · ? 비교 불가',
+    'Height · 5-min rain (mm) · vs previous 5 min: teal ↑ rise, orange ↓ fall · × missing · ? unknown change',
+    '柱の高さは5分雨量 (mm) · 直前の5分比で青緑 ↑ 増加、橙 ↓ 減少 · × 欠測 · ? 比較不可'))
+  const seekPulse = s => { stop(); go(s) }
+  $('rise').onclick = () => seekPulse(rise)
+  $('earlier').onclick = () => seekPulse(at - 1)
+  $('later').onclick = () => seekPulse(at + 1)
+  put($('pulse'), T('지도에서 5분 강수 변화 보기', 'Explore 5-minute rain on map', '地図で5分雨量の変化を見る'))
+  $('pulse').onclick = () => {
+    stop()
+    pulse = !pulse
+    $('pulse').setAttribute('aria-expanded', String(pulse))
+    $('pulsePanel').hidden = !pulse
+    $('station').classList.toggle('active', pulse)
+    put($('pulse'), pulse ? T('누적 지도 복귀', 'Return to totals', '積算雨量の地図に戻る') :
+      T('지도에서 5분 강수 변화 보기', 'Explore 5-minute rain on map', '地図で5分雨量の変化を見る'))
+    paint()
+    if (pulse && at === last() && rise >= 0) go(rise)
+  }
+
   /* One moment, on the map, in the two cards and on the curves */
   function frame() {
     const i = day.steps[at], end = at === last(), now = day.clocks[i]
-    for (const { gauge, node, ring, twice } of dots) {
-      const sum = gauge.running[i], gone = gauge.missing.includes(i)
-      ring.setAttribute('r', radius(sum).toFixed(1))
+    if (pulse) {
+      $('earlier').disabled = !at
+      $('later').disabled = end
+      $('readings').setAttribute('aria-live', timer ? 'off' : 'polite')
+      put($('readings'), now + ' · A ' + reading(a, i) + ' · B ' + reading(b, i))
+    }
+    for (const { gauge, node, ring, twice, shaft, glint, cap } of dots) {
+      const gone = gauge.missing.includes(i)
+      const sum = pulse ? (gone ? 0 : Math.round(gauge.mm[i] * 10)) : gauge.running[i]
+      if (pulse && sum > 0) {
+        const d = change(gauge, i)
+        const h = Math.min(gauge.xy[1] - 3, (large ? 6 : 4) + sum * (large ? .39 : .23))
+        node.dataset.trend = d === null ? 'unknown' : d > 0 ? 'up' : d < 0 ? 'down' : 'steady'
+        shaft.setAttribute('class', 'shaft ' + node.dataset.trend)
+        shaft.setAttribute('y2', -h)
+        glint.setAttribute('y2', -h)
+        cap.setAttribute('cy', -h)
+      } else delete node.dataset.trend
+      ring.setAttribute('r', (pulse ? 2.6 : radius(sum)).toFixed(1))
       node.setAttribute('class', 'dot' + (gone ? ' gone' : sum ? ' ' + shade(sum) : ' dry') + (gauge.mm[i] > 0 ? ' now' : '') + (twice ? ' twice' : ''))
     }
     for (const [g, letter] of [[b, 'B'], [a, 'A']]) {
@@ -274,7 +339,10 @@
   }
 
   /* Time */
+  $('pulsePlay').onclick = () => $('play').click()
   function button() {
+    put($('pulsePlay'), timer ? 'Ⅱ' : '▶')
+    $('pulsePlay').ariaLabel = timer ? T('멈춤', 'Pause', '停止') : T('재생', 'Play', '再生')
     $('play').innerHTML = `<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="${timer ? 'M1 1h3.500v12H1zM7.500 1H11v12H7.500z' : 'M1 0v14l11-7z'}"/></svg>` +
       (timer ? T('멈춤', 'Pause', '停止') : T('재생', 'Play', '再生'))
   }
@@ -305,7 +373,7 @@
     const g = event.pointerType === 'mouse' && under(event, 24)
     $('tip').hidden = !g
     if (!g) return
-    const i = day.steps[at], state = g.missing.includes(i) ? T('이 시각 값 없음', 'no reading at this time', 'この時刻は欠測') : mm(g.running[i]) + (g.missing.some((m) => m <= i) ? '+' : '') + ' mm'
+    const i = day.steps[at], state = pulse ? reading(g,i) : g.missing.includes(i) ? T('이 시각 값 없음', 'no reading at this time', 'この時刻は欠測') : mm(g.running[i]) + (g.missing.some((m) => m <= i) ? '+' : '') + ' mm'
     put($('tip'), `${title(g)} · ${state}`)
     const tip = $('tip').getBoundingClientRect(), r = radius(g.running[i]) + 8
     $('tip').style.transform = `translate(${Math.max(4, Math.min(width - tip.width - 4, g.xy[0] - tip.width / 2))}px,${g.xy[1] - r - tip.height > 4 ? g.xy[1] - r - tip.height : g.xy[1] + r}px)`
@@ -335,7 +403,7 @@
     $('map').setAttribute('aria-label', T(`싱가포르 우량계 ${day.gauges.length}곳의 위치와 내린 비`, `Position of ${day.gauges.length} rain gauges in Singapore and the rain they recorded`, `シンガポールの雨量計${day.gauges.length}か所の位置と雨量`))
     const keep = a && find(a.id), other = b && !follow && find(b.id)
     a = null; b = null
-    paint = () => { drawPair(); drawCurves(); frame() }
+    paint = () => { preparePulse(); drawPair(); drawCurves(); frame() }
     drawMap()
     // The first view: Kranji Reservoir, 5.4 times the rain of its nearest gauge.
     choose(keep || find('S66') || day.gauges[0], other || undefined)

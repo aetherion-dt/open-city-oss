@@ -173,6 +173,10 @@ Choose Jamsil, Shinjuku, Midtown or Marina Bay on the landing page. The backgrou
 
 Each indicator uses the same total sampled path length. They overlap. The highlighted quadrant has the greatest affected length. Return to **Overview** to inspect trial measures within a district. Policy trials placed on the map stay in the address after a reload. Changing districts resets the trial. The dashboard covers the four sample areas only. Run `python tools/test_brief.py` with the local studio running for browser checks.
 
+## When did nearby gauges differ most?
+
+[Singapore rainfall replay](experiments/rain/README.md) follows 91 gauges on 10 December 2026. Choose two stations and jump to their widest cumulative gap on the timeline. The map and both curves move together. Kranji Reservoir led Kranji Road by 26.0 mm at 14:15 Singapore time.
+
 ## Which paths could flood?
 
 [Try a rain scenario in Jamsil](https://city.atrn.ai/?lang=en#lab/7/12/sel/flood). Change rainfall, inspect a detour to a trial assembly point and compare the effects of pumps and storage. Four districts include terrain and walking networks. This simplified experiment excludes actual sewer networks and verified shelters. Do not use it for flood forecasting or evacuation. [Methods and limitations](docs/flood.md)

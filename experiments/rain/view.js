@@ -210,6 +210,18 @@
     const y = (tenths) => floor - (tenths / 10 / limit) * (floor - top)
     const line = (g, to) => { let d = ''; for (let s = 0; s <= to; s++) d += (s ? 'L' : 'M') + x(s).toFixed(1) + ' ' + y(g.running[day.steps[s]]).toFixed(1); return d }
     plot = { x, y, line, w, edge }
+    // Compare only instants that can be reached on this timeline.
+    const gap = $('peakGap')
+    gap.disabled = Boolean(a.missing.length || b.missing.length)
+    const delta = (s) => Math.abs(a.running[day.steps[s]] - b.running[day.steps[s]])
+    const peak = day.steps.reduce((best, _, s) => delta(s) > delta(best) ? s : best, 0)
+    const stamp = day.clocks[day.steps[peak]]
+    put(gap, gap.disabled
+      ? T('관측 누락으로 최대 차이 비교 불가', 'Missing readings · maximum unavailable', '欠測のため最大差を比較できません')
+      : T('표시 시점 중 최대 누적 차이', 'Largest cumulative gap on timeline', '表示時点での積算雨量の最大差') +
+        ' · ' + mm(delta(peak)) + ' mm → ' + stamp)
+    gap.onclick = () => { stop(); go(peak) }
+    const mark = gap.disabled ? '' : `<path class="gapMark" d="M${x(peak)} ${y(a.running[day.steps[peak]])}V${y(b.running[day.steps[peak]])}"/>`
     // Names stand above their line. If the lines end close together, the lower name goes below or the upper one moves up.
     const [high, low] = a.total >= b.total ? [a, b] : [b, a]
     let up = y(high.total) - 7, down = y(low.total) - 7
@@ -222,7 +234,7 @@
       day.ticks.map(([step, text], i) => `<text x="${step === last() ? w - edge / 2 : i ? x(step) : edge / 2}" y="${h - 4}" text-anchor="${step === last() ? 'end' : i ? 'middle' : 'start'}">${text}</text>`).join('') +
       [[b, 'b'], [a, 'a']].map(([g, k]) => `<path class="plan is-${k}" d="${line(g, last())}"/>`).join('') +
       '<path class="at"/><path class="done is-b"/><path class="done is-a"/><circle class="point is-b" r="5"/><circle class="point is-a" r="5"/>' +
-      name(high, up) + name(low, down)
+      mark + name(high, up) + name(low, down)
     $('curves').setAttribute('aria-label', T(
       `누적 강수량. A ${title(a)} ${known(a)} mm, B ${title(b)} ${known(b)} mm`,
       `Rain added up over time. A ${title(a)} ${known(a)} mm, B ${title(b)} ${known(b)} mm`,
@@ -252,6 +264,11 @@
     plot.at.setAttribute('d', `M${plot.x(at)} 8V${$('curves').viewBox.baseVal.height - 20}`)
     const period = day.live ? T(`최근 ${day.period} 동안 내린 비`, `Rain, last ${day.period}`, `直近${day.period}の雨量`) : T('하루 동안 내린 비', 'Rain that day', '1日の雨量')
     put($('until'), end ? period : T(`${now}까지 내린 비`, `Rain until ${now}`, `${now}までの雨量`))
+    const diff = a.running[i] - b.running[i]
+    $('gapNow').setAttribute('aria-live', timer ? 'off' : 'polite')
+    put($('gapNow'), $('peakGap').disabled ? '' : now + ' · ' + (diff === 0
+      ? T('누적량 같음', 'Equal totals', '積算雨量は同じ')
+      : (diff > 0 ? 'A' : 'B') + ' +' + mm(Math.abs(diff)) + ' mm'))
     $('time').value = at
     $('time').setAttribute('aria-valuetext', end && !day.live ? T('하루 전체', 'Whole day', '1日全体') : now)
   }

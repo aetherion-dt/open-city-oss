@@ -100,6 +100,10 @@
 #rain #app #play svg{flex:none;fill:currentColor}
 #rain #until{font-size:16px;font-weight:700;letter-spacing:-.015em;white-space:nowrap}
 #rain #curves{display:block;width:100%;height:132px;margin-top:4px;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:ew-resize;font:600 13px system-ui,-apple-system,sans-serif}
+#rain #app #peakGap{min-height:48px;width:100%;margin-top:5px;background:var(--soft)}
+#rain #app #peakGap:disabled{opacity:1;cursor:default}
+#gapNow{min-height:22px;text-align:center;font:600 14px/1.5 system-ui;color:var(--ink)}
+#curves .gapMark{stroke:var(--ink);stroke-width:3;stroke-dasharray:4 3}
 #curves .grid{stroke:var(--line);stroke-width:1}
 #curves .base{stroke:var(--sub);stroke-width:1}
 #curves .late{fill:var(--soft)}
@@ -198,6 +202,8 @@ html:lang(ja) #rain #app *{line-break:strict;word-break:auto-phrase!important}
 <div class="bar"><button class="btn main" id="play" type="button"></button><b id="until"></b></div>
 <svg id="curves" role="img"></svg>
 <input id="time" type="range" min="0" step="1">
+<button class="btn" id="peakGap" type="button" aria-controls="time map curves"></button>
+<div id="gapNow" role="status" aria-atomic="true"></div>
 <div class="source"><button class="btn" id="live" type="button"></button><span id="state" role="status"></span></div>
 </section>
 </div>

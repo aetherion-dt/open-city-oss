@@ -386,6 +386,29 @@ with sync_playwright() as play:
             assert size == ('24px' if width >= 760 else '20px'), (lang, width, size)
             assert all(abs(side - edges[0][0]) < 1 for pair in edges for side in pair), (lang, width, edges)
             assert abs(edges[0][0] - max(min(width * .03, 36), 12) - max(width - 1312, 0) / 2) < 1, (lang, width, edges)
+            if width in (390, 820, 1440):
+                view.set_viewport_size(dict(width=width, height={390:844,820:1180,1440:900}[width]))
+                view.emulate_media(reduced_motion='reduce')
+                for left, right, step, label in [('S66','S211','27','14:15 · A +26.0 mm'),
+                                                  ('S227','S902','51','16:15 · B +68.6 mm')]:
+                    view.select_option('#a', left)
+                    view.select_option('#b', right)
+                    view.click('#play')
+                    if width == 390:
+                        view.tap('#peakGap')
+                    else:
+                        view.press('#peakGap', 'Enter')
+                    assert view.input_value('#time') == step
+                    assert read(view, 'gapNow') == label
+                    assert view.locator('.gapMark').count() == 1
+                    ring = view.locator('#map .dot[data-id="S902"] circle')
+                    before = ring.get_attribute('r')
+                    view.press('#time', 'Home')
+                    assert view.input_value('#time') == '0'
+                    if left == 'S227':
+                        assert ring.get_attribute('r') != before
+                view.select_option('#a', next(iter(gaps)))
+                assert view.is_disabled('#peakGap') and not view.locator('.gapMark').count()
             titles[lang] = view.title()
             view.context.close()
     assert len(set(titles.values())) == 3

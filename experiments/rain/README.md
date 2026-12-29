@@ -6,6 +6,10 @@ A building manager who checks one rain gauge wants to know whether it says anyth
 
 Tap a gauge on the map. It becomes A, and its nearest neighbour becomes B. Their totals, the time the rain began and both running totals stand side by side. Play or drag the slider to watch the rain arrive on the map and in the curves. Pick any other gauge as B from the list, which is sorted by distance.
 
+Choose **Largest cumulative gap on timeline** to pause at the first displayed time with the greatest absolute difference. The dashed segment joins the curves there. Move the slider with the arrow keys to see which gauge leads as the map changes. Kranji Reservoir (A) led Kranji Road (B) by 26.0 mm at 14:15 Singapore time. Their lead narrowed to 24.6 mm by the end of the day.
+
+The comparison uses cumulative readings at slider positions only. It can miss peaks before noon or between the coarser evening steps. It is unavailable if either gauge has missing readings in the loaded period. The latest readings use their own observation window.
+
 ## What this day shows
 
 | Distance to the nearest gauge | Gauges | Differ by a factor of two or more |

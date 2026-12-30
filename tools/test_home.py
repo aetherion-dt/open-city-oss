@@ -100,7 +100,7 @@ with sync_playwright() as p:
     page.select_option("#homeDistrict", "tyo")
     page.click("#fieldLinks a:nth-child(2)")
     # The same download goes on, and the page says what is about to open.
-    expect(page.locator("#oc-plan h2")).to_have_text("빗물 저류조 놓기")
+    expect(page.locator("#oc-plan h2")).to_have_text("빗물 저류조 설치하기")
     expect(page.locator("#oc-plan li")).to_have_count(4)
     expect(page.locator("#oc-plan small")).to_have_text("도쿄 · 신주쿠")
     page.screenshot(path=out / "chosen.jpg", quality=90)

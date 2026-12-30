@@ -30,7 +30,7 @@ export function floodLab({
  <div class="cvPair"><select id="flRate" aria-label="${t('시간당 강우량', 'Rain rate', '1時間の雨量')}">${[0, 15, 30, 60, 90, 120].map((v) => '<option ' + (v === 60 ? 'selected' : '') + ' value="' + v + '">' + v + ' mm/h</option>').join('')}</select><select id="flHours" aria-label="${t('비가 오는 시간', 'Duration', '雨が続く時間')}"><option>1 h</option><option selected>2 h</option><option>3 h</option></select><select id="flLimit" aria-label="${t('통행 제외 수심', 'Exclusion depth', '通れないと仮定する水深')}"><option>5 cm</option><option selected>10 cm</option><option>20 cm</option></select></div>
  <p id="flHint"></p><div id="flTools"></div><div id="flRead" role="status"></div>
  <button id="flNext"></button> <button id="flSave">JSON ↓</button>
- <p>${t('연구용 모의실험 · 실제 침수 예보나 대피 안내가 아닙니다. 약 32m 격자에 건물 높이가 섞일 수 있습니다. 하수관·지하도·역류·하천 범람 제외.', 'Scenario only. Do not use for forecasts or evacuation. ~32 m terrain may include buildings. Sewers, underpasses, backflow and river flooding excluded.', '研究用の模擬実験です。実際の浸水予報や避難の案内ではありません。約32 mの格子に建物の高さが混ざることがあります。下水道、地下道、逆流、河川の氾濫は含みません。')}</p>
+ <p>${t('연구용 모의실험 · 실제 침수 예보나 대피 안내가 아닙니다. 약 32 m 격자에 건물 높이가 섞일 수 있습니다. 하수관·지하도·역류·하천 범람 제외.', 'Scenario only. Do not use for forecasts or evacuation. ~32 m terrain may include buildings. Sewers, underpasses, backflow and river flooding excluded.', '研究用の模擬実験です。実際の浸水予報や避難の案内ではありません。約32 mの格子に建物の高さが混ざることがあります。下水道、地下道、逆流、河川の氾濫は含みません。')}</p>
  <details><summary>${t('계산 조건과 자료', 'Assumptions and data', '計算条件と資料')}</summary>${t('강우량의 80%를 유출로 가정하고 1분마다 인접 네 칸으로 이동합니다. 수면과 외곽은 자유 유출입니다. 최고 모의 수심이 선택 기준 이상인 구간을 제외합니다. 가상 집결점의 운영·수용력은 확인하지 않습니다.', '80% runoff, one-minute transfers to four neighbors, open boundaries and water outlets. Exclude segments at or above peak depth threshold. Assembly points are hypothetical.', '降雨量の80%が流れ出ると仮定し、1分ごとに隣の4マスへ移します。水面と外周は自由に流出します。計算上の最高水深が選んだ基準以上の区間を除きます。仮の集合地点の運営や収容力は確認していません。')} <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen · USGS ↗</a></details>`
   let mode = 1,
     tool = '',
@@ -125,18 +125,18 @@ export function floodLab({
       ) + '0 – ' + fmt(high - low) + ' m',
       fmt(length(current)) +
         ' m · ' +
-        t('기준 이상 보행 구간', 'paths at threshold or above', '基準以上の歩道'),
+        t('기준 수심 이상인 보행로', 'paths at threshold or above', '基準以上の歩道'),
       (normal
         ? fmt(normal.m) +
           ' m → ' +
           (detour ? fmt(detour.m) + ' m' : t('연결 끊김', 'Disconnected', 'つながらない'))
         : t('평시 연결 자료 없음', 'No baseline link', '平常時の接続の資料なし')) +
         '<small>' +
-        t('집결점 연결 상실 ', 'Lost access ', '集合地点へ行けなくなった数 ') +
+        t('집결점까지 갈 수 없는 지점 ', 'Lost access ', '集合地点へ行けなくなった数 ') +
         lost +
         ' / ' +
         known +
-        t('개 노드', ' nodes', 'ノード') +
+        t('곳', ' nodes', 'ノード') +
         '</small>',
       fmt(before) +
         ' → ' +
@@ -166,17 +166,17 @@ export function floodLab({
     $('Result').innerHTML = result[mode]
     $('Hint').textContent = [
       t(
-        '지도를 눌러 지역 최저점 대비 높이를 봅니다.',
+        '지도를 눌러 이 지역에서 가장 낮은 곳과의 높이 차이를 확인하세요.',
         'Tap to inspect height above local minimum.',
         '地図を押すと、地域の最低点からの高さが分かります。',
       ),
       t(
-        '시간당 강우량 · 지속 시간 · 통행 제외 가정 수심. 지도를 눌러 최고 모의 수심을 봅니다.',
+        '강우량과 지속 시간, 통행이 어렵다고 가정할 수심을 정하세요. 지도를 누르면 계산된 최대 수심이 보입니다.',
         'Rain rate · duration · exclusion depth. Tap for simulated peak depth.',
         '1時間の雨量・続く時間・通れないと仮定する水深。地図を押すと計算上の最高水深が分かります。',
       ),
       t(
-        '변경할 지점을 고른 뒤 보행로를 누르세요. 평시 B와 연결된 노드만 집계합니다.',
+        '변경할 지점을 고른 뒤 보행로를 누르세요. 평소 B까지 길이 이어지는 지점만 셉니다.',
         'Choose an endpoint and tap a path. Counts only nodes originally connected to B.',
         '変える地点を選んでから歩道を押してください。平常時にBとつながっているノードだけを数えます。',
       ),

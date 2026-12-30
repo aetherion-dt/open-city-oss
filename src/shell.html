@@ -46,24 +46,24 @@
 <main id="welcome" hidden translate="no">
 <div class="hmPage">
 <h1>Open <em>City</em></h1>
-<p class="hmWhat" data-say="what">거리에 그늘막을 놓거나 버스 노선을 바꾸면 무엇이 달라질까요? 바꾸기 전과 후를 3D 거리와 지도에서 비교해 보세요.</p>
+<p class="hmWhat" data-say="what">그늘막을 설치하거나 버스 노선을 바꾸면 거리가 어떻게 달라질까요? 3D 거리와 지도에서 모의실험 결과를 비교해 보세요.</p>
 <section id="tourStart" aria-labelledby="hmAsk">
 <h2 id="hmAsk" data-say="ask">무엇을 바꿔 볼까요?</h2>
 <div class="hmSet">
 <select id="homeDistrict" aria-label="동네"><option value="sel">서울 · 잠실</option><option value="tyo">도쿄 · 신주쿠</option><option value="nyc">뉴욕 · 미드타운</option><option value="sin">싱가포르 · 마리나 베이</option></select>
 <div id="tourModes" role="group"><button type="button" aria-pressed="true" data-say="guided">직접 넘기기</button><button type="button" aria-pressed="false" data-say="auto">자동 재생</button></div>
 </div>
-<p id="tourPrompt" role="status">카드를 하나 고르세요. 문제 → 거리 → 적용 → 결과, 네 단계로 보여 드립니다.</p>
+<p id="tourPrompt" role="status">주제를 고르고 거리에서 문제를 확인한 뒤, 대안을 적용해 결과를 비교해 보세요.</p>
 <nav id="fieldLinks" aria-labelledby="hmAsk">
 <a data-topic="heat" data-area href="#lab/7/12/sel/cinema/studio/guide/heat/guided"><span class="hmPair" aria-hidden="true"></span><span class="hmText"><small data-say="heatTag">폭염</small><b data-say="heatName">그늘막 놓기</b><span data-say="heatAsk">한낮에 그늘진 길이 얼마나 늘어날까요?</span></span></a>
-<a data-topic="flood" data-area href="#lab/7/12/sel/cinema/studio/guide/flood/guided"><span class="hmPair" aria-hidden="true"></span><span class="hmText"><small data-say="floodTag">폭우</small><b data-say="floodName">빗물 저류조 놓기</b><span data-say="floodAsk">거리에 고인 물이 얼마나 낮아질까요?</span></span></a>
+<a data-topic="flood" data-area href="#lab/7/12/sel/cinema/studio/guide/flood/guided"><span class="hmPair" aria-hidden="true"></span><span class="hmText"><small data-say="floodTag">폭우</small><b data-say="floodName">빗물 저류조 설치하기</b><span data-say="floodAsk">거리에 고인 물의 깊이가 얼마나 줄까요?</span></span></a>
 <a data-topic="bus" data-area href="#lab/7/12/sel/cinema/studio/guide/bus/guided"><span class="hmPair" aria-hidden="true"></span><span class="hmText"><small data-say="busTag">버스</small><b data-say="busName">버스 노선 바꾸기</b><span data-say="busAsk">어느 길이 정류장과 가까워지고 멀어질까요?</span></span></a>
 <a data-topic="crowd" data-area href="#lab/7/12/sel/cinema/studio/guide/crowd/guided"><span class="hmPair" aria-hidden="true"></span><span class="hmText"><small data-say="crowdTag">행사</small><b data-say="crowdName">입장 시간 나누기</b><span data-say="crowdAsk">가장 붐비는 길이 얼마나 한산해질까요?</span></span></a>
 </nav>
 </section>
 <section class="hmMore" aria-labelledby="hmRest">
 <h2 id="hmRest" data-say="rest">더 둘러보기</h2>
-<details name="hmMore"><summary><b data-say="walkGroup">거리 걸어 보기</b><span data-say="walkHint">보행자가 되어 하루와 그늘길을 따라갑니다</span></summary>
+<details name="hmMore"><summary><b data-say="walkGroup">거리 걸어 보기</b><span data-say="walkHint">시민의 하루를 따라 그늘길을 걸어 보세요</span></summary>
 <div class="hmLinks">
 <a id="lifeEntry" data-area href="#lab/7/12/sel/cinema/studio/guide/day"><b data-say="life">시민의 하루 따라가기</b><span data-say="lifeHint">아침 버스부터 저녁 행사까지</span></a>
 <a id="guideEntry" data-area href="#lab/7/12/sel/cinema/studio/guide"><b data-say="shade">그늘길 걷기</b><span data-say="shadeHint">그늘막을 놓기 전과 후, 다섯 단계</span></a>
@@ -72,15 +72,15 @@
 </div></details>
 <details name="hmMore"><summary><b data-say="makeGroup">직접 배치하기</b><span data-say="makeHint">시설을 골라 놓고 결과를 비교합니다</span></summary>
 <div class="hmLinks">
-<a id="designEntry" data-area href="#lab/7/12/sel/cinema/studio/guide/build"><b data-say="design">우리 거리 바꾸기</b><span data-say="designHint">한 거리에 시설 네 곳을 놓습니다</span></a>
-<a id="areaEntry" data-area href="#lab/7/12/sel/cinema/studio/guide/district"><b data-say="area">지도에서 동네 설계</b><span data-say="areaHint">거리를 골라 놓고 의견을 모읍니다</span></a>
+<a id="designEntry" data-area href="#lab/7/12/sel/cinema/studio/guide/build"><b data-say="design">우리 거리 바꾸기</b><span data-say="designHint">한 거리에 시설 네 개를 배치합니다</span></a>
+<a id="areaEntry" data-area href="#lab/7/12/sel/cinema/studio/guide/district"><b data-say="area">지도에서 동네 설계</b><span data-say="areaHint">거리를 골라 시설을 배치하고 의견을 모읍니다</span></a>
 <a id="missionEntry" data-area href="#lab/7/12/sel/cinema/studio/guide/mission"><b data-say="mission">시민 미션: 축제 가는 길</b><span data-say="missionHint">두 가지 정책을 적용합니다</span></a>
 <a id="policyEntry" data-area href="#lab/7/12/sel/cinema/studio"><b data-say="studio">정책 실험실</b><span data-say="studioHint">예산 안에서 두 대안을 비교합니다</span><span class="stopShare"><span data-say="stops">상점과 공공시설이 모두 150m 안에 있는 정류장</span> <b id="stopCount"></b></span></a>
 </div></details>
 <details name="hmMore"><summary><b data-say="workGroup">역할별 화면</b><span data-say="workHint">시민, 도시계획, 재난관리, 관리자</span></summary>
 <div class="hmLinks">
 <div class="civicLinks"><a data-area href="#lab/7/12/sel/citizen"><b data-say="citizen">시민</b><span data-say="citizenHint">정류장과 역에서 먼 길</span></a><a data-area href="#lab/7/12/sel/planner"><b data-say="planner">도시계획</b><span data-say="plannerHint">그늘막과 쉼터 위치</span></a><a data-area href="#lab/7/12/sel/response"><b data-say="response">재난관리</b><span data-say="responseHint">침수와 우회로</span></a></div>
-<div id="roleLinks"><a data-area href="#lab/7/12/sel/citizen/manage"><b data-say="manage">관리자</b><span data-say="manageHint">격자별 정책 비교</span></a><a data-area href="#lab/7/12/sel/citizen/field"><b data-say="field">보행자</b><span data-say="fieldHint">현장에서 볼 지점</span></a></div>
+<div id="roleLinks"><a data-area href="#lab/7/12/sel/citizen/manage"><b data-say="manage">관리자</b><span data-say="manageHint">격자별 정책 비교</span></a><a data-area href="#lab/7/12/sel/citizen/field"><b data-say="field">보행자</b><span data-say="fieldHint">걸으며 확인할 지점</span></a></div>
 </div></details>
 <details name="hmMore"><summary><b data-say="worldGroup">두바이와 다른 도시</b><span data-say="worldHint">건물 조망, 사진 비교, 비행</span></summary>
 <div class="hmLinks">
@@ -91,7 +91,7 @@
 <button type="button" id="openPlaces"><b data-say="find">건물 찾기</b><span data-say="findHint">이름, 주소, 좌표로 찾습니다</span></button>
 <a href="#atlas"><b data-say="atlas">모든 도시</b><span data-say="atlasHint">여섯 도시와 내 파일</span></a>
 <button type="button" id="buildArea"><b data-say="build">지도에서 도시 만들기</b><span data-say="buildHint">원하는 영역을 3D로</span></button>
-<button type="button" id="showCheck"><b data-say="check">사진과 지도 맞춰 보기</b><span data-say="checkHint">정합 오차를 확인합니다</span></button>
+<button type="button" id="showCheck"><b data-say="check">사진과 지도 맞춰 보기</b><span data-say="checkHint">사진과 지도가 얼마나 어긋나는지 봅니다</span></button>
 <button type="button" id="openViews"><b data-say="facade">사진에서 외벽 추출</b><span data-say="facadeHint">건물 면을 골라 폅니다</span></button>
 </div>
 <div id="previews">
@@ -100,7 +100,7 @@
 <a href="#lab/7/22/sf/relief"><img id="sfCover" alt=""><b data-say="sfCase">샌프란시스코 · 비행 영상</b></a>
 </div></details>
 </section>
-<footer class="hmFoot"><p data-say="source">지도와 건물은 OpenStreetMap 자료입니다. 숫자는 모형으로 계산한 값이며 관측값이나 예보가 아닙니다.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a><a class="hmMain" href="https://atrn.ai/">Aetherion ↗</a></footer>
+<footer class="hmFoot"><p data-say="source">지도와 건물은 OpenStreetMap 자료입니다. 분석 결과는 모의실험 값입니다. 실제 관측값이나 예보가 아닙니다.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a><a class="hmMain" href="https://atrn.ai/">Aetherion ↗</a></footer>
 </div>
 <p class="hmScene">정지 화면 · 3D 화면을 불러오는 중</p>
 </main>

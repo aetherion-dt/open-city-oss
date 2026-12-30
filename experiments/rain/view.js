@@ -83,10 +83,10 @@
   document.title = T('가장 가까운 관측소만 보면 될까요? · 싱가포르 강수 관측', 'Is the nearest rain gauge enough? · Singapore', '最寄りの観測所だけで十分？ · シンガポールの雨量')
   $('question').innerHTML = T('비가 얼마나 왔는지, <span>가장 가까운 관측소만 보면 될까요?</span>', 'Is the nearest rain gauge enough?', '雨量は、<span>最寄りの観測所だけで十分？</span>')
   $('lead').innerHTML = T(
-    `2026년 12월 10일 싱가포르에서는 관측소 ${total.compared}곳 중 <b>${total.twice}곳</b>이 가장 가까운 관측소와 하루 강수량이 2배 이상 달랐습니다. 지도에서 한 곳을 눌러 비교해 보세요.`,
+    `2026년 12월 10일 싱가포르에서는 관측소 ${total.compared}곳 중 <b>${total.twice}곳</b>이 가장 가까운 관측소와 하루 강수량이 2배 이상 차이 났습니다. 지도에서 한 곳을 눌러 비교해 보세요.`,
     `In Singapore on 10 December 2026, the day’s rain at <b>${total.twice} of ${total.compared} gauges</b> differed from the nearest gauge by a factor of two or more. Tap a gauge on the map to compare.`,
     `2026年12月10日のシンガポールでは、観測所${total.compared}か所のうち<b>${total.twice}か所</b>で、1日の雨量が最寄りの観測所と2倍以上違いました。地図で1か所を選んで比べてください。`)
-  put($('nearest'), T('가장 가까운 곳과 비교', 'Compare with nearest', '最寄りと比べる'))
+  put($('nearest'), T('가장 가까운 관측소와 비교', 'Compare with nearest', '最寄りと比べる'))
   $('a').setAttribute('aria-label', T('관측소 A, 건물이 있다고 생각할 곳', 'Gauge A, where your building would be', '観測所A、建物があると考える場所'))
   $('b').setAttribute('aria-label', T('관측소 B, 비교할 곳', 'Gauge B, to compare with', '観測所B、比べる場所'))
   $('time').setAttribute('aria-label', T('시각', 'Time', '時刻'))
@@ -124,7 +124,7 @@
     const say = (ko, en, ja) => T(ko, (live ? `Last ${day.period}: ` : 'Over the day, ') + en, ja)
     const rain = live ? `최근 ${day.period} 강수량` : '하루\u00a0강수량'
     const gap = [['A', a], ['B', b]].find(([, g]) => g.missing.length)
-    if (gap) return T(`${gap[0]}에 값이 빠진 시각이 있어 배수를 계산하지 않습니다.`, `Gauge ${gap[0]} has missing readings, so no factor is given.`, `${gap[0]}に欠測があるため、倍率は計算しません。`)
+    if (gap) return T(`${gap[0]}에 관측이 누락돼 배수를 계산하지 않습니다.`, `Gauge ${gap[0]} has missing readings, so no factor is given.`, `${gap[0]}に欠測があるため、倍率は計算しません。`)
     if (ratio === null) return say(`두 곳 모두 ${rain}이 1 mm가 안 돼 비교하지 않습니다.`, 'both gauges stayed under 1 mm, too little to compare.', `2か所とも1 mm未満のため、${live ? `直近${day.period}は` : '1日の雨量は'}比べません。`)
     if (ratio === Infinity) return say(`${live ? '최근 ' + day.period : '하루'} 동안 한 곳은 ${most} mm, 다른 곳은 비가 기록되지 않았습니다.`, `one gauge recorded ${most} mm, the other no rain.`, `${live ? `直近${day.period}で` : '1日で'}一方は${most} mm、もう一方は雨の記録がありません。`)
     const x = times(ratio), same = x === '1.0'
@@ -133,7 +133,7 @@
       (follow ? 'the nearest gauge ' : `gauges ${km(far)} apart `) + (same ? 'recorded almost the same.' : (follow ? 'was' : 'were') + ` within a factor of\u00a0${x}.`),
       (follow ? '最寄りの観測所とほぼ同じで、' : `${km(far)}離れてもほぼ同じで、`) + (live ? `直近${day.period}の差は` : '1日の雨量の差は') + (same ? 'わずかです。' : `${x}倍です。`))
     return say(
-      (follow ? `가장 가까운 관측소인데 ${rain}이 ` : `${km(far)} 떨어진 두 곳의 ${rain}이 `) + `${x}배 달랐습니다.`,
+      (follow ? '' : km(far) + ' 거리 · ') + (a.total > b.total ? 'A의 ' + rain + '은 B의 ' : 'B의 ' + rain + '은 A의 ') + x + '배입니다.',
       (follow ? 'even the nearest gauge' : `gauges ${km(far)} apart`) + ` differed by a factor of\u00a0${x}.`,
       (follow ? '最寄りの観測所でも、' : `${km(far)}離れた2か所で、`) + (live ? `直近${day.period}で` : '1日の雨量は') + `${x}倍違いました。`)
   }
@@ -223,8 +223,8 @@
     const peak = day.steps.reduce((best, _, s) => delta(s) > delta(best) ? s : best, 0)
     const stamp = day.clocks[day.steps[peak]]
     put(gap, gap.disabled
-      ? T('관측 누락으로 최대 차이 비교 불가', 'Missing readings · maximum unavailable', '欠測のため最大差を比較できません')
-      : T('표시 시점 중 최대 누적 차이', 'Largest cumulative gap on timeline', '表示時点での積算雨量の最大差') +
+      ? T('관측값이 빠져 최대 차이를 알 수 없습니다', 'Missing readings · maximum unavailable', '欠測のため最大差を比較できません')
+      : T('누적 강수량 차이가 가장 큰 시각', 'Largest cumulative gap on timeline', '表示時点での積算雨量の最大差') +
         ' · ' + mm(delta(peak)) + ' mm → ' + stamp)
     gap.onclick = () => { stop(); go(peak) }
     const mark = gap.disabled ? '' : `<path class="gapMark" d="M${x(peak)} ${y(a.running[day.steps[peak]])}V${y(b.running[day.steps[peak]])}"/>`
@@ -265,8 +265,8 @@
       if (d > best) { rise = s; best = d }
     })
     $('rise').disabled = rise < 0
-    put($('rise'), rise < 0 ? T('A 증가 기록 없음', 'No observed rise at A', 'Aの増加記録なし') :
-      T('A 최대 증가', 'A · biggest rise', 'A 最大の増加') + ' → ' + day.clocks[day.steps[rise]])
+    put($('rise'), rise < 0 ? T('A 강수량 증가 기록 없음', 'No observed rise at A', 'Aの増加記録なし') :
+      T('A 강수량 최대 증가 시각', 'A · biggest rise', 'A 最大の増加') + ' → ' + day.clocks[day.steps[rise]])
     $('mark').disabled = pulse || !dots.some(d => d.twice)
   }
   $('earlier').ariaLabel = T('이전 시점', 'Previous time', '前の時点')
@@ -285,7 +285,7 @@
     $('pulse').setAttribute('aria-expanded', String(pulse))
     $('pulsePanel').hidden = !pulse
     $('station').classList.toggle('active', pulse)
-    put($('pulse'), pulse ? T('누적 지도 복귀', 'Return to totals', '積算雨量の地図に戻る') :
+    put($('pulse'), pulse ? T('누적 강수량 지도 보기', 'Return to totals', '積算雨量の地図に戻る') :
       T('지도에서 5분 강수 변화 보기', 'Explore 5-minute rain on map', '地図で5分雨量の変化を見る'))
     paint()
     if (pulse && at === last() && rise >= 0) go(rise)
@@ -332,7 +332,7 @@
     const diff = a.running[i] - b.running[i]
     $('gapNow').setAttribute('aria-live', timer ? 'off' : 'polite')
     put($('gapNow'), $('peakGap').disabled ? '' : now + ' · ' + (diff === 0
-      ? T('누적량 같음', 'Equal totals', '積算雨量は同じ')
+      ? T('누적 강수량 같음', 'Equal totals', '積算雨量は同じ')
       : (diff > 0 ? 'A' : 'B') + ' +' + mm(Math.abs(diff)) + ' mm'))
     $('time').value = at
     $('time').setAttribute('aria-valuetext', end && !day.live ? T('하루 전체', 'Whole day', '1日全体') : now)
@@ -415,7 +415,7 @@
     const lacking = day.gauges.filter((g) => g.missing.length).length, from = day.clocks[0], to = day.clocks.at(-1)
     const [month, date] = day.date.split('-').slice(1).map(Number)
     const short = new Date(day.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-    status(T(`싱가포르 시각 ${month}월 ${date}일 ${from}~${to}. 값이 빠진 곳 ${lacking}곳`, `${short}, ${from}–${to} in Singapore. ${lacking} with gaps.`, `現地時間${month}月${date}日 ${from}〜${to}。欠測${lacking}か所`))
+    status(T(`싱가포르 시각 ${month}월 ${date}일 ${from}~${to}. 관측 누락 ${lacking}곳`, `${short}, ${from}–${to} in Singapore. ${lacking} with gaps.`, `現地時間${month}月${date}日 ${from}〜${to}。欠測${lacking}か所`))
   }
   $('live').onclick = async () => {
     if (day.live) { show(saved); return idle() }
@@ -465,7 +465,7 @@
   const holes = saved.gauges.filter((g) => g.missing.length)
   const table = fold('all', T(`관측소 ${saved.gauges.length}곳 모두 보기`, `All ${saved.gauges.length} gauges`, `観測所${saved.gauges.length}か所の一覧`),
     T('차이가 큰 순서입니다. 이름을 누르면 위 화면에서 비교합니다.', 'Largest difference first. Press a name to compare it in the view above.', '違いが大きい順です。名前を押すと上の画面で比べます。'))
-  table.querySelector('thead').innerHTML = `<tr><th>${T('관측소와 가장 가까운 곳', 'Gauge and its nearest one', '観測所と最寄り')}</th><th>mm</th><th>${T('차이', 'Factor', '差')}</th></tr>`
+  table.querySelector('thead').innerHTML = `<tr><th>${T('관측소와 이웃 관측소', 'Gauge and its nearest one', '観測所と最寄り')}</th><th>mm</th><th>${T('차이', 'Factor', '差')}</th></tr>`
   table.querySelector('tbody').innerHTML = [...pairs].sort((x, y) => y.factor - x.factor).map((row) =>
     `<tr><td><button class="go" type="button" data-id="${row.gauge.id}"><b>${title(row.gauge)}</b><span>${title(row.other)} · ${km(row.km)}</span></button></td><td>${mm(row.gauge.total)}<br>${mm(row.other.total)}</td><td>${times(row.factor)}${T('배', '×', '倍')}</td></tr>`).join('') +
     holes.map((g) => `<tr><td><button class="go" type="button" data-id="${g.id}"><b>${title(g)}</b><span>${T('빠진 값이 있어 비교하지 않음', 'Not compared, readings missing', '欠測があるため比較しない')}</span></button></td><td>${mm(g.total)}+</td><td>–</td></tr>`).join('')
@@ -483,12 +483,12 @@
     return runs.map(([from, to]) => (from === to ? clock(from * 5) : clock(from * 5) + T('~', '–', '〜') + clock(to * 5))).join(', ')
   }
   list(fold('gaps', T(`값이 빠진 관측소 ${holes.length}곳`, `${holes.length} gauges with missing readings`, `欠測のある観測所${holes.length}か所`),
-    T('값이 없는 것과 0 mm는 다릅니다. 이 세 곳은 합계를 알 수 없어 배수 비교에서 뺐습니다. 장비 고장인지는 이 자료로 알 수 없습니다.', 'No reading is not the same as 0 mm. The totals of these three gauges are unknown, so they are left out of the comparison. The data does not say whether a device failed.', '欠測と0 mmは違います。この3か所は合計が分からないため、倍率の比較から除きました。機器の故障かどうかはこのデータでは分かりません。')).querySelector('ul'),
+    T('값이 없는 것과 0 mm는 다릅니다. 이 세 곳은 합계를 알 수 없어 강수량 비교에서 제외했습니다. 장비 고장인지는 이 자료로 알 수 없습니다.', 'No reading is not the same as 0 mm. The totals of these three gauges are unknown, so they are left out of the comparison. The data does not say whether a device failed.', '欠測と0 mmは違います。この3か所は合計が分からないため、倍率の比較から除きました。機器の故障かどうかはこのデータでは分かりません。')).querySelector('ul'),
   holes.map((g) => T(`${title(g)}: 288회 중 ${g.missing.length}회, ${spans(g.missing)}`, `${title(g)}: ${g.missing.length} of 288, ${spans(g.missing)}`, `${title(g)}：288回中${g.missing.length}回、${spans(g.missing)}`)))
   const odd = count(neighbours(saved.gauges.filter((g) => g.id !== 'S907')))
   list(fold('method', T('계산 방법', 'How it is calculated', '計算方法')).querySelector('ul'), [
     T('하루 강수량은 5분마다 잰 값 288개의 합입니다. ‘13:10에 1 mm 도달’은 합계가 1 mm에 이른 시각입니다.', 'A day’s rain is the sum of 288 five-minute readings. “1 mm by 13:10” is the time the sum reached 1 mm.', '1日の雨量は5分ごとの値288個の合計です。「13:10に1 mm到達」は合計が1 mmに達した時刻です。'),
-    T('차이는 많은 쪽을 적은 쪽으로 나눈 배수입니다. 두 곳 모두 1 mm 미만이면 계산하지 않습니다.', 'The factor divides the larger total by the smaller one. It is not calculated when both stay under 1 mm.', '差は多いほうを少ないほうで割った倍率です。どちらも1 mm未満なら計算しません。'),
+    T('강수량이 많은 곳의 값을 적은 곳의 값으로 나눠 배수를 구합니다. 두 곳 모두 1 mm 미만이면 계산하지 않습니다.', 'The factor divides the larger total by the smaller one. It is not calculated when both stay under 1 mm.', '差は多いほうを少ないほうで割った倍率です。どちらも1 mm未満なら計算しません。'),
     T('거리는 공개된 위도와 경도로 잰 직선거리입니다.', 'Distances are straight lines between the published positions.', '距離は公開された緯度・経度による直線距離です。'),
     T('오전에는 비가 거의 없어 시간 막대는 12시에 시작합니다. 20시까지는 5분, 그 뒤는 15분 간격입니다. 합계에는 하루 전체가 들어갑니다.', 'Little rain fell in the morning, so the slider starts at 12:00. It moves in steps of 5 minutes until 20:00 and 15 minutes after that. Totals cover the whole day.', '午前はほとんど降らなかったため、時刻の操作は12時から始まります。20時までは5分、その後は15分刻みです。合計は1日全体です。'),
     T(`관측소 목록에서 Rivervale Drive는 Fernvale Lane과 0.3 km 거리인데, 같은 이름의 도로는 약 3 km 동쪽에 있습니다. 공개된 위치를 그대로 썼습니다. 이곳을 빼면 ${odd.compared}곳 중 ${odd.twice}곳입니다.`, `The gauge list puts Rivervale Drive 0.3 km from Fernvale Lane, although the street of that name is about 3 km further east. The published position is used as it is. Without that gauge the result is ${odd.twice} of ${odd.compared}.`, `観測所の一覧ではRivervale DriveはFernvale Laneから0.3 kmですが、同じ名前の道路は約3 km東にあります。公開された位置をそのまま使いました。ここを除くと${odd.compared}か所中${odd.twice}か所です。`),

@@ -19,7 +19,7 @@ export function names(t) {
   return {
     heat: t('폭염 · 그늘막 놓기', 'Heat · Add a canopy', '猛暑 · 日よけを置く'),
     flood: t(
-      '폭우 · 빗물 저류조 놓기',
+      '폭우 · 빗물 저류조 설치하기',
       'Heavy rain · Add a storage tank',
       '大雨 · 貯留槽を置く',
     ),
@@ -83,7 +83,7 @@ const tell = {
     ]
     const note =
       t(
-        '건물 그늘에, 그늘막 반경 안을 모두 그늘로 더한 모형입니다. 기온 변화는 계산하지 않습니다.',
+        '건물 그늘과 그늘막 반경 안을 모두 그늘로 계산했습니다. 기온 변화는 계산하지 않습니다.',
         'The model adds everything inside the canopy radius to the building shade. It does not estimate temperature.',
         '建物の日陰に、日よけの半径内をすべて日陰として加えたモデルです。気温の変化は計算しません。',
       ) +
@@ -112,7 +112,7 @@ const tell = {
         legend,
         note: treeNote(t),
         pin: t('그늘막을 놓을 곳', 'Canopy goes here', '日よけを置く場所'),
-        next: t('이 거리로 내려가기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
+        next: t('거리에서 보기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
       }
     if (step === 1)
       return {
@@ -136,7 +136,7 @@ const tell = {
           `半径${r.radius} mに日陰ができました`,
         ),
         copy: t(
-          '가운데 선을 좌우로 밀어 놓기 전과 후를 비교해 보세요.',
+          '가운데 선을 좌우로 밀어 설치 전후를 비교해 보세요.',
           'Slide the line left and right to compare before and after.',
           '中央の線を左右に動かして、置く前と後を比べてください。',
         ),
@@ -180,47 +180,47 @@ const tell = {
     if (step === 0)
       return {
         title: t(
-          '비가 오면 물이 고이는 곳입니다',
+          '모의실험에서 물이 고인 곳입니다',
           'This is where rain pools',
           '雨がたまる場所です',
         ),
         copy: t(
-          `한 시간에 ${r.rain} mm씩 두 시간 내린 비를 계산했습니다. 표시한 곳에 저류조를 놓아 보겠습니다.`,
+          `시간당 ${r.rain} mm의 비가 두 시간 내린다고 가정했습니다. 표시한 곳에 저류조를 설치해 보세요.`,
           `Calculated for ${r.rain} mm of rain an hour for two hours. We will add a tank at the marked spot.`,
           `1時間に${r.rain} mmの雨が2時間続く場合を計算しました。印の場所に貯留槽を置いてみます。`,
         ),
         figure: [
           one(before) + ' cm',
-          t('표시한 곳의 가장 깊은 물', 'deepest water at the marked spot', '印の場所の最大の水深'),
+          t('표시한 곳의 최대 수심', 'deepest water at the marked spot', '印の場所の最大の水深'),
         ],
         legend,
-        pin: t('저류조를 놓을 곳', 'Tank goes here', '貯留槽を置く場所'),
-        next: t('이 거리로 내려가기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
+        pin: t('저류조 설치 위치', 'Tank goes here', '貯留槽を置く場所'),
+        next: t('거리에서 보기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
       }
     if (step === 1)
       return {
         title: t(
-          `물이 ${one(before)} cm까지 찹니다`,
+          `설치 전 최대 수심은 ${one(before)} cm입니다`,
           `Water rises to ${one(before)} cm`,
           `水は${one(before)} cmまで上がります`,
         ),
         copy: t(
-          '비가 내린 두 시간 동안 가장 높았던 물입니다. 눈금 한 칸은 10 cm입니다.',
+          '두 시간 동안 물이 가장 깊었을 때입니다. 눈금 한 칸은 10 cm입니다.',
           'The highest level during the two hours of rain. Each band on the gauge is 10 cm.',
           '雨が降った2時間でいちばん高い水位です。目盛り1つは10 cmです。',
         ),
         sides,
-        next: t('저류조 놓기\u00a0→', 'Add the tank\u00a0→', '貯留槽を置く\u00a0→'),
+        next: t('저류조 설치하기\u00a0→', 'Add the tank\u00a0→', '貯留槽を置く\u00a0→'),
       }
     if (step === 2)
       return {
         title: t(
-          `물 높이가 ${one(after)} cm가 되었습니다`,
+          `설치 후 최대 수심은 ${one(after)} cm입니다`,
           `The water now reaches ${one(after)} cm`,
           `水の高さは${one(after)} cmになりました`,
         ),
         copy: t(
-          '빗물 500 m³를 담는 저류조입니다. 눈금자의 노란 띠가 놓기 전 물 높이입니다. 가운데 선을 밀어 비교해 보세요.',
+          '빗물 500 m³를 담는 저류조입니다. 노란 띠는 설치 전 최대 수심입니다. 가운데 선을 밀어 비교해 보세요.',
           'The tank holds 500 m³ of rain. The yellow ring on the gauge marks the earlier level. Slide the line to compare.',
           '雨水500 m³をためる貯留槽です。目盛りの黄色い輪が置く前の水位です。中央の線を動かして比べてください。',
         ),
@@ -229,19 +229,19 @@ const tell = {
       }
     return {
       title: t(
-        `가장 깊은 물이 ${one(drop)} cm 낮아졌습니다`,
+        `최대 수심이 ${one(drop)} cm 줄었습니다`,
         `The deepest water is ${one(drop)} cm lower`,
         `最大の水深が${one(drop)} cm下がりました`,
       ),
       copy:
         r.plus > 0
           ? t(
-              `10 cm 아래로 내려간 길이 ${count(r.plus)} m 생겼습니다.`,
+              `수심이 10 cm 미만으로 줄어든 구간은 ${count(r.plus)} m입니다.`,
               `${count(r.plus)} m of path dropped below 10 cm.`,
               `10 cm未満に下がった道が${count(r.plus)} mできました。`,
             )
           : t(
-              '10 cm 아래로 내려간 길은 없습니다.',
+              '수심이 10 cm 미만으로 줄어든 구간은 없습니다.',
               'No path dropped below 10 cm.',
               '10 cm未満に下がった道はありません。',
             ),
@@ -249,7 +249,7 @@ const tell = {
       legend:
         r.plus > 0
           ? [
-              ['mint', t('10 cm 아래로 내려간 길', 'Dropped below 10 cm', '10 cm未満になった道')],
+              ['mint', t('수심이 10 cm 미만으로 줄어든 구간', 'Dropped below 10 cm', '10 cm未満になった道')],
               ...legend,
             ]
           : legend,
@@ -289,7 +289,7 @@ const tell = {
           ['stop', t('정류장', 'Stop', 'バス停')],
         ],
         pin: t('살펴볼 거리', 'Street to visit', '見に行く通り'),
-        next: t('이 거리로 내려가기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
+        next: t('거리에서 보기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
       }
     if (step === 1)
       return {
@@ -408,7 +408,7 @@ const tell = {
         ],
         legend,
         pin: t('가장 붐비는 길', 'Busiest path', 'いちばん混む道'),
-        next: t('이 거리로 내려가기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
+        next: t('거리에서 보기\u00a0→', 'Go down to the street\u00a0→', '通りへ下りる\u00a0→'),
       }
     if (step === 1)
       return {

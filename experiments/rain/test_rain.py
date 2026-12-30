@@ -144,7 +144,7 @@ with sync_playwright() as play:
     # 3. First view: the question, the result of the day and the strongest pair of neighbours on this side of the island.
     assert '가장 가까운 관측소만 보면 될까요?' in read(page, 'question')
     assert '관측소 88곳 중 24곳이' in read(page, 'lead')
-    assert read(page, 'answer') == '가장 가까운 관측소인데 하루 강수량이 5.4배 달랐습니다.'
+    assert read(page, 'answer') == 'A의 하루 강수량은 B의 5.4배입니다.'
     assert [read(page, k) for k in ('nameA', 'mmA', 'fromA', 'nameB', 'mmB', 'fromB', 'whyB')] == [
         'Kranji Reservoir', '30.2 mm', '13:10에 1 mm 도달', 'Kranji Road', '5.6 mm', '13:45에 1 mm 도달', '2.6 km 떨어진 곳']
     assert read(page, 'until') == '하루 동안 내린 비'
@@ -159,7 +159,7 @@ with sync_playwright() as play:
     page.locator('#station').scroll_into_view_if_needed()
     tap(page, 'S109')
     assert (read(page, 'nameA'), read(page, 'nameB'), read(page, 'answer')) == (
-        'Ang Mo Kio Avenue 5', 'Ang Mo Kio Avenue 10', '가장 가까운 관측소인데 하루 강수량이 2.2배 달랐습니다.')
+        'Ang Mo Kio Avenue 5', 'Ang Mo Kio Avenue 10', 'A의 하루 강수량은 B의 2.2배입니다.')
     # A total with missing readings is a lower limit on the card, on the map and in the chart alike.
     for gauge in gaps:
         page.select_option('#a', gauge)
@@ -174,7 +174,7 @@ with sync_playwright() as play:
     page.select_option('#a', 'S902')
     assert read(page, 'nameB') == 'Sembawang Met Station'
     page.select_option('#b', 'S227')
-    assert read(page, 'answer') == '4.1 km 떨어진 두 곳의 하루 강수량이 7.2배 달랐습니다.'
+    assert read(page, 'answer') == '4.1 km 거리 · A의 하루 강수량은 B의 7.2배입니다.'
     expect(page.locator('#nearest')).to_have_attribute('aria-pressed', 'false')
     tap(page, 'S115')
     assert read(page, 'nameB') == 'Woodlands Drive 62' and read(page, 'nameA') == 'Tuas South Avenue 3'
@@ -274,8 +274,8 @@ with sync_playwright() as play:
     today = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d')
     assert len(requests) == 1 and requests[0].url == API + 'v2/real-time/api/rainfall?date=' + today and requests[0].method == 'GET'
     assert 'referer' not in requests[0].headers and 'cookie' not in requests[0].headers
-    assert read(page, 'state') == '싱가포르 시각 12월 10일 13:05~15:00. 값이 빠진 곳 4곳', read(page, 'state')
-    assert read(page, 'until') == '최근 2시간 동안 내린 비' and '값이 빠진 시각이 있어' in read(page, 'answer')
+    assert read(page, 'state') == '싱가포르 시각 12월 10일 13:05~15:00. 관측 누락 4곳', read(page, 'state')
+    assert read(page, 'until') == '최근 2시간 동안 내린 비' and '관측이 누락돼' in read(page, 'answer')
     assert all('gone' in look(k) for k in ('S66', 'S109', 'S108', 'S222')) and page.locator('#map .dot.gone').count() == 4
     page.select_option('#a', 'S902')
     assert '최근 2시간 강수량' in read(page, 'answer')
@@ -293,10 +293,10 @@ with sync_playwright() as play:
     # What the answer holds decides what the page says. Gauges report one after another, so a newest reading that is
     # still filling up is left out. A time that is not there is missing everywhere. After midnight there is less to show.
     for reply, until, state in (
-            (window(156, 180, lambda rows: rows[0].update(data=rows[0]['data'][:41])), '최근 2시간 동안 내린 비', '13:00~14:55. 값이 빠진 곳 0곳'),
-            (window(156, 180, lambda rows: rows.pop(4)), '최근 2시간 동안 내린 비', '13:05~15:00. 값이 빠진 곳 91곳'),
-            (window(0, 6), '최근 35분 동안 내린 비', '00:00~00:30. 값이 빠진 곳 0곳'),
-            (window(170, 170), '최근 5분 동안 내린 비', '14:10~14:10. 값이 빠진 곳 0곳')):
+            (window(156, 180, lambda rows: rows[0].update(data=rows[0]['data'][:41])), '최근 2시간 동안 내린 비', '13:00~14:55. 관측 누락 0곳'),
+            (window(156, 180, lambda rows: rows.pop(4)), '최근 2시간 동안 내린 비', '13:05~15:00. 관측 누락 91곳'),
+            (window(0, 6), '최근 35분 동안 내린 비', '00:00~00:30. 관측 누락 0곳'),
+            (window(170, 170), '최근 5분 동안 내린 비', '14:10~14:10. 관측 누락 0곳')):
         answer.update(json=reply)
         page.click('#live')
         expect(page.locator('#state')).to_have_text('싱가포르 시각 12월 10일 ' + state)

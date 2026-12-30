@@ -32,7 +32,7 @@ export function roleReview({
     ['交通の空白', '直射日光', '計算上の浸水'],
   )
   const assumptions = t(
-    ['직선 150m', '반경 6m', '500㎥'],
+    ['직선 150 m', '반경 6 m', '500 m³'],
     ['150 m radius', '6 m radius', '500 m³'],
     ['直線 150 m', '半径 6 m', '500 m³'],
   )
@@ -252,8 +252,8 @@ export function roleReview({
       phase +
       '</div>'
     if (!field) {
-      body.innerHTML = `<h2>${t('복합 취약 구간은 얼마나 줄까요?', 'How much overlap remains?', '重なる弱い区間はどれだけ減りますか？')}</h2>
- <div class="rrSub">${t('두 조건 이상 겹친 보행로 · 전체 ', 'Paths meeting ≥2 conditions · total ', '2つ以上の条件が重なる歩道・全体 ')}${m(row.total)}</div>
+      body.innerHTML = `<h2>${t('여러 위험이 겹치는 길은 얼마나 줄까요?', 'How much overlap remains?', '重なる弱い区間はどれだけ減りますか？')}</h2>
+ <div class="rrSub">${t('두 가지 이상 겹친 보행로 · 전체 ', 'Paths meeting ≥2 conditions · total ', '2つ以上の条件が重なる歩道・全体 ')}${m(row.total)}</div>
  <div class="rrLegend">${t('회색 변경 전 · 청록 변경 후 · 짧을수록 양호', 'Gray before · Teal after · Shorter is better', '灰＝変更前・青緑＝変更後・短いほど良い')}</div><div class="rrOptions">${choices}</div>
  <div class="rrCard">${header}<b>${metric[kind]}　${local}</b>
  <div>${plan.depth ? t('최대 모의 수심 ', 'Peak depth ', '計算上の最高水深 ') + plan.depth.map((v) => v.toFixed(1)).join(' → ') + ' cm' : t('겹침 감소 ', 'Overlap reduction ', '重なりの減少 ') + m(row.overlap - plan.after.overlap)}</div></div>

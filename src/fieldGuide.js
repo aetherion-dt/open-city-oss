@@ -188,7 +188,7 @@ export function fieldGuide(
             ctx.font = '17px system-ui'
             ctx.fillText(
               t(
-                '예시로 그린 거리 · 모형으로 계산한 값',
+                '예시 거리 · 모의실험 결과',
                 'Illustrative street · simulated values',
                 '例として描いた通り · モデルの計算値',
               ),
@@ -258,7 +258,7 @@ export function fieldGuide(
     $('Name').textContent = names(t)[topic]
     $('Play').hidden = step === 3
     $('Play').textContent = playing
-      ? t('Ⅱ 멈춤', 'Ⅱ Pause', 'Ⅱ 一時停止')
+      ? t('Ⅱ 일시정지', 'Ⅱ Pause', 'Ⅱ 一時停止')
       : t('▶ 자동 재생', '▶ Play', '▶ 自動再生')
     stops.forEach((b, i) => {
       b.toggleAttribute('data-done', i < step || (i === step && !playing))

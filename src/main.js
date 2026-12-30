@@ -50,6 +50,7 @@ import {
   split,
   reveal,
 } from './film'
+const modelHash = location.hash
 const civicRoute = [
   'civic',
   'heat',
@@ -58,7 +59,7 @@ const civicRoute = [
   'local',
   'cinema',
   ...roles,
-].includes(location.hash.split('/')[4])
+].includes(modelHash.split('/')[4])
 const model = createCity(scene, cam, civicRoute),
   { U, city, ready, far, burjId } = model
 const paint = film(renderer, scene, cam, model)
@@ -888,6 +889,9 @@ function expose(t, compare = -1) {
   paint()
 }
 Promise.all([ready, plateReady]).then(async () => {
+  // A new route can arrive before hashchange reloads this document. Never
+  // open it with the old region or let that model redirect the selection.
+  if (location.hash !== modelHash) return
   originalPlate = plate.value
   document.dispatchEvent(new Event('city:ready'))
   $('boot').hidden = true

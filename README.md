@@ -73,6 +73,16 @@ Choose a district on the home screen to see bus stops near both shops and public
 
 [![Compare policy recommendations](docs/images/alternatives.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix/compare)
 
+## Kitakyushu · following pedestrians and campus energy in 3D
+
+At Kokura Station, look west and east at the same survey point at 09:00 and 17:00. At Hibikino, select a campus building and compare its cooling load at 14:00 on two summer days.
+
+| [Kokura · pedestrian flow](https://labs.atrn.ai/demo/city/kitakyushu/?lang=en&area=center&place=6&date=2025-11-04&hour=9) | [Hibikino · thermal load](https://labs.atrn.ai/demo/city/kitakyushu/?lang=en&area=campus&place=1&date=2018-07-18&hour=14) |
+| --- | --- |
+| [![Kokura · pedestrian flow](experiments/kitakyushu/center-en.jpg)](https://labs.atrn.ai/demo/city/kitakyushu/?lang=en&area=center&place=6&date=2025-11-04&hour=9) | [![Hibikino · thermal load](experiments/kitakyushu/campus-en.jpg)](https://labs.atrn.ai/demo/city/kitakyushu/?lang=en&area=campus&place=1&date=2018-07-18&hour=14) |
+
+The 2025 pedestrian counts and 2018 thermal loads are separate records. The PLATEAU map uses approximate site matches. A missing observation stays blank. [Data, sources and offline build](experiments/kitakyushu/README.md) · [日本語](https://labs.atrn.ai/demo/city/kitakyushu/?lang=ja)
+
 ## Compare effects across priority cells
 
 Open the standalone build at `index.html?lang=en#lab/7/12/sel/citizen/manage`. Select an option and expand **Compare effects across priority cells**. Each cell receives its own simulated placement. The reduction in overlapping risk length divided by total sampled path length gives the change in percentage points. The range uses unrounded reductions from eligible cells only. Negative values indicate worsening. Select a row to inspect it on the map. Results describe modeled paths, not measured population outcomes.

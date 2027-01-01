@@ -65,6 +65,16 @@
 
 [![세 가지 정책안 비교하기](docs/images/alternatives-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/mix/compare)
 
+## 기타큐슈 3D · 역 앞 통행량과 캠퍼스 냉난방
+
+고쿠라역의 한 지점에서 오전 9시와 오후 5시의 보행 방향을 비교하세요. 히비키노 캠퍼스에서는 같은 건물의 오후 2시 냉방 부하가 두 여름날에 얼마나 달랐는지 볼 수 있습니다.
+
+| [고쿠라역 · 보행량](https://labs.atrn.ai/demo/city/kitakyushu/?lang=ko&area=center&place=6&date=2025-11-04&hour=9) | [히비키노 캠퍼스 · 열 부하](https://labs.atrn.ai/demo/city/kitakyushu/?lang=ko&area=campus&place=1&date=2018-07-18&hour=14) |
+| --- | --- |
+| [![고쿠라역 · 보행량](experiments/kitakyushu/center-ko.jpg)](https://labs.atrn.ai/demo/city/kitakyushu/?lang=ko&area=center&place=6&date=2025-11-04&hour=9) | [![히비키노 캠퍼스 · 열 부하](experiments/kitakyushu/campus-ko.jpg)](https://labs.atrn.ai/demo/city/kitakyushu/?lang=ko&area=campus&place=1&date=2018-07-18&hour=14) |
+
+역 앞 보행 조사는 2025년, 캠퍼스 열 부하는 2018년의 독립된 기록입니다. PLATEAU 지도에는 관측 장소의 대략적인 위치를 표시하며 관측하지 않은 시간은 빈칸으로 둡니다. [측정 자료와 출처, 오프라인 실행 방법](experiments/kitakyushu/README.md) · [日本語](https://labs.atrn.ai/demo/city/kitakyushu/?lang=ja)
+
 ## 취약 격자별 효과 비교
 
 빌드 후 `index.html?lang=ko#lab/7/12/sel/citizen/manage`에서 대안을 선택하고 **취약 격자별 효과 비교**를 펼치세요. 각 격자에 대안을 개별 배치하고 복합 취약 보행로 감소 길이를 해당 격자 전체 표본 길이로 나눈 비중 차이(pp)를 표시합니다. 음수는 악화입니다. 적용 가능한 격자가 둘 이상일 때 반올림 전 수치로 최대·최소 차이를 계산합니다. 행을 누르면 해당 격자로 이동합니다. 표본 보행로 기반 모의 결과이며 주민별 실측 효과는 알 수 없습니다.

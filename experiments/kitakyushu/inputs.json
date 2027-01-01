@@ -1,0 +1,327 @@
+{
+  "110.xlsx": {
+    "bytes": 436218,
+    "group": "energy",
+    "path": "Measurement building/Measurement building_Time series__2018.xlsx",
+    "sha256": "37708cf1f4a799692fe996ef7788ac701988970645302f716309304cdf1a9e83",
+    "url": "https://ndownloader.figshare.com/files/45849783"
+  },
+  "133.xlsx": {
+    "bytes": 428288,
+    "group": "energy",
+    "path": "Media building/Media building_Time series__2018.xlsx",
+    "sha256": "4fd641e5a14e8cfab38fccfe3c8dbe2c6378969270ec2e83f5615017d5352099",
+    "url": "https://ndownloader.figshare.com/files/45849783"
+  },
+  "156.xlsx": {
+    "bytes": 430114,
+    "group": "energy",
+    "path": "Research building/Research building_Time series__2018.xlsx",
+    "sha256": "452c0ec6da8c3dd7c57e3bd7df492d2485aa8aad750d38e9aa7f79e6f847d634",
+    "url": "https://ndownloader.figshare.com/files/45849783"
+  },
+  "18.xlsx": {
+    "bytes": 370625,
+    "group": "energy",
+    "path": "Communication building/Communication building_Time series__2018.xlsx",
+    "sha256": "a3c895e14e08ea4f82a2ab5cdfdcd69ed492d50708fb5d3aeb603b9f2a9fde15",
+    "url": "https://ndownloader.figshare.com/files/45849783"
+  },
+  "41.xlsx": {
+    "bytes": 423721,
+    "group": "energy",
+    "path": "Experimental building/Experimental building_Time series__2018.xlsx",
+    "sha256": "123d31bf335f1ffa5d4be98791ee922fff8cb572c246aea4e725068de659723b",
+    "url": "https://ndownloader.figshare.com/files/45849783"
+  },
+  "64.xlsx": {
+    "bytes": 408452,
+    "group": "energy",
+    "path": "GYM/GYM_Time series__2018.xlsx",
+    "sha256": "595d6e7535d627d98c92b574e4c96f0da14342a2fb5381775b0305a23396d88b",
+    "url": "https://ndownloader.figshare.com/files/45849783"
+  },
+  "87.xlsx": {
+    "bytes": 393936,
+    "group": "energy",
+    "path": "Industrial and educational building/Industrial and educational building_Time series__2018.xlsx",
+    "sha256": "767052e297ad6a8a52787068cd9f4dc235f672a4393287c62056c8b33253a6b3",
+    "url": "https://ndownloader.figshare.com/files/45849783"
+  },
+  "kdata102.b3dm": {
+    "bytes": 1842348,
+    "group": "buildings",
+    "sha256": "9c55c6c7cc4e7ce79119ef6578916949b688313c03cfa57dd4dd8d09bfce807e",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data102.b3dm"
+  },
+  "kdata41.b3dm": {
+    "bytes": 521680,
+    "group": "buildings",
+    "sha256": "e155264fab56cc18b9f348d1210860d8a41ae2d0db923718e1c8d96ed5b6a196",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data41.b3dm"
+  },
+  "kdata42.b3dm": {
+    "bytes": 1279488,
+    "group": "buildings",
+    "sha256": "56c281930ce88abedadb995e3f47706a8f6954776de615c95b0b3691966f296a",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data42.b3dm"
+  },
+  "kdata43.b3dm": {
+    "bytes": 2075380,
+    "group": "buildings",
+    "sha256": "4e87a174fdcb5b15402e021629a17d6dee461b34b0f097370717b18d97d0cdd6",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data43.b3dm"
+  },
+  "kdata44.b3dm": {
+    "bytes": 4309372,
+    "group": "buildings",
+    "sha256": "f4f7534997c732599bf37e03865538fd05f9fa751943f1672052aedaf8378c39",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data44.b3dm"
+  },
+  "kdata51.b3dm": {
+    "bytes": 1774964,
+    "group": "buildings",
+    "sha256": "716867ff44495f124b406066301e71d3a5862bfe12c8bb6fecc70f288be78944",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data51.b3dm"
+  },
+  "kdata52.b3dm": {
+    "bytes": 3047404,
+    "group": "buildings",
+    "sha256": "ed0d9848fdbecd359576af9009cffe600fa8f351c27c622298796272bbdc2405",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data52.b3dm"
+  },
+  "kdata92.b3dm": {
+    "bytes": 906248,
+    "group": "buildings",
+    "sha256": "aa2a0564c5d6618ff069f1a1a73dc5233d5f23ec5e2f7284804843a75fdf3061",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data92.b3dm"
+  },
+  "kdata94.b3dm": {
+    "bytes": 1571388,
+    "group": "buildings",
+    "sha256": "71a64c421543dd0e147bd14b3af8b8ebcf658c38eb80af18491843cd3221e8f1",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/data/data94.b3dm"
+  },
+  "ko25.xlsx": {
+    "bytes": 2547022,
+    "group": "survey",
+    "sha256": "855de7c1038c1f2664662801c1021f0dae9ac4c1c4c3e316b26894817ad966b5",
+    "url": "https://data.bodik.jp/ja/dataset/17940c21-b8a3-4bd0-ad2f-70e27411577f/resource/544a7dae-9d4d-4295-99e0-f0e41786e716/download/7_.xlsx"
+  },
+  "kokura": {
+    "bytes": 114680,
+    "group": "buildings",
+    "sha256": "656ce123d8cc28ec9637669c605a69dfe57a792cb43bf964a4887e4ebcd14a4c",
+    "url": "https://assets.cms.plateau.reearth.io/assets/05/5a5a3b-ee3d-4532-a824-c88e4f15de94/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40106_kokurakita-ku_lod1/tileset.json"
+  },
+  "land-16-56562-26203.mvt": {
+    "bytes": 112423,
+    "group": "land",
+    "sha256": "cd91d5319afea17aff28a3a6639b00aa6e111038c7fb45dd0c46804cd7c311bf",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56562/26203.mvt"
+  },
+  "land-16-56562-26204.mvt": {
+    "bytes": 270753,
+    "group": "land",
+    "sha256": "ac7b9d049abe58f94a139377ab56809d95dd663ee1db5cb93a6ca57a5d703aec",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56562/26204.mvt"
+  },
+  "land-16-56563-26203.mvt": {
+    "bytes": 60928,
+    "group": "land",
+    "sha256": "231a15455a7a0162c674ded4fd88e7e6261d5705a5e52f2a9f8596b9f1c85112",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56563/26203.mvt"
+  },
+  "land-16-56563-26204.mvt": {
+    "bytes": 175616,
+    "group": "land",
+    "sha256": "393f8ba57ff76052b65b80d009743ee2e0eccadc6d69f5a6fa831236dc007bd4",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56563/26204.mvt"
+  },
+  "land-16-56564-26203.mvt": {
+    "bytes": 244080,
+    "group": "land",
+    "sha256": "3116f42b7b97cde1b97cf6b82121930d052716496822b654bedd0193d447f30e",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56564/26203.mvt"
+  },
+  "land-16-56564-26204.mvt": {
+    "bytes": 260620,
+    "group": "land",
+    "sha256": "8f5f017c323586ae9d1a48f2f45513b27d5874c9a1166e6e60af1c2079ba0f47",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56564/26204.mvt"
+  },
+  "land-16-56592-26203.mvt": {
+    "bytes": 90537,
+    "group": "land",
+    "sha256": "c4cdb4a8267ee3f2508aa25812a1268950d67fa70d0a6ec5c287ae6bac0d3491",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56592/26203.mvt"
+  },
+  "land-16-56592-26204.mvt": {
+    "bytes": 278695,
+    "group": "land",
+    "sha256": "03a4cffc9aa8a45914dec32bce9249e3df01dd094a72036134e5f754175e8b56",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56592/26204.mvt"
+  },
+  "land-16-56592-26205.mvt": {
+    "bytes": 124402,
+    "group": "land",
+    "sha256": "142ae2eabda0d3623941770192fb2e1afa6b6c4393b5956ee19fb50cf520510b",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56592/26205.mvt"
+  },
+  "land-16-56593-26203.mvt": {
+    "bytes": 72569,
+    "group": "land",
+    "sha256": "7867003efe768840e6250f4e5e479cdb73963e779039128f8f5143c63dd8f9d2",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56593/26203.mvt"
+  },
+  "land-16-56593-26204.mvt": {
+    "bytes": 373514,
+    "group": "land",
+    "sha256": "35499b7aef688dd95d550aeb0c9367ea22bed36727cb6dd508a61a0b6e74be12",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56593/26204.mvt"
+  },
+  "land-16-56593-26205.mvt": {
+    "bytes": 361098,
+    "group": "land",
+    "sha256": "d6e046a573754f1531fec81e643fe57c95fb7d5d0976cd7b9e51061285cfd21c",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56593/26205.mvt"
+  },
+  "land-16-56594-26203.mvt": {
+    "bytes": 123200,
+    "group": "land",
+    "sha256": "960dd9fbef78fc3974c4dca4bd529c4db7810cde29441e17d3344a5fbd7d4638",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56594/26203.mvt"
+  },
+  "land-16-56594-26204.mvt": {
+    "bytes": 319741,
+    "group": "land",
+    "sha256": "1333b6a205be68a49661440b3e3d7d1ff4ebdb3143957e0c1587e4c9c3b65ee8",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56594/26204.mvt"
+  },
+  "land-16-56594-26205.mvt": {
+    "bytes": 477569,
+    "group": "land",
+    "sha256": "782d2fb41999a5371b792f0ac9b48b2689ed76073675270c2e1d1edf121a8cda",
+    "url": "https://assets.cms.plateau.reearth.io/assets/aa/237669-9a51-4edb-a46c-f9c9808dc01f/40100_kitakyushu-shi_city_2023_citygml_7_op_luse_mvt/16/56594/26205.mvt"
+  },
+  "tran-16-56562-26203.mvt": {
+    "bytes": 57561,
+    "group": "tran",
+    "sha256": "4a5914cf3c87b6a84375fdbac26e2e41e194de45836f5c9c9b6770fad70d567e",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56562/26203.mvt"
+  },
+  "tran-16-56562-26204.mvt": {
+    "bytes": 163495,
+    "group": "tran",
+    "sha256": "35b8c93d404545df0ff07b5822bf03a4a622967dfd8755656cea4c905729f061",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56562/26204.mvt"
+  },
+  "tran-16-56563-26203.mvt": {
+    "bytes": 31153,
+    "group": "tran",
+    "sha256": "4493ddb2ff3cbfa9cedda63a47becd97ae60a862bbd2238bf749ae24ac63e29e",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56563/26203.mvt"
+  },
+  "tran-16-56563-26204.mvt": {
+    "bytes": 89621,
+    "group": "tran",
+    "sha256": "bc262769f4cd631e7c7b028ae38aad1d942722ead5a5525315158aaa6731a81a",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56563/26204.mvt"
+  },
+  "tran-16-56564-26203.mvt": {
+    "bytes": 147507,
+    "group": "tran",
+    "sha256": "320c64a3569fbd9497051990811ee01e548c454222e0535927428c82da0f324a",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56564/26203.mvt"
+  },
+  "tran-16-56564-26204.mvt": {
+    "bytes": 143620,
+    "group": "tran",
+    "sha256": "fce925e8493cc0d39b462ddb13323822c057615edaa496e21bca99179b98d5cf",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56564/26204.mvt"
+  },
+  "tran-16-56592-26203.mvt": {
+    "bytes": 40320,
+    "group": "tran",
+    "sha256": "146af6cd444187f1e2ceaf54d2f417c7f096b9f5529ad3ebc2c904cf566c2dc7",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56592/26203.mvt"
+  },
+  "tran-16-56592-26204.mvt": {
+    "bytes": 93247,
+    "group": "tran",
+    "sha256": "ae661cf3c47a7f0f243939240866ae12869026d36be4bb12804bbd5adb82c3b7",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56592/26204.mvt"
+  },
+  "tran-16-56592-26205.mvt": {
+    "bytes": 65021,
+    "group": "tran",
+    "sha256": "a86f9e824a8d1a7272946881272764c4617d3eca3fe6afb37bfc46bdc04d6d87",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56592/26205.mvt"
+  },
+  "tran-16-56593-26203.mvt": {
+    "bytes": 37585,
+    "group": "tran",
+    "sha256": "40f7a1d35c8ad215e09495bbb914cc861aa64ac7f42e49dfadf4cdeebbab3641",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56593/26203.mvt"
+  },
+  "tran-16-56593-26204.mvt": {
+    "bytes": 151324,
+    "group": "tran",
+    "sha256": "17ab50988548c99c43f9db8049e07ae0e5f2ab97f3e45e485a47ef2d99e348d7",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56593/26204.mvt"
+  },
+  "tran-16-56593-26205.mvt": {
+    "bytes": 150903,
+    "group": "tran",
+    "sha256": "26595a2306b28ea6569c9a981b1c11533fc66a6f3ac2ba5ca3490fbbac7ab2ce",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56593/26205.mvt"
+  },
+  "tran-16-56594-26203.mvt": {
+    "bytes": 64338,
+    "group": "tran",
+    "sha256": "9a063e1bdaab87149728d2942b3dc21d22227358db4044f4e95651233fa8c694",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56594/26203.mvt"
+  },
+  "tran-16-56594-26204.mvt": {
+    "bytes": 135675,
+    "group": "tran",
+    "sha256": "a5b1aa895e7dbf68b98b502a9346fce63a994b8540429bad00b59018ead0a5b5",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56594/26204.mvt"
+  },
+  "tran-16-56594-26205.mvt": {
+    "bytes": 185576,
+    "group": "tran",
+    "sha256": "acce0dbe26167acf92d41ea4116ece92386acd5ad49e7a83f9a20a610baddd9f",
+    "url": "https://assets.cms.plateau.reearth.io/assets/98/8898d5-8e96-4855-bf28-dbaa42dc6cba/40100_kitakyushu-shi_city_2023_citygml_7_op_tran_mvt_lod1/16/56594/26205.mvt"
+  },
+  "wakamatsu": {
+    "bytes": 111888,
+    "group": "buildings",
+    "sha256": "c8b4ceefbf0231b6cefd7d3683fe3607022ba5c25d391c003e55c1d2c15f4511",
+    "url": "https://assets.cms.plateau.reearth.io/assets/a7/36e16c-6294-4f5d-b872-9f4373734da5/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40103_wakamatsu-ku_lod1/tileset.json"
+  },
+  "wdata176.b3dm": {
+    "bytes": 802496,
+    "group": "buildings",
+    "sha256": "749cad85527e5f2091cf65e805e01517dac6fc41da16e091868c2725e38078c3",
+    "url": "https://assets.cms.plateau.reearth.io/assets/a7/36e16c-6294-4f5d-b872-9f4373734da5/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40103_wakamatsu-ku_lod1/data/data176.b3dm"
+  },
+  "wdata177.b3dm": {
+    "bytes": 1450704,
+    "group": "buildings",
+    "sha256": "77243e92b755f015d39a1957b1b2d70886853c27a0508d23915663e1617fb3df",
+    "url": "https://assets.cms.plateau.reearth.io/assets/a7/36e16c-6294-4f5d-b872-9f4373734da5/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40103_wakamatsu-ku_lod1/data/data177.b3dm"
+  },
+  "wdata184.b3dm": {
+    "bytes": 695220,
+    "group": "buildings",
+    "sha256": "1ad18e9e04667490c9bd1255ffecec59dcb7ee5506f1cb9dd50a99ac882ff089",
+    "url": "https://assets.cms.plateau.reearth.io/assets/a7/36e16c-6294-4f5d-b872-9f4373734da5/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40103_wakamatsu-ku_lod1/data/data184.b3dm"
+  },
+  "wdata185.b3dm": {
+    "bytes": 528376,
+    "group": "buildings",
+    "sha256": "29dc2def43b68d4167c8f621a750192005b4f30d62d38aa25aab5e1436b9a1f2",
+    "url": "https://assets.cms.plateau.reearth.io/assets/a7/36e16c-6294-4f5d-b872-9f4373734da5/40100_kitakyushu-shi_city_2020_citygml_7_op_bldg_3dtiles_40103_wakamatsu-ku_lod1/data/data185.b3dm"
+  }
+}

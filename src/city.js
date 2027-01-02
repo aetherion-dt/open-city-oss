@@ -98,6 +98,7 @@ export function createCity(scene, camera, civic = false) {
     siteMask: { value: new T.Vector3(0, 0, 0) },
     omitted: { value: -1 },
     cut: { value: 10000 },
+    cameraCut: { value: 10000 },
     isolate: { value: -1 },
     heat: {
       value: new T.DataTexture(
@@ -478,11 +479,13 @@ void main(){
   cityG.setIndex(indices)
   const cityMat = mat(
     `
+uniform float cameraCut;
 attribute vec4 meta;attribute vec3 finishMeta;varying vec4 m;varying vec3 profile;varying vec3 pt,n;varying vec2 v;
 void main(){
  m=meta;profile=finishMeta;n=normal;v=uv;pt=position;
  float delay=min(.63,length(position.xz)*.00033);
  pt.y*=.004+.996*smoothstep(delay,delay+.37,rise);
+ pt.y=min(pt.y,cameraCut);
  gl_Position=projectionMatrix*viewMatrix*vec4(pt,1.);}`,
     projection +
       photoTransfer +

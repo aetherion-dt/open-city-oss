@@ -84,7 +84,9 @@ for (const aspect of [9 / 16, 16 / 9, 1, 2.39]) {
     }
   }
 }
-assert.equal((html.match(/data:image\/jpeg;base64,/g) || []).length, 16)
+// Count JPEG payloads by their signature. Runtime texture loaders also
+// contain the data URL prefix, without a bundled image.
+assert.equal((html.match(/data:image\/jpeg;base64,\/9j\//g) || []).length, 16)
 assert(
   html.includes('7777777kz') &&
     html.includes('creativecommons.org/licenses/by/3.0'),

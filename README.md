@@ -1,5 +1,7 @@
 # Aetherion Open City
 
+[Follow a delivery robot in Tallinn](https://city.atrn.ai/?lang=en#lab/7/0/tallinn/sight) · [Compare cameras at a bus stop](https://city.atrn.ai/?lang=en#lab/7/0/depot/sight) · [Inspect an aerial track in Songdo](https://city.atrn.ai/?lang=en#lab/7/12/songdo/sight). Select Edge Vision to inspect the same moment in the camera workbench. The [study notes](docs/camera-study.md) describe recorded and simulated tracks for each location.
+
 [**Open the demo**](https://city.atrn.ai/?lang=en) · [한국어](README.ko.md) · [Visual guide](docs/gallery.md) · [Data sources](docs/notices/README.md) · [Contributing](CONTRIBUTING.md)
 
 [**V161 · Full-resolution web and offline builds**](#web-hq)
@@ -72,6 +74,14 @@ Choose a district on the home screen to see bus stops near both shops and public
 [**Compare policy recommendations**](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix/compare) · Set a point budget, explore overlapping service and weather gaps, and compare efficiency, equity and safety plans. Gold paths improve under both plans. Choose one to edit or record a briefing. [Model](docs/cinema.md#comparing-recommendations)
 
 [![Compare policy recommendations](docs/images/alternatives.jpg)](https://city.atrn.ai/?lang=en#lab/7/12/sel/cinema/studio/mix/compare)
+
+## Which part of a street can a camera miss?
+
+Use the [camera study](docs/camera-study.md) to compare a moving drone with a rotating camera. Select a vehicle in a Chicago recording, inspect the interval beneath a ramp and test a new viewing angle. The paired build also includes Songdo drone footage paired with 54 vehicle tracks, Shibuya footage, measured vehicle paths in Frick and four city layouts for simulated placements. The standard build can export a map and inspect an imported coverage snapshot.
+
+At the **MUTC bus stop**, follow a bus from the drone and switch to a camera under the shelter. The paired build aligns [three recordings and a 3D survey](docs/camera-study.md#credits-for-adapted-material) at the same stop.
+
+At **Tallinn · 4 floors**, compare simulated visibility on four levels of a real [TalTech building](docs/camera-study.md#from-city-cameras-to-indoor-visibility). The paired study opens the same instant and camera orientation in the corridor view.
 
 ## Kitakyushu · following pedestrians and campus energy in 3D
 

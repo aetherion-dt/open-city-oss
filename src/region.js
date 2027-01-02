@@ -1,3 +1,4 @@
+import { observationRegions } from './sight-sites.js'
 import sf from '../data/sf.json'
 import { groundAt } from './terrain.js'
 import surroundings from '../data/backdrop.json'
@@ -33,7 +34,7 @@ if (key === 'custom') {
   } catch {}
   if (!custom?.map?.b?.length) location.replace('#atlas')
 }
-export const region = custom || cities.find((c) => c.id === key) || cities[0]
+export const region = custom || observationRegions[key]?.area || cities.find((c) => c.id === key) || cities[0]
 // Only the dedicated take uses terrain. Analytical views and photo calibration
 // use the original common datum and unmodified OSM heights.
 export const relief =

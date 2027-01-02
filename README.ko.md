@@ -1,5 +1,7 @@
 # Aetherion Open City
 
+[탈린 배송 로봇 따라가기](https://city.atrn.ai/?lang=ko#lab/7/0/tallinn/sight) · [정류장 카메라 시야 비교](https://city.atrn.ai/?lang=ko#lab/7/0/depot/sight) · [송도 드론 영상에서 차량 추적](https://city.atrn.ai/?lang=ko#lab/7/12/songdo/sight)에서 시점을 고른 뒤 Edge Vision으로 이동하면 같은 순간을 다른 각도에서 살펴볼 수 있습니다. [사례별 설명](docs/camera-study.md)에서 촬영 기록과 모의 경로를 구분해 확인하세요.
+
 [**데모 열기**](https://city.atrn.ai/?lang=ko) · [English](README.md) · [지도 데이터 구성](docs/regions.md) · [출처 및 이용 조건](docs/notices/README.md)
 
 [**V161 · 원본 화질 웹 빌드와 오프라인 빌드**](#web-hq)
@@ -64,6 +66,14 @@
 [**세 가지 정책안 비교하기**](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/mix/compare) · 예산을 정하고 효율·형평·안전 중심의 추천안을 비교하세요. 금색 길은 양쪽에서 모두 개선됩니다. 원하는 안을 편집하거나 브리핑 영상을 저장할 수 있습니다. [Model](docs/cinema.md#comparing-recommendations)
 
 [![세 가지 정책안 비교하기](docs/images/alternatives-ko.jpg)](https://city.atrn.ai/?lang=ko#lab/7/12/sel/cinema/studio/mix/compare)
+
+## 드론과 회전형 카메라가 모두 놓치는 곳은 어디일까요?
+
+[카메라 시야 분석](docs/camera-study.md)에서 시카고 드론 영상 속 차를 누르고 고가도로에 가려지는 순간을 찾아보세요. 회전형 카메라의 방향을 바꾸면 어느 구간을 더 볼 수 있는지 비교할 수 있습니다. 연동 버전에서는 인천 송도의 드론 영상과 차량 54대의 경로, 시부야 거리 영상, 스위스 프리크의 실측 차량 경로, 도시 네 곳의 가상 배치도 살펴볼 수 있습니다. 기본 버전은 분석용 지도를 내보내고 저장된 시야 분석 결과를 불러올 수 있습니다.
+
+연동 버전의 **MUTC 정류장**에서는 드론으로 버스를 따라가다 승강장 안쪽 카메라로 바꿔 보세요. [항공 영상, 지상 영상 두 편과 3D 측량 자료](docs/camera-study.md#credits-for-adapted-material)를 같은 장소와 시각에 맞췄습니다.
+
+연동 버전의 **탈린 · 건물 4개 층**에서는 [탈린공대 실제 도면](docs/camera-study.md#from-city-cameras-to-indoor-visibility)으로 시야를 비교합니다. 3층에서 각도를 바꿔 보세요. 보행자가 보이는 시간은 늘지만 복도 일부는 새로 가려집니다. 같은 시각의 실내 화면도 바로 열 수 있습니다.
 
 ## 기타큐슈 3D · 역 앞 통행량과 캠퍼스 냉난방
 

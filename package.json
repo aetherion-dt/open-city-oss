@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "start": "python3 -m http.server 8347 --bind 127.0.0.1",
-    "test": "node tools/check.mjs && node tools/check_lab.mjs && node tools/check_regions.mjs && node tools/check_registration.mjs && node tools/check_outlook.mjs && node tools/check_render.mjs && node tools/check_flight.mjs && node tools/check_tiles.mjs && node tools/check_places.mjs && node tools/check_alignment.mjs && node tools/check_multiview.mjs && node tools/check_roofs.mjs && node tools/check_cityjson.mjs && node tools/check_access.mjs && node tools/check_heat.mjs && node tools/check_flood.mjs && node tools/check_brief.mjs && node tools/check_local.mjs && node tools/check_cinema.mjs && node tools/check_trials.mjs && node tools/check_story.mjs"
+    "test": "node tools/check.mjs && node tools/check_lab.mjs && node tools/check_camera_map.mjs && node tools/check_regions.mjs && node tools/check_registration.mjs && node tools/check_outlook.mjs && node tools/check_render.mjs && node tools/check_flight.mjs && node tools/check_tiles.mjs && node tools/check_places.mjs && node tools/check_alignment.mjs && node tools/check_multiview.mjs && node tools/check_roofs.mjs && node tools/check_cityjson.mjs && node tools/check_access.mjs && node tools/check_heat.mjs && node tools/check_flood.mjs && node tools/check_brief.mjs && node tools/check_local.mjs && node tools/check_cinema.mjs && node tools/check_trials.mjs && node tools/check_story.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "3.0.0",

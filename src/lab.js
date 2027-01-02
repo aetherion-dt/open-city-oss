@@ -1,3 +1,5 @@
+import { dynamicSight, sightReview } from './sight-review.js'
+import { saveCameraMap } from './camera-map.js'
 import { buildingRef, heightLabel } from './sources.js'
 import { openViews } from './multiview'
 import { showLibrary, getBookmark } from './library'
@@ -240,6 +242,9 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
  <div id="work"><div id="context"></div><div id="panel"></div></div>
  <div id="sceneInfo"></div><div id="weather"><button data-sky="0">낮</button><button data-sky="1">노을</button><button data-sky="2">야경</button><button id="orbit">↻ 비행</button></div><div id="sceneFoot"><span id="legend"></span>${btn('recenter', '⌖ &nbsp;시점 초기화')}</div>
  <div id="labCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>${blocks.length || tiled ? ' · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a>' : ' &nbsp; / &nbsp; 연구용 시뮬레이션'}</div>`
+  if(region.source==='MEVA'){
+    $('labCredit').innerHTML='<a href="https://mevadata.org/" target="_blank" rel="noopener">MEVA · Kitware, Inc. / IARPA</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'
+  }
   $('openAtlas').onclick = (e) => {
     e.preventDefault()
     openAtlas()
@@ -349,6 +354,25 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       },
     })
   }
+  const sight = sightReview({
+    scene, cam, el, model, region, setTitle, pose,
+    refresh() { geoChanged = true },
+    exit() {
+      render()
+      move()
+      $('cameraStudy')?.focus({preventScroll:true})
+    },
+  })
+  controls.addEventListener('start', () => sight.release())
+  function enterSight() {
+    if (page !== 7 || relief || !dynamicSight) return
+    stopFlight()
+    view = 'focus'
+    dot.visible = mass.visible = plate.visible = false
+    U.day.value = .68
+    sight.start(B[id].slice(2,4))
+    if (sight.active) history.replaceState(null, '', '#lab/7/'+id+'/'+region.id+'/sight')
+  }
   function draw() {
     if (page === 18) {
       study.draw()
@@ -357,6 +381,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     }
     if (page === 11 && !placed) renderer.render(bim.scene, cam)
     else paint()
+    if (sight.active) sight.place()
     geoChanged = false
   }
   controls.addEventListener('change', () => (geoChanged = true))
@@ -427,7 +452,8 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       requestAnimationFrame(animate)
       return
     }
-    photo.tick(t)
+    if (sight.active) sight.update(t)
+    else photo.tick(t)
     if (orbit) {
       const dt = Math.max(0, Math.min(0.12, (t - lastOrbit) * 0.001))
       lastOrbit = t
@@ -553,6 +579,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
               region.lon.toFixed(4),
           )
         : '') +
+      (dynamicSight && !relief ? btn('cameraStudy', '드론·회전형 카메라 시야 비교 ↗', 'full') : '') +
       btn('compareNew', '신축 전후 비교 · PDF 저장 ↗', 'full') +
       note(
         id === burj
@@ -1064,6 +1091,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       )
   }
   function render() {
+    sight.leave()
     photo.close()
     study.leave()
     stopFlight()
@@ -1123,7 +1151,9 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     if (page !== 11)
       $('panel').insertAdjacentHTML(
         'beforeend',
-        btn('report', '분석 결과 저장 · JSON ↓', 'full'),
+        btn('report', '분석 결과 저장 · JSON ↓', 'full') +
+          (page === 7 ? btn('cameraMap', '카메라 시야 분석용 지도 저장 · JSON ↓', 'full') +
+            (!relief ? btn('cameraImport', '카메라 시야 분석 결과 열기', 'full') : '') : ''),
       )
     lastPage = page
     $('work').scrollTop = scroll
@@ -1159,6 +1189,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     attributeFilter: ['lang'],
   })
   function reset() {
+    if (sight.active) return sight.reset()
     if (page === 18) {
       study.state.percent = 50
       render()
@@ -1238,10 +1269,10 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     else return
     render()
   }
-  lab.onchange = updateField
+  lab.onchange = e => { if (!e.target.closest('#sightStudy')) updateField(e) }
   lab.oninput = (e) => {
     const el = e.target
-    if (el.type !== 'range') return
+    if (el.type !== 'range' || el.closest('#sightStudy')) return
     $(el.id + 'Val').textContent =
       el.id === 'hour' ? clock(+el.value) : el.value
     if (el.id === 'floor' && page === 7) {
@@ -1372,6 +1403,12 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
       render()
       return
     }
+    if (k === 'cameraStudy') return enterSight()
+    if (k === 'cameraImport') {
+      stopFlight()
+      return sight.pick(B[id].slice(2,4))
+    }
+    if (k === 'cameraMap') return saveCameraMap(region, B[id].slice(2, 4))
     if (k === 'report') {
       const url = URL.createObjectURL(
         new Blob(
@@ -1492,6 +1529,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
   el.addEventListener('pointerup', (e) => {
     if (
       page === 18 ||
+      sight.active ||
       photo.active ||
       !down ||
       Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5
@@ -1570,7 +1608,8 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     }
   }
   go(page)
-  if (parts[4] === 'views' && regional && page === 7) multiPhoto()
+  if (parts[4] === 'sight' && dynamicSight && !relief && page === 7) enterSight()
+  else if (parts[4] === 'views' && regional && page === 7) multiPhoto()
   else if (parts[4] === 'verify' && region.id === 'sin' && page === 7)
     photo.open('verify')
   else if (parts[4] === 'photo' && region.id === 'sin' && page === 7)

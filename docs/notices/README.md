@@ -34,3 +34,11 @@ The four local grids in data/drainage.json derive from [Mapzen Terrain Tiles on 
 ## Neighborhood explorer
 
 [Places, route segments, stops and route relation identifiers](../../data/neighborhood.json) © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Event references and calculation notes](../neighborhood.md).
+
+## Camera study
+
+The MUTC study uses [MEVA](https://mevadata.org/) by Kitware, Inc. and the Intelligence Advanced Research Projects Activity (IARPA). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [data licence](https://mevadata.org/resources/MEVA-data-license.txt) · [UAV guide](https://s3.amazonaws.com/mevadata-public-01/uav-drop-01/meva-uav-drop-01-readme.pdf) · [ground recordings](https://mevadata.org/resources/README-meva-kf1-data.html) · [KRTD camera models](https://gitlab.kitware.com/meva/meva-data-repo/-/tree/master/metadata/camera-models) · [coarse MUTC model](https://mevadata-public-01.s3.amazonaws.com/mutc-3d-model/mutc_coarse.ply). Adaptations of the staged MUTC recording made on 7 March 2018 include 14 s video excerpts from UAV 1, G341 and G506, a second timing window on G341, muted audio, resizing, crops, selective blurring, overlays, derived tracks, simplified geometry and sampled 3D data. See [camera study credits](../camera-study.md#credits-for-adapted-material).
+
+The optional Songdo view uses [Songdo Traffic v3](https://doi.org/10.5281/zenodo.24528900) by Robert Fonod, Haechan Cho, Hwasoo Yeo and Nikolas Geroliminis. Adapted video, crop and vehicle records under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The [camera study credits](../camera-study.md) cover the additional ODbL study areas, vehicle trajectories, adapted video and optional analysis code. Source-specific licences apply independently of the Open City code licence.

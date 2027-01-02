@@ -151,14 +151,17 @@ function show() {
   state()
 }
 
-// The bundle is one inline script. Its text grows as the page arrives, so the
-// received share is known without another request.
+// Count text nodes without concatenating the recording payloads on each frame.
 function share() {
   const script = $('cityScript')
-  if (!script) return 0
+  const archive = document.querySelector('meta[name="study-size"]')
+  if (!archive && !script) return 0
+  const total = Number(archive?.content || script.dataset.length)
   let length = 0
-  for (const node of script.childNodes) length += node.length
-  return Math.min(1, length / Number(script.dataset.length)) || 0
+  const parts = archive ? document.querySelectorAll('script[data-record], #cityScript') : [script]
+  for (const part of parts)
+    for (const node of part.childNodes) length += node.length
+  return Math.min(1, length / total) || 0
 }
 function state(kind = phase) {
   const words = text()

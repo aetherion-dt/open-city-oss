@@ -2,6 +2,10 @@
 
 For a web build, run `node tools/build.mjs --web-hq --camera-engine=../aetherion-edge-vision` from Open City. Serve `output/V161-HQ/web` over HTTP, including the generated `assets/sight-*.json` files. Only the selected recorded region is fetched at startup. Opening a comparison panel loads its own data. The paired offline build embeds the same records.
 
+## Find a scene
+
+In the paired build, **Scenes** groups recordings and measured tracks, virtual camera placements, and related studies. On wide screens the list opens beside the map. Use **Scenes** to hide it or to open it on a smaller screen. **Compare views** opens the corresponding Edge Vision view at the current time when available. **Exit study** returns to the building tools.
+
 ## Use one observation twice
 
 A video marker and a moving object in the street scene share one timeline. In the paired build, choose the MUTC bus stop, Songdo, Chicago, Shibuya or Frick in the camera study. A comes from a recorded or reconstructed viewpoint. B is a second view. At MUTC it starts at a recorded street or platform position. The other studies use a virtual B. Pan or zoom B, switch from A to A+B and inspect the change in the visible sample count. Select a video mark or a point on the Frick graph to update the model. Use Follow to keep an object in view and All to return to the study area.
@@ -33,7 +37,7 @@ The Chicago link to image tracking opens a separate browser computation. Four in
 
 ## From city cameras to indoor visibility
 
-Select **Tallinn · 4 floors** in the city menu or open `OpenCity.html?lang=en&building=4#lab/7/12/sel/sight`. The study uses the building's own local coordinates. It does not place the building on a different city's map. Compare an exploded view with the elevations recorded in the IFC, then zoom into a corridor. The wall cutaway is for inspection. Visibility uses the full model.
+Select **Tallinn · 4 floors** under **Scenes → Related studies** or open `OpenCity.html?lang=en&building=4#lab/7/12/sel/sight`. The study uses the building's own local coordinates. It does not place the building on a different city's map. Compare an exploded view with the elevations recorded in the IFC, then zoom into a corridor. The wall cutaway is for inspection. Visibility uses the full model.
 
 On level 3, at 11.2 s, toggle Before and After. The proposed change to camera B adds four seconds of visibility for pedestrian P02 over the clip, while the corridor loses 144 visible samples at that instant. The first percentage covers positions on the four routes, the second covers positions on the floor. Both are simulations. **Open this camera view** carries the floor, playhead, subject and camera angles into Edge Vision.
 

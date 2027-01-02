@@ -1,6 +1,6 @@
 # Aetherion Open City
 
-[Follow a delivery robot in Tallinn](https://city.atrn.ai/?lang=en#lab/7/0/tallinn/sight) · [Compare cameras at a bus stop](https://city.atrn.ai/?lang=en#lab/7/0/depot/sight) · [Inspect an aerial track in Songdo](https://city.atrn.ai/?lang=en#lab/7/12/songdo/sight). Select Edge Vision to inspect the same moment in the camera workbench. The [study notes](docs/camera-study.md) describe recorded and simulated tracks for each location.
+[Follow a delivery robot in Tallinn](https://city.atrn.ai/?lang=en#lab/7/0/tallinn/sight) · [Compare cameras at a bus stop](https://city.atrn.ai/?lang=en#lab/7/0/depot/sight) · [Inspect an aerial track in Songdo](https://city.atrn.ai/?lang=en#lab/7/12/songdo/sight). Choose **Scenes** to switch locations or **Compare views** to inspect the same moment in Edge Vision. The [study notes](docs/camera-study.md) describe recorded and simulated tracks for each location.
 
 [**Open the demo**](https://city.atrn.ai/?lang=en) · [한국어](README.ko.md) · [Visual guide](docs/gallery.md) · [Data sources](docs/notices/README.md) · [Contributing](CONTRIBUTING.md)
 

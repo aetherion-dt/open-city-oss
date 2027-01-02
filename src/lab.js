@@ -355,7 +355,7 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
     })
   }
   const sight = sightReview({
-    scene, cam, el, model, region, setTitle, pose,
+    scene, cam, el, model, region, setTitle, pose, resize,
     refresh() { geoChanged = true },
     exit() {
       render()
@@ -502,11 +502,8 @@ export async function startLab({ el, scene, cam, renderer, model, paint }) {
   }
   function setTitle(title, subtitle) {
     $('sceneInfo').innerHTML =
-      '<small>' +
-      esc(region.name) +
-      ' &nbsp; / &nbsp; ' +
-      codes[pages.indexOf(page)] +
-      '</small><h2>' +
+      (sight.active ? '' : '<small>' + esc(region.name) + ' &nbsp; / &nbsp; ' + codes[pages.indexOf(page)] + '</small>') +
+      '<h2>' +
       esc(title) +
       '</h2><span>' +
       esc(subtitle) +

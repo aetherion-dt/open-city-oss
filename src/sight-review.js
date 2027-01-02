@@ -1,3 +1,4 @@
+import { sightNavigation } from './sight-navigation.js'
 import { roadTiles, driveRun, driveFlow, driveVision, storageRun, lensSamples, plazaSurvey, buildingPlans, observationRegions } from './sight-sites.js'
 import { evidence } from './sight-evidence.js'
 import { Vector3 } from 'three'
@@ -20,12 +21,13 @@ function badge(kind){
   return w('자동차','Car','車')
 }
 
-export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refresh}){
+export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,resize,refresh}){
   const U=model.U
   const record=observationRegions[region.id]
   const crossing=record?.trace.id==='tallinn'
   const junction=record?.trace.id==='songdo'
   const depot=record?.trace.id==='depot'
+  let removeNavigation
   let stopLens=0
   const street=record?.trace.id==='tokyo'
   const raised=record?.trace.id==='chicago'
@@ -49,7 +51,7 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
     const status=document.createElement('span')
     status.setAttribute('role','status')
     status.textContent=w('자료 불러오는 중…','Loading study…','読み込み中…')
-    area?.after(status)
+    $('sightStudy').prepend(status)
     try{
       const data=await source()
       status.remove()
@@ -67,6 +69,8 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
   function leave(){
     revision++
     if(!layer)return
+    removeNavigation?.()
+    removeNavigation=null
     stop();following=false
     inset?.dispose();inset=null
     layer.dispose();layer=null;engine=null
@@ -75,6 +79,7 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
     if(depot||crossing)model.city.visible=true
     model.grove.visible=true
     $('lab').classList.remove('sightOpen')
+    resize()
     $('work').removeAttribute('translate')
     $('legend').removeAttribute('translate')
     $('sceneInfo').removeAttribute('translate')
@@ -96,17 +101,17 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
     refresh()
   }
   function panel(){
+    removeNavigation?.()
     const modal=$('panel')
     $('context').hidden=true
     $('sceneInfo').setAttribute('translate','no')
     $('legend').setAttribute('translate','no')
     $('work').setAttribute('translate','no')
     const tag=crossing?w('차량 촬영','DASHCAM','車載映像'):depot?w('동기화 영상','SYNCED VIDEO','同期映像'):raised||junction?w('드론 촬영','DRONE FOOTAGE','ドローン映像'):street?w('영상 추정','VIDEO TRACKS','映像推定'):w('실측 경로','MEASURED','実測軌跡')
-    setTitle(name(),engine?.recorded?tag:w('가상 배치 · 구역 내 시야','Simulated coverage','区画内の模擬視野'))
     $('legend').textContent=w('드래그로 회전','Drag to orbit','ドラッグで回転')
     modal.innerHTML=`<section id="sightStudy">
       <div class="sTop"><small>${engine?.recorded?tag:engine?w('배치 시뮬레이션','PLACEMENT STUDY','配置シミュレーション'):w('저장한 분석 시점','SAVED FRAME','保存した時点')}</small>
-        <select id="sArea" aria-label="${w('도시 선택','City','都市を選択')}"></select><button id="sExit">${w('분석 닫기','Exit study','分析を閉じる')} ×</button></div>
+        <button id="sExit">${w('분석 닫기','Exit study','分析を閉じる')} ×</button></div>
       <h3>${w('카메라를 더하면 어디까지 보일까요?','What does a second camera add?','カメラを追加するとどこまで見える？')}</h3>
       <div class="sKpi"><div>${w('보이는 구역','Visible','可視範囲')}<strong id="sSeen"></strong></div>
         <div>${w('사각지대','Blind area','死角')}<strong id="sBlind"></strong></div>
@@ -136,7 +141,7 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
         <button id="sBuilding" hidden aria-haspopup="dialog">${w('탈린 · 4개 층 ↗','Tallinn · Floors ↗','タリン・4フロア ↗')}</button>
         <button id="sPlaza" hidden aria-haspopup="dialog">${w('드론과 지게차 ↗','Drone & forklift ↗','ドローンと車両 ↗')}</button>
       </div>
-      <a id="sMatch" hidden>${w('두 카메라 영상 비교 ↗','See both camera feeds ↗','カメラ映像を比較 ↗')}</a>
+      <a id="sMatch" hidden></a>
       <button id="sImport">${w('저장한 시점 열기','Load a saved frame','保存した時点を開く')}</button>
       <p id="sNotice" role="status"></p>
     </section>`
@@ -322,31 +327,11 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
     if(driveRun&&roadStudy&&engine)places.drive=w('독일 · 차량 주변 3D','Germany · Around the car','ドイツ・車両周辺の3D表示')
     if(storageRun&&warehouseStudy&&engine)places.warehouse=w('물류창고 · 실내 드론','Warehouse · Indoor drone','倉庫・屋内ドローン')
     if(lensSamples&&sensorStudy&&engine)places.lenses=w('드론 광각·줌·열화상','Drone · Three lenses','ドローン・3つのレンズ')
-    if(plazaSurvey&&plazaStudy&&engine)places.plaza=w('도르트문트 · 드론 비행','Dortmund · Drone flight','ドルトムント・ドローン')
+    if(plazaSurvey&&plazaStudy&&engine)places.plaza=w('도르트문트 · 지게차','Dortmund · Forklift','ドルトムント・フォークリフト')
     if(buildingPlans&&stackStudy&&engine)places.campus=w('탈린 · 건물 4개 층','Tallinn · 4 floors','タリン・4フロア')
-    $('sArea').hidden=!engine||!places[region.id]
-    if(!$('sArea').hidden){
-      for(const [value,name] of Object.entries(places))$('sArea').add(new Option(name,value))
-      $('sArea').value=region.id
-      $('sArea').onchange=e=>{
-        if(e.target.value==='drive'){
-          e.target.value=region.id
-          openDrive()
-        }else if(e.target.value==='warehouse'){
-          e.target.value=region.id
-          openWarehouse()
-        }else if(e.target.value==='lenses'){
-          e.target.value=region.id
-          openLenses()
-        }else if(e.target.value==='plaza'){
-          e.target.value=region.id
-          $('sPlaza').click()
-        }else if(e.target.value==='campus'){
-          e.target.value=region.id
-          $('sBuilding').click()
-        }else location.hash='#lab/7/'+(['tallinn','depot'].includes(e.target.value)?0:12)+'/'+e.target.value+'/sight'
-      }
-    }
+    const locationName=places[region.id]||region.name
+    setTitle(engine?.recorded?name():locationName,
+      engine?.recorded?tag:engine?name():w('저장한 분석 시점','Saved frame','保存した時点'))
     const pair=document.querySelector('meta[name="field-view"]')
     async function openDrive(query=new URLSearchParams()){
       stop()
@@ -366,7 +351,7 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
         const query=new URLSearchParams(url.searchParams)
         for(const k of ['drive','skin','heat','match','tick','ai','ride','tracking','art','before','cut','artEye'])url.searchParams.delete(k)
         try{history.replaceState(null,'',url)}catch{}
-        const link=$('sArea')
+        const link=$('sightStudy')
         queueMicrotask(()=>{if(link.isConnected)openDrive(query)})
       }
     }
@@ -375,7 +360,7 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
       const sampleData=await sample(storageRun)
       if(!sampleData)return
       const lang=document.documentElement.lang,dark=document.documentElement.dataset.theme==='dark'
-      warehouseStudy(sampleData,{lang,dark,topic,close:()=>$('sArea').focus({preventScroll:true})})
+      warehouseStudy(sampleData,{lang,dark,topic,close:()=>$('sArea')?.focus({preventScroll:true})})
     }
     if(storageRun&&warehouseStudy&&engine){
       const url=new URL(location.href)
@@ -383,7 +368,7 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
         const topic=url.searchParams.get('warehouse')
         url.searchParams.delete('warehouse')
         try{history.replaceState(null,'',url)}catch{}
-        const link=$('sArea')
+        const link=$('sightStudy')
         queueMicrotask(()=>{if(link.isConnected)openWarehouse(topic)})
       }
     }
@@ -392,7 +377,7 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
       const sampleData=await sample(lensSamples)
       if(!sampleData)return
       const lang=document.documentElement.lang,dark=document.documentElement.dataset.theme==='dark'
-      sensorStudy(sampleData,{lang,dark,topic,close:()=>$('sArea').focus({preventScroll:true})})
+      sensorStudy(sampleData,{lang,dark,topic,close:()=>$('sArea')?.focus({preventScroll:true})})
     }
     if(lensSamples&&sensorStudy&&engine){
       const url=new URL(location.href)
@@ -400,7 +385,7 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
         const topic=url.searchParams.get('lenses')
         url.searchParams.delete('lenses')
         try{history.replaceState(null,'',url)}catch{}
-        const link=$('sArea')
+        const link=$('sightStudy')
         queueMicrotask(()=>{if(link.isConnected)openLenses(topic)})
       }
     }
@@ -498,6 +483,17 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
     }
     $('sTrackRow').hidden=!engine?.recorded&&!frame.tracks.length
     $('sTrack').onchange=e=>pickTarget(e.target.value)
+    removeNavigation=sightNavigation({
+      places:engine&&places[region.id]?places:{},
+      current:region.id,match,resize,
+      open(key){
+        if(key==='drive')openDrive()
+        if(key==='warehouse')openWarehouse()
+        if(key==='lenses')openLenses()
+        if(key==='plaza')park.click()
+        if(key==='campus')tower.click()
+      }
+    })
     $('sExit').onclick=exit
     $('sWatch').hidden=!engine
     $('sWatch').onclick=()=>{only=!only;draw()}
@@ -777,7 +773,13 @@ export function sightReview({el,scene,cam,model,pose,region,exit,setTitle,refres
   new MutationObserver(()=>{if(layer){panel();describe()}}).observe(
     document.documentElement,{attributes:true,attributeFilter:['lang']})
   document.addEventListener('keydown',e=>{
-    if(layer&&e.key==='Escape'&&!document.querySelector('dialog[open]'))exit()
+    // An embedded study can own a modal inside its shadow root.
+    if(!layer||e.key!=='Escape'||e.defaultPrevented)return
+    if(e.composedPath().some(node=>node instanceof HTMLDialogElement))return
+    if(document.querySelector('dialog[open]'))return
+    // Some studies blur their initial control, so Escape may target the body.
+    if([...document.body.children].some(host=>host.shadowRoot?.querySelector('dialog[open]')))return
+    exit()
   })
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&layer)stop()})
   return {

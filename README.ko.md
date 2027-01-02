@@ -1,6 +1,8 @@
 # Aetherion Open City
 
-[탈린 배송 로봇 따라가기](https://city.atrn.ai/?lang=ko#lab/7/0/tallinn/sight) · [정류장 카메라 시야 비교](https://city.atrn.ai/?lang=ko#lab/7/0/depot/sight) · [송도 드론 영상에서 차량 추적](https://city.atrn.ai/?lang=ko#lab/7/12/songdo/sight)에서 시점을 고른 뒤 Edge Vision으로 이동하면 같은 순간을 다른 각도에서 살펴볼 수 있습니다. [사례별 설명](docs/camera-study.md)에서 촬영 기록과 모의 경로를 구분해 확인하세요.
+[탈린 배송 로봇 따라가기](https://city.atrn.ai/?lang=ko#lab/7/0/tallinn/sight) · [정류장 카메라 시야 비교](https://city.atrn.ai/?lang=ko#lab/7/0/depot/sight) · [송도 드론 영상에서 차량 추적](https://city.atrn.ai/?lang=ko#lab/7/12/songdo/sight)
+
+**장면 선택**에서 장소를 바꿀 수 있습니다. 영상을 멈추고 **두 시점 비교**를 누르면 Edge Vision에서 같은 순간을 다른 각도로 볼 수 있습니다. [사례별 설명](docs/camera-study.md)에서 촬영 기록과 모의 경로를 구분해 확인하세요.
 
 [**데모 열기**](https://city.atrn.ai/?lang=ko) · [English](README.md) · [지도 데이터 구성](docs/regions.md) · [출처 및 이용 조건](docs/notices/README.md)
 

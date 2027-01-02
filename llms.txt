@@ -2,7 +2,7 @@
 
 > Open-source 3D street simulation that runs in a web browser. Add shade, store storm water, move a bus route or spread out arrival times, then compare the same street before and after. Maps of Jamsil in Seoul, Shinjuku in Tokyo, Midtown in New York and Marina Bay in Singapore. Made by Aetherion, a building digital twin company in Seoul, Korea. MIT licence. English, Korean and Japanese.
 
-All results are simulations on OpenStreetMap-based models with stated assumptions. They are not forecasts or measurements.
+Street planning results are simulations on OpenStreetMap-based models with stated assumptions. They are not forecasts or measurements.
 
 ## Questions you can test
 
@@ -16,6 +16,13 @@ All results are simulations on OpenStreetMap-based models with stated assumption
 - [English](https://city.atrn.ai/?lang=en)
 - [한국어](https://city.atrn.ai/?lang=ko): 그늘막, 저류조, 버스 노선, 입장 시간을 바꾸기 전과 후를 3D 거리와 지도로 비교합니다.
 - [日本語](https://city.atrn.ai/?lang=ja): 日よけ、貯留槽、バス路線、入場時間を変える前と後を、3Dの通りと地図で比べられます。
+
+## Camera coverage
+
+- [Tallinn crossing](https://city.atrn.ai/?lang=en#lab/7/0/tallinn/sight) — Compare a delivery robot, a car and a pedestrian on the same timeline.
+- [Bus stop](https://city.atrn.ai/?lang=en#lab/7/0/depot/sight) — Inspect the same arrival from three camera positions.
+- [Songdo junction](https://city.atrn.ai/?lang=en#lab/7/12/songdo/sight) — Compare an aerial view with recorded vehicle positions and simulated actors.
+- [Study methods and credits](https://github.com/aetherion-dt/open-city-oss/blob/main/docs/camera-study.md) — The viewer combines recorded samples, estimated geometry and simulated camera placements.
 
 ## More
 
